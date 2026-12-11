@@ -76,7 +76,7 @@ done < "$TOPICS_FILE"
 
 create_missing 1 "${listed[@]}"
 # The changelog's partition count has to equal the one seeded into etcd, or the PersonHog leader
-# refuses to start. Dev seeds four partitions, Hobby one, which is why it is an input here.
+# refuses to start. Dev and Hobby both seed one; the input lets a stack that seeds more say so.
 create_missing "$PERSONHOG_PARTITIONS" "$PERSONHOG_TOPIC"
 if [[ -n "$RELAY_DLQ_TOPIC" ]]; then
     create_missing 1 "$RELAY_DLQ_TOPIC"

@@ -1,8 +1,7 @@
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useMemo, useState } from 'react'
-
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 
@@ -23,9 +22,10 @@ interface TodayChatRowProps {
     item: TodayWorkItem
     dataAttr: string
     optionValue: string
+    onOpen?: (newTab: boolean) => void
 }
 
-export function TodayChatRow({ item, dataAttr, optionValue }: TodayChatRowProps): JSX.Element {
+export function TodayChatRow({ item, dataAttr, optionValue, onOpen }: TodayChatRowProps): JSX.Element {
     const { location, searchParams } = useValues(router)
     const reportMenuOpen = useTodayPreviewMenuReport()
     const preview = useMemo(() => chatPreview(item), [item])
@@ -46,6 +46,7 @@ export function TodayChatRow({ item, dataAttr, optionValue }: TodayChatRowProps)
                 dataAttr={dataAttr}
                 details={details}
                 optionValue={optionValue}
+                onOpen={onOpen}
             />
         </TodayPreviewTrigger>
     )

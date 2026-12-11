@@ -78,9 +78,7 @@ def _is_toolbar_application(application: OAuthApplication) -> bool:
     if application.name not in _toolbar_application_names():
         return False
 
-    return all(
-        getattr(application, field) == value for field, value in _toolbar_application_identity_fields().items()
-    )
+    return all(getattr(application, field) == value for field, value in _toolbar_application_identity_fields().items())
 
 
 def _sync_scope_ceiling(application: OAuthApplication) -> bool:

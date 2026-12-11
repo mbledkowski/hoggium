@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -14,8 +17,8 @@ export const getDSPySteps = (ctx: OnboardingComponentsContext): StepDefinition[]
             content: (
                 <>
                     <Markdown>
-                        Setting up analytics starts with installing the SDK. The DSPy integration uses Hoggium's
-                        LiteLLM callback.
+                        Setting up analytics starts with installing the SDK. The DSPy integration uses Hoggium's LiteLLM
+                        callback.
                     </Markdown>
 
                     <CodeBlock

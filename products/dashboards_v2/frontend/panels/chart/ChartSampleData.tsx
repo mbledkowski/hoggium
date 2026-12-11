@@ -1,8 +1,7 @@
 import './ChartSampleData.css'
 
-import { type ComponentType, Suspense } from 'react'
-
 import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
+import { type ComponentType, Suspense } from 'react'
 
 import { SAMPLE_FRAMES } from './data/sampleFrames'
 import type { VizDefinition } from './vizTypes'
@@ -32,7 +31,7 @@ export function ChartSampleData<Options>({
             </Tooltip>
             <div className="ChartSampleData__faded" aria-hidden="true">
                 <Suspense fallback={<Loading options={options} />}>
-                    <viz.Component frames={SAMPLE_FRAMES} options={options} />
+                    <viz.Component frames={viz.sampleFrames ?? SAMPLE_FRAMES} options={options} />
                 </Suspense>
             </div>
         </div>

@@ -1,7 +1,6 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
-
-import { Button } from '@hoggium/quill'
 
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'
 import { WarehouseDeleteLoginDialog } from './WarehouseDeleteLoginDialog'
@@ -25,7 +24,7 @@ export function WarehouseLoginsPanel(): JSX.Element {
             <WarehouseSection
                 flush
                 title="Logins"
-                description="Anyone with a login's password can use it. A project login can query that project's tables."
+                description="Anyone with a login's password can use it. A full-access login can read and write every project in the warehouse."
                 controls={
                     <Button
                         variant="primary"

@@ -2,6 +2,7 @@ import {
   buildStatusFilterParam,
   INBOX_ACTIONABLE_ACTIONABILITY_FILTER,
   INBOX_ACTIONABLE_REPORT_STATUS_FILTER,
+  type InboxReportSortField,
   sortInboxReports,
 } from "@hoggium/core/inbox/reportFiltering";
 import {
@@ -9,18 +10,18 @@ import {
   type ReportImplementationState,
 } from "@hoggium/core/inbox/reportImplementation";
 import type { InboxScope } from "@hoggium/core/inbox/reportMembership";
-import type {
-  SignalReport,
-  SignalReportPriority,
-  SignalReportStatus,
-  SourceProduct,
-} from "@posthog/shared/types";
 import { useInboxAllReports } from "@hoggium/ui/features/inbox/hooks/useInboxAllReports";
 import { useReportImplementationStates } from "@hoggium/ui/features/inbox/hooks/useReportImplementationStates";
 import {
   type InboxReportStateFilter,
   useInboxSignalsFilterStore,
 } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import type {
+  SignalReport,
+  SignalReportPriority,
+  SignalReportStatus,
+  SourceProduct,
+} from "@posthog/shared/types";
 import { useEffect, useMemo } from "react";
 
 const AUTOPAGE_REPORT_LIMIT = 400;
@@ -60,6 +61,8 @@ export interface InboxSectionedReports {
   searchQuery: string;
   sourceProductFilter: SourceProduct[];
   priorityFilter: SignalReportPriority[];
+  sortField: InboxReportSortField;
+  sortDirection: "asc" | "desc";
 }
 
 /** Returns true while another page is in flight or still to come. */
@@ -227,5 +230,7 @@ export function useInboxSectionedReports(options?: {
     searchQuery,
     sourceProductFilter,
     priorityFilter,
+    sortField,
+    sortDirection,
   };
 }

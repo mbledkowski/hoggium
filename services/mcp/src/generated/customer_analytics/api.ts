@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * Hoggium API - MCP 76 enabled ops
+ * Hoggium API - MCP 71 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'

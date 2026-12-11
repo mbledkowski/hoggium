@@ -40,9 +40,7 @@ class TestDesktopFeedback(APIBaseTest):
             organization=self.internal_org,
             name="Internal feedback",
         )
-        patcher = patch(
-            "products.surveys.backend.desktop_feedback.self_capture_team", return_value=self.internal_team
-        )
+        patcher = patch("products.surveys.backend.desktop_feedback.self_capture_team", return_value=self.internal_team)
         patcher.start()
         self.addCleanup(patcher.stop)
 

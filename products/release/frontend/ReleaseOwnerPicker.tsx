@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useEffect, useRef, useState } from 'react'
-
 import {
     Avatar,
     AvatarFallback,
@@ -13,6 +10,8 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useEffect, useRef, useState } from 'react'
 
 import { fullNameOrEmail } from 'lib/utils/strings'
 
@@ -29,6 +28,7 @@ export function ReleaseOwnerPicker({ row }: { row: ReleaseRow }): JSX.Element {
     const { meFirstMembers } = useValues(membersLogic)
     const { ensureAllMembersLoaded } = useActions(membersLogic)
     const triggerRef = useRef<HTMLButtonElement>(null)
+    // oxlint-disable-next-line react-doctor/rerender-state-only-in-handlers
     const [pendingOwnerId, setPendingOwnerId] = useState<number | null | undefined>(undefined)
     const ownerId = row.owner?.id ?? null
 

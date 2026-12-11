@@ -1,5 +1,3 @@
-import { useActions, useValues } from 'kea'
-
 import {
     AlertDialog,
     AlertDialogClose,
@@ -14,6 +12,7 @@ import {
     Skeleton,
     Text,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 
 import { formatBytes, formatDuration } from '../WarehouseConsole/warehouseConsoleFormat'
 import { WarehouseResourceError } from '../WarehouseConsole/WarehouseResourceError'
@@ -23,19 +22,29 @@ import { type RunningQueryRow, warehouseQueriesLogic } from './warehouseQueriesL
 
 // pinned: the data-attr values and analytics event names in this file feed autocapture and dashboards, so renaming them breaks both.
 
+function useIsCanceling(queryId: string): boolean {
+    const { cancelingIds, cancelRequestedIds } = useValues(warehouseQueriesLogic)
+    return cancelingIds.includes(queryId) || cancelRequestedIds.includes(queryId)
+}
+
+function StateCell({ row }: { row: RunningQueryRow }): JSX.Element {
+    const canceling = useIsCanceling(row.query_id)
+    return <WarehouseStatusBadge status={canceling ? 'canceling' : row.state} />
+}
+
 function CancelCell({ row }: { row: RunningQueryRow }): JSX.Element | null {
     const { cancelingIds } = useValues(warehouseQueriesLogic)
     const { requestCancel } = useActions(warehouseQueriesLogic)
+    const canceling = useIsCanceling(row.query_id)
 
     if (!row.canCancel) {
         return null
     }
-    const canceling = cancelingIds.includes(row.query_id)
     return (
         <Button
             size="sm"
             className="text-destructive-foreground"
-            loading={canceling}
+            loading={cancelingIds.includes(row.query_id)}
             disabled={canceling}
             onClick={() => requestCancel(row.query_id)}
             data-attr="warehouse-query-cancel"
@@ -72,7 +81,7 @@ const COLUMNS: DataTableProps<RunningQueryRow, unknown>['columns'] = [
         accessorKey: 'state',
         header: 'State',
         enableSorting: false,
-        cell: ({ row }) => <WarehouseStatusBadge status={row.original.state} />,
+        cell: ({ row }) => <StateCell row={row.original} />,
     },
     {
         accessorKey: 'elapsed_ms',

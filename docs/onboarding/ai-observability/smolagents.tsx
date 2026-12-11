@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 import { getOtelRequestContextStep } from './_snippets/otel-request-context'
@@ -18,8 +21,7 @@ export const getSmolagentsSteps = (ctx: OnboardingComponentsContext): StepDefini
                         <Markdown>
                             See the complete [Python
                             example](https://github.com/PostHog/posthog-python/tree/master/examples/example-ai-smolagents)
-                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see the [Python
-                            wrapper
+                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see the [Python wrapper
                             example](https://github.com/PostHog/posthog-python/tree/7223c52/examples/example-ai-smolagents).
                         </Markdown>
                     </CalloutBox>

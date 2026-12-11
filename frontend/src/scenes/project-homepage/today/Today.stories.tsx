@@ -1,11 +1,10 @@
 import { MOCK_DEFAULT_ORGANIZATION, MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 
+import { Card } from '@hoggium/quill'
 import type { Decorator, Meta, StoryObj } from '@storybook/react'
 import { fireEvent, waitFor, within } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
-
-import { Card } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { dayjs } from 'lib/dayjs'
@@ -1132,6 +1131,30 @@ export const HomeWithKeptNumbers: Story = {
             { key: 'insight:chk01', name: 'Checkout conversion' },
             { key: 'activity_event', name: 'Active users' },
         ]),
+    ],
+}
+
+const LONG_NUMBER_NAMES = [
+    'Weekly file uploads on paid plans across every region',
+    'Sign-ups',
+    'Successful card payments this week',
+    'Active users',
+]
+
+export const HomeWithLongNumberNames: Story = {
+    decorators: [
+        keepNumbers([]),
+        mswDecorator({
+            get: {
+                '/api/projects/:team_id/today/highlights/': withReadySlots({
+                    ...HIGHLIGHTS,
+                    pulse: HIGHLIGHTS.pulse.map((metric, index) => ({
+                        ...metric,
+                        name: LONG_NUMBER_NAMES[index] ?? metric.name,
+                    })),
+                }),
+            },
+        }),
     ],
 }
 

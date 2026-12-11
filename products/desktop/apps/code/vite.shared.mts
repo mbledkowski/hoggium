@@ -94,10 +94,6 @@ export const workspaceAliases: Alias[] = [
     ),
   },
   {
-    find: /^@hoggium\/core\/(.+)$/,
-    replacement: path.resolve(__dirname, "../../packages/core/src/$1"),
-  },
-  {
     find: /^@hoggium\/di\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/di/src/$1"),
   },

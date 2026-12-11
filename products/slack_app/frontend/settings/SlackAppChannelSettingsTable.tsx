@@ -36,6 +36,7 @@ function ChannelSettingTags({ channel }: { channel: SlackAppChannelSettingsApi }
             {channel.untagged_question_mode ? (
                 <LemonTag>{QUESTION_MODE_TAGS[channel.untagged_question_mode]}</LemonTag>
             ) : null}
+            {channel.task_instructions ? <LemonTag>Task instructions</LemonTag> : null}
         </div>
     )
 }
@@ -67,8 +68,11 @@ export function SlackAppChannelSettingsTable({ integration }: { integration: Int
     }, [channelLogic, loadAllSlackChannels])
 
     // A saved channel past the first page of the channel list needs its own lookup to show its name.
+    // The lookup must wait for the list: until the list fills the server cache, a lookup goes to
+    // Slack and comes back empty for any channel the person who connected Slack is not in. Read the
+    // live value, because the list load above starts in this same commit and the render value is stale.
     useEffect(() => {
-        if (allSlackChannelsLoading) {
+        if (channelLogic.values.allSlackChannelsLoading) {
             return
         }
         for (const channel of channels ?? []) {
@@ -77,7 +81,7 @@ export function SlackAppChannelSettingsTable({ integration }: { integration: Int
                 loadSlackChannelById(id)
             }
         }
-    }, [channels, slackChannels, allSlackChannelsLoading, attemptedSlackChannelIds, loadSlackChannelById])
+    }, [channelLogic, channels, slackChannels, allSlackChannelsLoading, attemptedSlackChannelIds, loadSlackChannelById])
 
     return (
         <>

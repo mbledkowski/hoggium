@@ -1,23 +1,23 @@
-import clsx from 'clsx'
+import { TimeSeriesComboChart, type TimeSeriesComboChartConfig } from '@hoggium/quill-charts'
 import { useMemo } from 'react'
 
-import { TimeSeriesComboChart, type TimeSeriesComboChartConfig } from '@hoggium/quill-charts'
+import { useTimeSeriesChart } from '../../data/useTimeSeriesChart'
+import { styledSeries } from '../../options/timeSeriesConfig'
+import type { VizProps } from '../../vizTypes'
+import type { AreaOptions } from './areaSpec'
 
-import type { DataFrame } from '../../../../query/queryTypes'
-import { useTimeSeriesChart, useZoomToTimeRange } from '../../data/useTimeSeriesChart'
-import type { NoOptions } from '../../vizTypes'
-
-export function AreaViz({ frames }: { frames: DataFrame[]; options: NoOptions }): JSX.Element {
-    const { labels, series, baseConfig } = useTimeSeriesChart(frames)
+export function AreaViz({ frames, options, overlay }: VizProps<AreaOptions>): JSX.Element {
+    const { labels, series, baseConfig, onDateRangeZoom, zoomClassName } = useTimeSeriesChart(frames, options)
     const config = useMemo(
-        (): TimeSeriesComboChartConfig => ({ ...baseConfig, defaultSeriesType: 'area' }),
-        [baseConfig]
+        (): TimeSeriesComboChartConfig => ({ ...baseConfig, defaultSeriesType: 'area', curve: options.curve }),
+        [baseConfig, options.curve]
     )
-    const onDateRangeZoom = useZoomToTimeRange(labels, frames[0]?.meta?.interval)
-    // A drag on the plot zooms, so it must not also move a headerless tile.
+    const styled = useMemo(() => styledSeries(series, options), [series, options])
     return (
-        <div className={clsx('ChartPanel__zoom-wrapper', onDateRangeZoom && 'TileGrid__zoomable')}>
-            <TimeSeriesComboChart series={series} labels={labels} config={config} onDateRangeZoom={onDateRangeZoom} />
+        <div className={zoomClassName}>
+            <TimeSeriesComboChart series={styled} labels={labels} config={config} onDateRangeZoom={onDateRangeZoom}>
+                {overlay}
+            </TimeSeriesComboChart>
         </div>
     )
 }

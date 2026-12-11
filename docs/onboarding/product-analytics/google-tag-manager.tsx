@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 import { DEFAULT_SNIPPET_METHODS, snippetFunctions } from './_snippets/js-snippet-builder'
@@ -14,7 +17,8 @@ export const getGoogleTagManagerInstallSteps = (ctx: OnboardingComponentsContext
             content: (
                 <>
                     <Markdown>
-                        Google Tag Manager (GTM) lets you manage tracking scripts without code changes. You can add the SDK to your site using a custom HTML tag.
+                        Google Tag Manager (GTM) lets you manage tracking scripts without code changes. You can add the
+                        SDK to your site using a custom HTML tag.
                     </Markdown>
                     <Markdown>
                         {`1. Log into your Google Tag Manager account and open your container.

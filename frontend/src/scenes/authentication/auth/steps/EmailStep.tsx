@@ -12,6 +12,7 @@ import { EmailStepTitle } from '../components/EmailStepTitle'
 import { EmailTakenNotice } from '../components/EmailTakenNotice'
 import { JoinOrganizationHint } from '../components/JoinOrganizationHint'
 import { LoginErrorBanner } from '../components/LoginErrorBanner'
+import { LoginHelpLink } from '../components/LoginHelpLink'
 import { LoginPasswordField } from '../components/LoginPasswordField'
 import { LoginSignupLink } from '../components/LoginSignupLink'
 import { LoginSingleSignOnButtons } from '../components/LoginSingleSignOnButtons'
@@ -60,6 +61,7 @@ export function EmailStep(): JSX.Element {
             </form>
             {step === 'login' && <LoginSignupLink />}
             <EmailStepSocialButtons />
+            <LoginHelpLink />
             <JoinOrganizationHint />
         </AuthSceneCard>
     )

@@ -1,10 +1,11 @@
+import { Button } from '@hoggium/quill'
 import { BindLogic, useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button } from '@hoggium/quill'
 
 import { CommentsLogicProps, commentsLogic } from 'lib/components/Comments/commentsLogic'
+import { LinkSlackThreadModal } from 'lib/components/Comments/LinkSlackThreadModal'
 import { SendCommentToSlackModal } from 'lib/components/Comments/SendCommentToSlackModal'
 
 import { sidePanelStateLogic } from '../../../sidePanelStateLogic'
@@ -55,6 +56,7 @@ export function QuillDiscussion({ logicProps }: { logicProps: CommentsLogicProps
                 </div>
             </div>
             <SendCommentToSlackModal />
+            <LinkSlackThreadModal {...logicProps} />
         </BindLogic>
     )
 }

@@ -6,7 +6,7 @@ services:
     plugins:
         build: !reset null
         pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
-    ingestion-general:
+    ingestion-ai:
         build: !reset null
         pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
     ingestion-sessionreplay:

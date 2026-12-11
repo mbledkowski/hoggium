@@ -1,6 +1,7 @@
 import gzip
 import json
 import base64
+import itertools
 import dataclasses
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -46,14 +47,15 @@ from posthog.clickhouse.query_tagging import tag_queries
 from posthog.cloud_utils import TEST_clear_instance_license_cache
 from posthog.hogql_queries.events_query_runner import EventsQueryRunner
 from posthog.models import Organization, Project, Team
+from posthog.models.ai_events.test_util import bulk_create_ai_events
 from posthog.models.app_metrics2.sql import TRUNCATE_APP_METRICS2_TABLE_SQL
-from posthog.models.event.util import create_event
+from posthog.models.event.util import bulk_create_events, create_event
 from posthog.models.group.util import create_group
 from posthog.models.sharing_configuration import SharingConfiguration
 from posthog.models.usage_ingestion.billing_usage_records import SHARDED_BILLING_USAGE_RECORDS_TABLE
-from posthog.session_recordings.queries.test.session_replay_sql import produce_replay_summary
 from posthog.tasks.usage_report import (
     MCP_ANALYTICS_EVENT_METRICS,
+    MCP_TOOL_CALL_QUALITY_METRICS,
     USAGE_REPORT_QUEUE_MAX_DEPTH,
     OrgReport,
     UsageReportCounters,
@@ -107,8 +109,8 @@ from products.cdp.backend.models.plugin import Plugin, PluginConfig
 from products.dashboards.backend.models.dashboard import Dashboard
 from products.data_modeling.backend.facade.models import DataWarehouseSavedQuery
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
-from products.replay_vision.backend.models.replay_scanner import ReplayScanner, ScannerModel, ScannerType
-from products.replay_vision.backend.models.replay_scanner_sweep_state import ReplayScannerSweepState
+from products.replay_vision.backend.facade import testing as replay_vision_testing
+from products.session_replay.backend.facade.testing import produce_replay_summary
 from products.signals.backend.facade.billing import TeamSignalsCredits
 from products.warehouse_sources.backend.facade.models import (
     DataWarehouseTable,
@@ -357,15 +359,12 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
             )
 
             for name, enabled in [("Enabled scanner", True), ("Disabled scanner", False)]:
-                scanner = ReplayScanner.objects.create(
+                replay_vision_testing.create_scanner(
                     team=self.org_1_team_1,
                     name=name,
-                    scanner_type=ScannerType.MONITOR,
-                    model=ScannerModel.GEMINI_3_8_FLASH,
+                    scanner_config={},
                     enabled=enabled,
-                )
-                ReplayScannerSweepState.objects.unscoped().filter(pk=scanner.pk).update(
-                    estimated_monthly_observations=100
+                    estimated_monthly_observations=100,
                 )
 
             ErrorTrackingIssue.objects.create(team=self.org_1_team_1)
@@ -785,6 +784,17 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
                     "mcp_resources_list_events_count_in_period": 0,
                     "mcp_prompt_get_events_count_in_period": 0,
                     "mcp_prompts_list_events_count_in_period": 0,
+                    "mcp_tool_calls_with_intent_count_in_period": 0,
+                    "mcp_tool_calls_with_session_count_in_period": 0,
+                    "mcp_identified_tool_calls_count_in_period": 0,
+                    "mcp_tool_calls_with_conversation_count_in_period": 0,
+                    "mcp_tool_calls_with_client_count_in_period": 0,
+                    "mcp_tool_calls_with_parameters_count_in_period": 0,
+                    "mcp_errored_tool_calls_count_in_period": 0,
+                    "mcp_distinct_tools_count_in_period": 0,
+                    "mcp_distinct_servers_count_in_period": 0,
+                    "mcp_distinct_tool_callers_count_in_period": 0,
+                    "mcp_distinct_sessions_count_in_period": 0,
                     "openclaw_events_count_in_period": 1,
                     "opencode_events_count_in_period": 1,
                     "posthog_pi_events_count_in_period": 1,
@@ -895,6 +905,17 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
                             "mcp_resources_list_events_count_in_period": 0,
                             "mcp_prompt_get_events_count_in_period": 0,
                             "mcp_prompts_list_events_count_in_period": 0,
+                            "mcp_tool_calls_with_intent_count_in_period": 0,
+                            "mcp_tool_calls_with_session_count_in_period": 0,
+                            "mcp_identified_tool_calls_count_in_period": 0,
+                            "mcp_tool_calls_with_conversation_count_in_period": 0,
+                            "mcp_tool_calls_with_client_count_in_period": 0,
+                            "mcp_tool_calls_with_parameters_count_in_period": 0,
+                            "mcp_errored_tool_calls_count_in_period": 0,
+                            "mcp_distinct_tools_count_in_period": 0,
+                            "mcp_distinct_servers_count_in_period": 0,
+                            "mcp_distinct_tool_callers_count_in_period": 0,
+                            "mcp_distinct_sessions_count_in_period": 0,
                             "openclaw_events_count_in_period": 1,
                             "opencode_events_count_in_period": 1,
                             "posthog_pi_events_count_in_period": 1,
@@ -999,6 +1020,17 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
                             "mcp_resources_list_events_count_in_period": 0,
                             "mcp_prompt_get_events_count_in_period": 0,
                             "mcp_prompts_list_events_count_in_period": 0,
+                            "mcp_tool_calls_with_intent_count_in_period": 0,
+                            "mcp_tool_calls_with_session_count_in_period": 0,
+                            "mcp_identified_tool_calls_count_in_period": 0,
+                            "mcp_tool_calls_with_conversation_count_in_period": 0,
+                            "mcp_tool_calls_with_client_count_in_period": 0,
+                            "mcp_tool_calls_with_parameters_count_in_period": 0,
+                            "mcp_errored_tool_calls_count_in_period": 0,
+                            "mcp_distinct_tools_count_in_period": 0,
+                            "mcp_distinct_servers_count_in_period": 0,
+                            "mcp_distinct_tool_callers_count_in_period": 0,
+                            "mcp_distinct_sessions_count_in_period": 0,
                             "openclaw_events_count_in_period": 0,
                             "opencode_events_count_in_period": 0,
                             "posthog_pi_events_count_in_period": 0,
@@ -1126,6 +1158,17 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
                     "mcp_resources_list_events_count_in_period": 0,
                     "mcp_prompt_get_events_count_in_period": 0,
                     "mcp_prompts_list_events_count_in_period": 0,
+                    "mcp_tool_calls_with_intent_count_in_period": 0,
+                    "mcp_tool_calls_with_session_count_in_period": 0,
+                    "mcp_identified_tool_calls_count_in_period": 0,
+                    "mcp_tool_calls_with_conversation_count_in_period": 0,
+                    "mcp_tool_calls_with_client_count_in_period": 0,
+                    "mcp_tool_calls_with_parameters_count_in_period": 0,
+                    "mcp_errored_tool_calls_count_in_period": 0,
+                    "mcp_distinct_tools_count_in_period": 0,
+                    "mcp_distinct_servers_count_in_period": 0,
+                    "mcp_distinct_tool_callers_count_in_period": 0,
+                    "mcp_distinct_sessions_count_in_period": 0,
                     "openclaw_events_count_in_period": 0,
                     "opencode_events_count_in_period": 0,
                     "posthog_pi_events_count_in_period": 0,
@@ -1236,6 +1279,17 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
                             "mcp_resources_list_events_count_in_period": 0,
                             "mcp_prompt_get_events_count_in_period": 0,
                             "mcp_prompts_list_events_count_in_period": 0,
+                            "mcp_tool_calls_with_intent_count_in_period": 0,
+                            "mcp_tool_calls_with_session_count_in_period": 0,
+                            "mcp_identified_tool_calls_count_in_period": 0,
+                            "mcp_tool_calls_with_conversation_count_in_period": 0,
+                            "mcp_tool_calls_with_client_count_in_period": 0,
+                            "mcp_tool_calls_with_parameters_count_in_period": 0,
+                            "mcp_errored_tool_calls_count_in_period": 0,
+                            "mcp_distinct_tools_count_in_period": 0,
+                            "mcp_distinct_servers_count_in_period": 0,
+                            "mcp_distinct_tool_callers_count_in_period": 0,
+                            "mcp_distinct_sessions_count_in_period": 0,
                             "openclaw_events_count_in_period": 0,
                             "opencode_events_count_in_period": 0,
                             "posthog_pi_events_count_in_period": 0,
@@ -1852,12 +1906,10 @@ class TestQueryUsageReportSQL:
         mock_execute_split_query: MagicMock,
         _mock_use_new_events_schema: MagicMock,
     ) -> None:
-        mock_get_property_string_expr.side_effect = [
-            ("lib_expr", True),
-            ("ai_lib_expr", True),
-            ("interface_expr", True),
-            ("mcp_lib_expr", True),
-        ]
+        mock_get_property_string_expr.side_effect = itertools.chain(
+            [("lib_expr", True), ("ai_lib_expr", True), ("interface_expr", True), ("mcp_lib_expr", True)],
+            itertools.repeat(("mcp_property_expr", True)),
+        )
         # 1st _execute_split_query call is the main per-$lib scan; 2nd is the AI sub-SDK rows
         # (team_id, $lib, $ai_lib, count) used to remove sub-SDK events from each parent metric.
         mock_execute_split_query.side_effect = [
@@ -1886,7 +1938,7 @@ class TestQueryUsageReportSQL:
                 (1, "posthog-aspnetcore", "posthog-ai", 2),
             ],
         ]
-        mock_sync_execute.return_value = [(1, 4, 6, 7, 0, 0, 0, 0, 0, 2, 3)]
+        mock_sync_execute.return_value = [(1, 4, 6, 7, 0, 0, 0, 0, 0, 2, 3, *(0,) * len(MCP_TOOL_CALL_QUALITY_METRICS))]
         begin = datetime(2026, 6, 15, tzinfo=tzutc())
         end = begin + timedelta(days=1)
 
@@ -2199,9 +2251,7 @@ class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["teams"]["5"]["billable_feature_flag_requests_count_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_usage_report_local_evaluation_requests(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_usage_report_local_evaluation_requests(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
         for i in range(10):
             _create_event(
@@ -2297,9 +2347,7 @@ class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
                 assert {int(team_id): count for team_id, count in query(period.start, period.end)} == expected
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_active_hog_destinations_and_transformations_per_team(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_active_hog_destinations_and_transformations_per_team(self, posthog_capture_mock: MagicMock) -> None:
         from products.cdp.backend.models.hog_functions.hog_function import HogFunction, HogFunctionType
 
         self._setup_teams()
@@ -2455,9 +2503,7 @@ class TestSurveysUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["teams"]["5"]["survey_responses_count_in_period"] == 1
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_survey_events_are_not_double_charged(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_survey_events_are_not_double_charged(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
         for i in range(5):
             _create_event(
@@ -2658,9 +2704,7 @@ class TestCaptureReportTrimsOversizePayload(TestCase):
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_free_period_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_free_period_response(self, posthog_capture_mock: MagicMock) -> None:
         with time_machine.travel("2025-11-01T00:00:00Z", tick=False):
             self._setup_teams()
 
@@ -2719,9 +2763,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_after_free_period_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_after_free_period_response(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         with time_machine.travel("2025-10-30T00:00:00Z", tick=False):
@@ -2792,9 +2834,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_before_free_period_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_before_free_period_response(self, posthog_capture_mock: MagicMock) -> None:
         with time_machine.travel("2025-10-28T23:59:00Z", tick=False):
             self._setup_teams()
 
@@ -2853,9 +2893,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_response(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         source = ExternalDataSource.objects.create(
@@ -2909,9 +2947,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_free_historical_rows_synced_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_free_historical_rows_synced_response(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         # Free historical rows
@@ -2977,9 +3013,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_active_external_data_schemas_in_period(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_active_external_data_schemas_in_period(self, posthog_capture_mock: MagicMock) -> None:
         # created at doesn't matter. just what's running or completed at run time
         self._setup_teams()
 
@@ -3018,9 +3052,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["active_external_data_schemas_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_active_batch_exports_in_period(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_active_batch_exports_in_period(self, posthog_capture_mock: MagicMock) -> None:
         # created at doesn't matter. just what's running or completed at run time
         self._setup_teams()
 
@@ -3052,9 +3084,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["active_batch_exports_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_batch_export_rows_exported_in_period(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_batch_export_rows_exported_in_period(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         batch_export_id = batch_exports_testing.create_batch_export(
@@ -3123,9 +3153,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_1_report["teams"]["3"]["rows_exported_in_period"] == 1200
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_batch_export_rows_exported_in_period_excludes_workflows(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_batch_export_rows_exported_in_period_excludes_workflows(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         batch_export_id = batch_exports_testing.create_batch_export(
@@ -3168,9 +3196,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_1_report["teams"]["3"]["rows_exported_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_failed_jobs(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_failed_jobs(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         source = ExternalDataSource.objects.create(
@@ -3224,9 +3250,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_external_data_rows_synced_response_with_v2_jobs(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_external_data_rows_synced_response_with_v2_jobs(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         source = ExternalDataSource.objects.create(
@@ -3323,9 +3347,7 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_data_in_s3_response_with_deleted_tables(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_data_in_s3_response_with_deleted_tables(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         source = ExternalDataSource.objects.create(team_id=3, source_type="Stripe")
@@ -3367,9 +3389,7 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_data_in_s3_response_with_no_source_tables(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_data_in_s3_response_with_no_source_tables(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         for _ in range(5):
@@ -3409,9 +3429,7 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_data_in_s3_response_with_mat_views(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_data_in_s3_response_with_mat_views(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         for i in range(5):
@@ -4102,9 +4120,7 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
 @time_machine.travel("2022-01-10T10:00:00Z", tick=False)
 class TestErrorTrackingUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_posthog_exceptions_captured_response(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_posthog_exceptions_captured_response(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         for i in range(10):
@@ -4216,9 +4232,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         )
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    def test_llm_observability_usage_metrics(
-        self, posthog_capture_mock: MagicMock
-    ) -> None:
+    def test_llm_observability_usage_metrics(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         # Create AI Generation events in period
@@ -4402,27 +4416,26 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         period = get_previous_day(at=now() + relativedelta(days=1))
 
-        # Create a trace with only search tools with kind='docs'
-        _create_event(
-            event="$ai_trace",
-            team=analytics_team,
-            distinct_id="user_1",
-            timestamp=period.start + relativedelta(hours=1),
-            properties={
-                "$ai_trace_id": "trace_free",
-                "$ai_output_state": {
-                    "messages": [
-                        {
-                            "tool_calls": [
-                                {"name": "search", "args": {"kind": "docs"}},
-                                {"name": "search", "args": {"kind": "docs"}},
-                            ]
-                        }
+        # Ingestion keeps $ai_output_state on ai_events only, so the events copy is stored without it.
+        trace_properties = {"$ai_trace_id": "trace_free", "$group_1": "https://us.posthog.com"}
+        trace = {
+            "event": "$ai_trace",
+            "team": analytics_team,
+            "distinct_id": "user_1",
+            "timestamp": period.start + relativedelta(hours=1),
+        }
+        output_state = {
+            "messages": [
+                {
+                    "tool_calls": [
+                        {"name": "search", "args": {"kind": "docs"}},
+                        {"name": "search", "args": {"kind": "docs"}},
                     ]
-                },
-                "$group_1": "https://us.posthog.com",
-            },
-        )
+                }
+            ]
+        }
+        bulk_create_events([{**trace, "properties": trace_properties}])
+        bulk_create_ai_events([{**trace, "properties": {**trace_properties, "$ai_output_state": output_state}}])
 
         # Create generation for this trace (should NOT be billed)
         _create_event(
@@ -6393,10 +6406,15 @@ class TestCalendarAlignedQuerySplitting(SimpleTestCase):
     ) -> None:
         # A period spanning 3 days splits 3 ways, so a team's count for one event arrives in
         # pieces that must be added, not overwritten, and kept separate per team and per event.
+        quality = (0,) * len(MCP_TOOL_CALL_QUALITY_METRICS)
         mock_sync_execute.side_effect = [
-            [(1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 2), (2, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0)],
-            [(1, 0, 0, 3, 7, 0, 0, 0, 0, 2, 2)],
-            [(1, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0), (4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5)],
+            [(1, 0, 0, 2, 0, 0, 0, 0, 0, 1, 2, *quality), (2, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, *quality)],
+            [(1, 0, 0, 3, 7, 0, 0, 0, 0, 2, 2, *quality)],
+            [
+                (1, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, *quality),
+                (4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, *quality),
+                (3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5, *quality),
+            ],
         ]
 
         result = _get_mcp_analytics_event_metric_counts(
@@ -6411,7 +6429,13 @@ class TestCalendarAlignedQuerySplitting(SimpleTestCase):
         self.assertEqual(sorted(result["web_mcp_events"]), [(1, 3), (3, 4)])
         self.assertEqual(sorted(result["web_mcp_raw_event_rows"]), [(1, 4), (3, 5)])
         self.assertEqual(
-            set(result), {*MCP_ANALYTICS_EVENT_METRICS.values(), "web_mcp_events", "web_mcp_raw_event_rows"}
+            set(result),
+            {
+                *MCP_ANALYTICS_EVENT_METRICS.values(),
+                "web_mcp_events",
+                "web_mcp_raw_event_rows",
+                *MCP_TOOL_CALL_QUALITY_METRICS,
+            },
         )
 
 
@@ -6893,6 +6917,76 @@ class TestQuerySplitting(ClickhouseDestroyTablesMixin, ClickhouseTestMixin, Test
         self.assertEqual(dict(event_metrics[metric_name]).get(self.team.id), 1)
         # `$mcp_tool_call` stays untouched by every other MCP Analytics event.
         self.assertIsNone(dict(event_metrics["mcp_tool_call_events"]).get(self.team.id))
+
+    def test_mcp_tool_call_quality_counts(self) -> None:
+        calls = [
+            (
+                "user-1",
+                {
+                    "$mcp_tool_name": "search",
+                    "$mcp_intent": "find the docs page",
+                    "$session_id": "s1",
+                    "$mcp_conversation_id": "c1",
+                    "$mcp_client_name": "claude-code",
+                    "$mcp_parameters": {"q": "docs"},
+                    "$mcp_server_name": "docs",
+                },
+            ),
+            # distinct_id falls back to $session_id, then $mcp_session_id, then 'anonymous': none is identified.
+            (
+                "s2",
+                {
+                    "$mcp_tool_name": "fetch",
+                    "$mcp_intent": "read a page",
+                    "$session_id": "s2",
+                    "$mcp_client_name": "cursor",
+                    "$mcp_is_error": True,
+                    "$mcp_server_name": "docs",
+                },
+            ),
+            ("m1", {"$mcp_tool_name": "search", "$mcp_session_id": "m1", "$mcp_server_name": "ops"}),
+            (
+                "anonymous",
+                {
+                    "$mcp_tool_name": "exec",
+                    "$mcp_exec_tool_call_name": "search",
+                    "$mcp_is_error": True,
+                    "$mcp_server_name": "docs",
+                },
+            ),
+        ]
+        for distinct_id, properties in calls:
+            _create_event(
+                event="$mcp_tool_call",
+                team=self.team,
+                distinct_id=distinct_id,
+                timestamp=self.begin + relativedelta(hours=1),
+                properties=properties,
+            )
+        _create_event(
+            event="$mcp_tools_list",
+            team=self.team,
+            distinct_id="user-2",
+            timestamp=self.begin + relativedelta(hours=1),
+            properties={"$session_id": "s9", "$mcp_intent": "list tools", "$mcp_server_name": "billing"},
+        )
+        flush_persons_and_events()
+
+        counts = _get_mcp_analytics_event_metric_counts(self.begin, self.end)
+
+        assert {metric: dict(counts[metric]).get(self.team.id, 0) for metric in MCP_TOOL_CALL_QUALITY_METRICS} == {
+            "mcp_tool_calls_with_intent": 2,
+            "mcp_tool_calls_with_session": 2,
+            "mcp_identified_tool_calls": 1,
+            "mcp_tool_calls_with_conversation": 1,
+            "mcp_tool_calls_with_client": 2,
+            "mcp_tool_calls_with_parameters": 1,
+            "mcp_errored_tool_calls": 2,
+            "mcp_distinct_tools": 2,
+            "mcp_distinct_servers": 2,
+            "mcp_distinct_tool_callers": 4,
+            "mcp_distinct_sessions": 2,
+        }
 
     def test_get_teams_with_billable_enhanced_persons_event_count_in_period(
         self,

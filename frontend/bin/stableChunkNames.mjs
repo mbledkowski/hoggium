@@ -1,8 +1,7 @@
+import { CHUNK_IMPORT_GLOBAL } from '@hoggium/esbuilder/cssLoader.mjs'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-
-import { CHUNK_IMPORT_GLOBAL } from '@hoggium/esbuilder/cssLoader.mjs'
 
 import { moduleKey } from './loggedOutScenes.mjs'
 
@@ -297,6 +296,7 @@ export async function writeStableChunks({
             preload: {
                 js: (preloadManifest?.js || []).map(toStableUrl),
                 authenticatedJs: (preloadManifest?.authenticatedJs || []).map(toStableUrl),
+                loggedOutJs: (preloadManifest?.loggedOutJs || []).map(toStableUrl),
             },
         }
         fs.writeFileSync(path.resolve(distDir, 'stable-chunks-manifest.json'), JSON.stringify(manifest))

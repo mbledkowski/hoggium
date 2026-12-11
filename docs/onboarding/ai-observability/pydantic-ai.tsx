@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 import { getOtelRequestContextStep } from './_snippets/otel-request-context'
@@ -18,8 +21,7 @@ export const getPydanticAISteps = (ctx: OnboardingComponentsContext): StepDefini
                         <Markdown>
                             See the complete [Python
                             example](https://github.com/PostHog/posthog-python/tree/master/examples/example-ai-pydantic-ai)
-                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see the [Python
-                            wrapper
+                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see the [Python wrapper
                             example](https://github.com/PostHog/posthog-python/tree/7223c52/examples/example-ai-pydantic-ai).
                         </Markdown>
                     </CalloutBox>
@@ -84,7 +86,8 @@ export const getPydanticAISteps = (ctx: OnboardingComponentsContext): StepDefini
                 <>
                     <Markdown>
                         Create a Pydantic AI agent and run it. Hoggium automatically captures an `$ai_generation` event
-                        for each LLM call via the OTel instrumentation.
+                        for each LLM call via the OTel instrumentation. Tool calls appear as `$ai_span` events, with
+                        arguments and results available in the Conversation view.
                     </Markdown>
 
                     <CodeBlock

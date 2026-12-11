@@ -1,7 +1,3 @@
-import { useValues } from 'kea'
-import { router } from 'kea-router'
-
-import { IconChevronDown, IconPlus } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -14,6 +10,10 @@ import {
     TabsList,
     TabsTrigger,
 } from '@hoggium/quill'
+import { useValues } from 'kea'
+import { router } from 'kea-router'
+
+import { IconChevronDown, IconPlus } from '@posthog/icons'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -28,7 +28,7 @@ import { QuillModelsLineageTab } from 'products/data_modeling/frontend/lineage/Q
 import { CatalogOverview } from './CatalogOverview'
 import { CatalogUsageSection } from './CatalogUsageSection'
 import { dataCatalogAttentionLogic } from './dataCatalogAttentionLogic'
-import { DataCatalogTab, dataCatalogSceneLogic } from './dataCatalogSceneLogic'
+import { DataCatalogTab, DEFAULT_TAB, dataCatalogSceneLogic } from './dataCatalogSceneLogic'
 import { CatalogDataQualitySection } from './dataQuality/CatalogDataQualitySection'
 import { CatalogGovernanceSection } from './governance/CatalogGovernanceSection'
 import { CatalogMetricsSection } from './metrics/CatalogMetricsSection'
@@ -119,14 +119,14 @@ function SceneActions(): JSX.Element {
 }
 
 export function DataCatalogSections(): JSX.Element {
-    const { activeTab, availableTabs, defaultTab, lineageVisited } = useValues(dataCatalogSceneLogic)
+    const { activeTab, availableTabs, lineageVisited } = useValues(dataCatalogSceneLogic)
     const { tabCounts } = useValues(dataCatalogAttentionLogic)
     const moreSections = availableTabs.filter((tab) => !VISIBLE_SECTIONS.includes(tab))
     const inactiveMoreSections = moreSections.filter((tab) => tab !== activeTab)
     const lastInactiveMoreIndex = moreSections.findLastIndex((tab) => tab !== activeTab)
 
     const openSection = (tab: DataCatalogTab): void => {
-        router.actions.push(urls.dataCatalog(tab === defaultTab ? undefined : tab))
+        router.actions.push(urls.dataCatalog(tab === DEFAULT_TAB ? undefined : tab))
     }
 
     return (

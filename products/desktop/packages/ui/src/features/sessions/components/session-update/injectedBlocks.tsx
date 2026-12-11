@@ -1,4 +1,12 @@
 import {
+  channelDisplayLabel,
+  channelDisplayReference,
+} from "@hoggium/core/canvas/channelName";
+import type {
+  InjectedBlock,
+  InjectedBlockKind,
+} from "@hoggium/core/editor/injectedBlocks";
+import {
   AppWindow,
   FileText,
   type Icon,
@@ -7,14 +15,6 @@ import {
   SlackLogo,
   UserGear,
 } from "@phosphor-icons/react";
-import {
-  channelDisplayLabel,
-  channelDisplayReference,
-} from "@hoggium/core/canvas/channelName";
-import type {
-  InjectedBlock,
-  InjectedBlockKind,
-} from "@hoggium/core/editor/injectedBlocks";
 
 export interface InjectedBlockPresentation {
   icon: Icon;
@@ -82,6 +82,16 @@ export const INJECTED_BLOCK_PRESENTATION: Record<
     icon: SlackLogo,
     label: () => "Slack thread",
     chip: false,
+  },
+  "slack-channel-instructions": {
+    icon: SlackLogo,
+    label: () => "Slack channel instructions",
+    chip: true,
+    tab: {
+      intro: () =>
+        "Sent with this task's prompt from the settings of the Slack channel where the task started.",
+      format: "raw",
+    },
   },
 };
 

@@ -1,3 +1,4 @@
+import { Button, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useEffect } from 'react'
@@ -13,7 +14,6 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button, Text } from '@hoggium/quill'
 
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -26,10 +26,10 @@ import { userLogic } from 'scenes/userLogic'
 import type { OrganizationBasicType } from '~/types'
 
 import { DeleteOrganizationModal } from '../organization/OrganizationDangerZone'
-import { TagList } from './PersonalAPIKeys'
 import { personalAPIKeysLogic } from './personalAPIKeysLogic'
 import { QuillDeleteUserDialog } from './QuillDeleteUserDialog'
 import { ScopeGroupSummary } from './scopes/ScopeGroupSummary'
+import { TagList } from './TagList'
 import { userDangerZoneLogic } from './userDangerZoneLogic'
 
 const DELETE_CONFIRMATION_TEXT = 'permanently delete data'

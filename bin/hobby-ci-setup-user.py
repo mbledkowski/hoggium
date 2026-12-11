@@ -57,6 +57,7 @@ def seed_smoke_user() -> None:
             "session_recording:read",
             "tracing:read",
             "feature_flag:write",
+            "person:write",
         ],
         teams=AccessibleTeams.all_for(user),
     )

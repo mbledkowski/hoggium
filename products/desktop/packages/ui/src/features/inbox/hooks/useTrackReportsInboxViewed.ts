@@ -1,8 +1,8 @@
 import { buildInboxViewedProperties } from "@hoggium/core/inbox/engagement";
+import { track } from "@hoggium/ui/shell/analytics";
 import type { InboxReviewerScope } from "@posthog/shared/analytics-events";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { SignalReport } from "@posthog/shared/types";
-import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef } from "react";
 
 export function useTrackReportsInboxViewed({
@@ -15,6 +15,8 @@ export function useTrackReportsInboxViewed({
   scope,
   reportStateFilter,
   defaultReportStateFilter,
+  sortField,
+  sortDirection,
 }: {
   reports: SignalReport[];
   totalCount: number;
@@ -25,6 +27,8 @@ export function useTrackReportsInboxViewed({
   scope: InboxReviewerScope;
   reportStateFilter: readonly string[];
   defaultReportStateFilter: readonly string[];
+  sortField: string;
+  sortDirection: "asc" | "desc";
 }): void {
   const firedRef = useRef(false);
 
@@ -44,6 +48,8 @@ export function useTrackReportsInboxViewed({
           scope,
           reportStateFilter,
           defaultReportStateFilter,
+          sortField,
+          sortDirection,
         },
       }),
     );
@@ -57,5 +63,7 @@ export function useTrackReportsInboxViewed({
     scope,
     reportStateFilter,
     defaultReportStateFilter,
+    sortField,
+    sortDirection,
   ]);
 }

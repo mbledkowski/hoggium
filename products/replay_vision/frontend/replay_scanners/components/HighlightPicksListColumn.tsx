@@ -11,11 +11,13 @@ interface HighlightPicksListColumnProps {
     recordingsList: ReactNode
     /** Set when the proprietary gateway is unavailable. The control stays visible and nothing is fetched. */
     disabledReason?: string
+    onCollapse?: () => void
 }
 
 export function HighlightPicksListColumn({
     recordingsList,
     disabledReason,
+    onCollapse,
 }: HighlightPicksListColumnProps): JSX.Element {
     if (disabledReason) {
         return (
@@ -43,12 +45,13 @@ export function HighlightPicksListColumn({
             </>
         )
     }
-    return <AvailableHighlightPicksListColumn recordingsList={recordingsList} />
+    return <AvailableHighlightPicksListColumn recordingsList={recordingsList} onCollapse={onCollapse} />
 }
 
 function AvailableHighlightPicksListColumn({
     recordingsList,
-}: Pick<HighlightPicksListColumnProps, 'recordingsList'>): JSX.Element {
+    onCollapse,
+}: Pick<HighlightPicksListColumnProps, 'recordingsList' | 'onCollapse'>): JSX.Element {
     const picksLogic = useMountedLogic(highlightPicksLogic)
     const { effectiveListMode, unwatchedCount } = useValues(picksLogic)
     const { setListMode } = useActions(picksLogic)
@@ -82,7 +85,7 @@ function AvailableHighlightPicksListColumn({
                     },
                 ]}
             />
-            {effectiveListMode === 'picks' ? <HighlightPicksList /> : recordingsList}
+            {effectiveListMode === 'picks' ? <HighlightPicksList onCollapse={onCollapse} /> : recordingsList}
         </>
     )
 }

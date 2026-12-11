@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconExpand45, IconExternal, IconGitBranch } from '@posthog/icons'
 import {
     Button,
     Dialog,
@@ -15,17 +12,29 @@ import {
     IconStack,
     IconStackItem,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconExpand45, IconExternal, IconGitBranch } from '@posthog/icons'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
 
+import { DataModelingNode } from '~/types'
+
 import { QuillCheckCallout } from 'products/data_quality/frontend/QuillCheckCallout'
 
 import { LineageGraph } from '../lineage/LineageGraph'
-import { LINEAGE_FIT_VIEW_OPTIONS, nodeLineageUrl } from './NodeDetailLineage'
+import { lineageNodeUrl } from '../lineage/lineageNodeUrl'
 import { nodeDetailSceneLogic } from './nodeDetailSceneLogic'
 import { DATA_WAREHOUSE_ICON_COLOR } from './quillNodeDetailBadges'
 import { QuillNodeDetailLineageToolbar } from './QuillNodeDetailLineageToolbar'
+
+function nodeLineageUrl(node: DataModelingNode): string {
+    return lineageNodeUrl(node, 'lineage')
+}
+
+// Without a cap, a two-node graph scales up to fill the panel and the cards look oversized
+const LINEAGE_FIT_VIEW_OPTIONS = { maxZoom: 1 }
 
 export function QuillNodeDetailLineage({ id }: { id: string }): JSX.Element {
     const {

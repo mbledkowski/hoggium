@@ -1,14 +1,14 @@
 {
     "name": "@hoggium/products-mcp-analytics",
     "scripts": {
-        "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests backend/temporal -v --tb=short"
+        "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests backend/temporal evals/test/ -v --tb=short"
     },
     "dependencies": {
-        "@posthog/icons": "catalog:",
         "@hoggium/quill": "workspace:*",
         "@hoggium/quill-charts": "workspace:*",
         "@hoggium/quill-components": "workspace:*",
         "@hoggium/quill-primitives": "workspace:*",
+        "@posthog/icons": "catalog:",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

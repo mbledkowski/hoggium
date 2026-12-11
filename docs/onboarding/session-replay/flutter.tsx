@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -33,8 +36,8 @@ export const getFlutterSteps = (ctx: OnboardingComponentsContext): StepDefinitio
                     </Markdown>
                     <CalloutBox type="fyi" title="SDK version">
                         <Markdown>
-                            Session replay requires the Flutter SDK version 4.7.0 or higher. We recommend always
-                            using the latest version.
+                            Session replay requires the Flutter SDK version 4.7.0 or higher. We recommend always using
+                            the latest version.
                         </Markdown>
                     </CalloutBox>
                 </>

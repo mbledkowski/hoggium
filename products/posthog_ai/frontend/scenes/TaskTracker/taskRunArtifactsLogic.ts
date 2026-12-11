@@ -1,3 +1,4 @@
+import { toast } from '@hoggium/quill-primitives'
 import {
     MakeLogicType,
     actions,
@@ -15,8 +16,6 @@ import {
 import { loaders } from 'kea-loaders'
 import { actionToUrl, beforeUnload, router, urlToAction } from 'kea-router'
 import posthog from 'posthog-js'
-
-import { toast } from '@hoggium/quill-primitives'
 
 import api from 'lib/api'
 import { projectLogic } from 'scenes/projectLogic'
@@ -602,6 +601,7 @@ export const taskRunArtifactsLogic = kea<taskRunArtifactsLogicType>([
                             ),
                             { storage_path: artifact.storage_path }
                         )
+                        // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke
                         return { artifactId: artifact.id, url: URL.createObjectURL(await response.blob()), error: null }
                     } catch {
                         return {

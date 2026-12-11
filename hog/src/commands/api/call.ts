@@ -86,10 +86,10 @@ export default defineCommand({
         if (result.ok) {
             return result.value
         }
-        if (result.error.code !== 'permission_denied') {
-            throw withStaleToolsHint(result.error, toHogError(result.error, tool.name))
-        }
         const credentials = await ctx.credentials()
+        if (result.error.code !== 'permission_denied') {
+            throw withStaleToolsHint(result.error, toHogError(result.error, tool.name, credentials))
+        }
         // Hoggium names one missing scope per refusal, so look up the key to name all of them.
         const granted = await grantedScopes(ctx, library)
         const missing = granted ? library.missingScopes(granted, tool.requiredScopes) : []
@@ -97,5 +97,4 @@ export default defineCommand({
             ? missingScopesError(tool.name, missing, credentials)
             : toHogError(result.error, tool.name, credentials)
     },
-
 })

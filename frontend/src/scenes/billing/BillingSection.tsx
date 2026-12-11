@@ -19,6 +19,7 @@ import { urls } from 'scenes/urls'
 import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
 import { Billing } from './Billing'
+import { BillingHelp } from './BillingHelp'
 import { BillingSpendView } from './BillingSpendView'
 import { BillingUsage } from './BillingUsage'
 import { BillingSectionId } from './types'
@@ -50,25 +51,38 @@ export function BillingSection(): JSX.Element {
     const todayRailNav = !!featureFlags[FEATURE_FLAGS.TODAY_RAIL_NAV]
     const alertsRequested = location.pathname.includes('alerts')
     const billingAlertsPending = alertsRequested && !receivedFeatureFlags
+    const helpEnabled = !!featureFlags[FEATURE_FLAGS.BILLING_OPTIMIZE_SPEND]
+    const helpRequested = location.pathname.includes('help')
+    const helpPending = helpRequested && !receivedFeatureFlags
     const tabs = billingAlertsEnabled || billingAlertsPending ? allTabs : allTabs.filter((tab) => tab.key !== 'alerts')
 
-    const section = location.pathname.includes('spend')
+    // The help section has no tab: the overview's "Got questions about your bill?" card links to it.
+    const section: BillingSectionId = location.pathname.includes('spend')
         ? 'spend'
         : location.pathname.includes('usage')
           ? 'usage'
-          : alertsRequested && (billingAlertsEnabled || billingAlertsPending)
-            ? 'alerts'
-            : 'overview'
+          : helpRequested && (helpEnabled || helpPending)
+            ? 'help'
+            : alertsRequested && (billingAlertsEnabled || billingAlertsPending)
+              ? 'alerts'
+              : 'overview'
 
     useEffect(() => {
         if (!proprietaryFeaturesAvailable) {
             return
         }
-        // Wait for feature flags before redirecting an alerts deep link away.
-        if (alertsRequested && receivedFeatureFlags && !billingAlertsEnabled) {
+        // Wait for feature flags before redirecting an alerts or help deep link away.
+        if (receivedFeatureFlags && ((alertsRequested && !billingAlertsEnabled) || (helpRequested && !helpEnabled))) {
             router.actions.replace(urls.organizationBillingSection('overview'))
         }
-    }, [alertsRequested, billingAlertsEnabled, receivedFeatureFlags, proprietaryFeaturesAvailable])
+    }, [
+        alertsRequested,
+        billingAlertsEnabled,
+        helpRequested,
+        helpEnabled,
+        receivedFeatureFlags,
+        proprietaryFeaturesAvailable,
+    ])
 
     // View-only members have no access to the Overview tab, so send them to Usage instead.
     // canOnlyViewUsageAndSpend is only true once org membership and flags are loaded, so admins never bounce.
@@ -76,7 +90,7 @@ export function BillingSection(): JSX.Element {
         if (!proprietaryFeaturesAvailable) {
             return
         }
-        if (section === 'overview' && canOnlyViewUsageAndSpend) {
+        if ((section === 'overview' || section === 'help') && canOnlyViewUsageAndSpend) {
             router.actions.replace(urls.organizationBillingSection('usage'))
         }
     }, [section, canOnlyViewUsageAndSpend, proprietaryFeaturesAvailable])
@@ -135,6 +149,7 @@ export function BillingSection(): JSX.Element {
             {visibleTabs.length > 0 && <LemonTabs activeKey={section} onChange={handleTabChange} tabs={visibleTabs} />}
 
             {section === 'overview' && <Billing />}
+            {section === 'help' && (helpPending ? <Spinner className="text-3xl mx-auto my-8" /> : <BillingHelp />)}
             {section === 'usage' && <BillingUsage />}
             {section === 'spend' && <BillingSpendView />}
             {section === 'alerts' && (

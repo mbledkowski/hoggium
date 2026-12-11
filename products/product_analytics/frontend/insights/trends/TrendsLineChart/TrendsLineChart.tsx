@@ -1,9 +1,8 @@
+import { DEFAULT_Y_AXIS_ID, TimeSeriesLineChart } from '@hoggium/quill-charts'
+import type { PointClickData, TooltipContext } from '@hoggium/quill-charts'
 import { useValues } from 'kea'
 import { router } from 'kea-router'
 import { useCallback, useMemo } from 'react'
-
-import { DEFAULT_Y_AXIS_ID, TimeSeriesLineChart } from '@hoggium/quill-charts'
-import type { PointClickData, TooltipContext } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { chartStyleCurve } from 'lib/charts/chartStyleAdapter'
@@ -476,7 +475,13 @@ export function TrendsLineChart({
                     isHidden={getTrendsHidden}
                 />
             ) : null}
-            {showAnnotations && <AnnotationsLayer insightNumericId={insight.id || 'new'} dates={annotationsDates} />}
+            {showAnnotations && (
+                <AnnotationsLayer
+                    insightNumericId={insight.id || 'new'}
+                    dates={annotationsDates}
+                    annotationsStyle={trendsFilter?.annotationsStyle}
+                />
+            )}
             {context?.chartOverlay}
         </TimeSeriesLineChart>
     )

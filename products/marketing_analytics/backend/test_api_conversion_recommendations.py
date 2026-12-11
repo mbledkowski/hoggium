@@ -21,7 +21,7 @@ from posthog.models.team.team_marketing_analytics_config import TeamMarketingAna
 from posthog.settings import EE_AVAILABLE
 
 from products.actions.backend.facade.testing import create_action
-from products.event_definitions.backend.facade.api import copy_definition_metadata
+from products.event_definitions.backend.facade.testing import set_definition_metadata
 from products.event_definitions.backend.models.event_definition import EventDefinition
 from products.event_definitions.backend.models.event_property import EventProperty
 from products.event_definitions.backend.models.property_definition import PropertyDefinition
@@ -510,8 +510,6 @@ class TestConversionRecommendations(APIBaseTest):
 
     @parameterized.expand([("valid", False), ("unknown", True)])
     def test_catalog_shortlist_uses_only_visible_bounded_metadata(self, _name: str, unknown: bool) -> None:
-        from ee.models.event_definition import EnterpriseEventDefinition  # noqa: PLC0415 — enterprise-only metadata
-
         now = timezone.now()
         run = ConversionRecommendationRun.objects.for_team(self.team.pk).create(
             team_id=self.team.pk,
@@ -524,15 +522,10 @@ class TestConversionRecommendations(APIBaseTest):
         EventDefinition.objects.bulk_create(
             [EventDefinition(team=self.team, name=name, last_seen_at=now) for name in event_names]
         )
-        booking = EnterpriseEventDefinition.objects.create(
-            team=self.team, name="booking_confirmed", description="A confirmed reservation.", last_seen_at=now
-        )
-        hidden = EnterpriseEventDefinition.objects.create(team=self.team, name="hidden_event", hidden=True)
-        copy_definition_metadata("event", [booking.pk, hidden.pk])
-        # Stale ee rows make the test fail if the catalog reads the ee table again
-        EnterpriseEventDefinition.objects.filter(team=self.team, pk__in=[booking.pk, hidden.pk]).update(
-            description="stale", hidden=False
-        )
+        booking = EventDefinition.objects.create(team=self.team, name="booking_confirmed", last_seen_at=now)
+        set_definition_metadata("event", booking.pk, description="A confirmed reservation.")
+        hidden = EventDefinition.objects.create(team=self.team, name="hidden_event")
+        set_definition_metadata("event", hidden.pk, hidden=True)
         EventDefinition.objects.create(team=self.team, name="$pageview", last_seen_at=now)
         EventDefinition.objects.create(team=self.team, name="old_event", last_seen_at=now - timedelta(days=40))
         EventDefinition.objects.create(team=self.team, name="activity_date_unknown")

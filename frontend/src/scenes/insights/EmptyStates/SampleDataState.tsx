@@ -1,11 +1,5 @@
 import './SampleDataState.scss'
 
-import clsx from 'clsx'
-import { useValues } from 'kea'
-import { useEffect, useState, type ReactNode } from 'react'
-import { TextMorph } from 'torph/react'
-
-import { LemonButton, LemonTag, Spinner, Tooltip } from '@posthog/lemon-ui'
 import { BarChart, LineChart, PieChart, ProportionBar } from '@hoggium/quill-charts'
 import type {
     BarChartConfig,
@@ -14,13 +8,19 @@ import type {
     ProportionBarConfig,
     Series,
 } from '@hoggium/quill-charts'
+import clsx from 'clsx'
+import { useValues } from 'kea'
+import { useEffect, useState, type ReactNode } from 'react'
+import { TextMorph } from 'torph/react'
+
+import { LemonButton, LemonTag, Spinner, Tooltip } from '@posthog/lemon-ui'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
+import { useWizardCommand } from 'lib/onboarding/useWizardCommand'
 import { inStorybook } from 'lib/utils/dom'
 import { humanFriendlyNumber } from 'lib/utils/numbers'
-import { setupWizardStatusLogic } from 'scenes/onboarding/shared/setupWizardStatusLogic'
-import { useWizardCommand } from 'scenes/onboarding/shared/useWizardCommand'
+import { setupWizardStatusLogic } from 'scenes/insights/EmptyStates/setupWizardStatusLogic'
 
 import { SampleDataTag } from './SampleDataTag'
 

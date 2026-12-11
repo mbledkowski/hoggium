@@ -15,8 +15,8 @@ import { LemonButton, LemonButtonProps, LemonDialog, LemonMenu, LemonMenuItems }
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { getVideoExportDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { IconBlank } from 'lib/lemon-ui/icons'
-import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { preflightLogic } from 'lib/logic/preflightLogic'
+import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { useNotebookNode } from 'scenes/notebooks/Nodes/NotebookNodeContext'
 import { NotebookSelectButton } from 'scenes/notebooks/NotebookSelectButton/NotebookSelectButton'
 import { NotebookNodeType } from 'scenes/notebooks/types'
@@ -31,7 +31,9 @@ import { personsModalLogic } from 'scenes/trends/persons-modal/personsModalLogic
 import { userLogic } from 'scenes/userLogic'
 
 import { AccessControlLevel, AccessControlResourceType, AvailableFeature } from '~/types'
+
 import { PlayerMetaBreakpoints } from './PlayerMeta'
+import { useViewTracesMenuItem } from './useViewTracesMenuItem'
 
 export function PinToPlaylistButton({
     size = 'xsmall',
@@ -140,6 +142,7 @@ export const MenuActions = ({
     const { setSkipInactivitySetting } = useActions(playerSettingsLogic)
     const { hasAvailableFeature, user } = useValues(userLogic)
     const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const viewTracesItem = useViewTracesMenuItem()
 
     // Creating an export requires editor access to the export resource.
     const exportAccessControlDisabledReason = getAccessControlDisabledReason(
@@ -155,7 +158,7 @@ export const MenuActions = ({
         !user?.is_impersonated &&
         !hasAvailableFeature(AvailableFeature.RECORDINGS_FILE_EXPORT) &&
         !proprietaryFeaturesAvailable
-            ? proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'
+            ? (proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation')
             : undefined
     const onDelete = useMemo(
         () => () => {
@@ -182,6 +185,7 @@ export const MenuActions = ({
                 label: () => <AddToNotebookButton fullWidth={true} />,
             },
             ...extraItems,
+            viewTracesItem,
             {
                 label: 'Skip inactivity',
                 'data-attr': 'skip-inactivity-menu-item',
@@ -259,6 +263,7 @@ export const MenuActions = ({
         tooLongToExportReason,
         exportAccessControlDisabledReason,
         exportFeatureUnavailableReason,
+        viewTracesItem,
     ])
 
     return (

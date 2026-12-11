@@ -1,9 +1,9 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
 import { IconCopy, IconInfo } from '@posthog/icons'
 import { LemonInput, LemonSelect, LemonSkeleton, LemonTable } from '@posthog/lemon-ui'
-import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
@@ -91,6 +91,7 @@ export function SqlVariableEditScene(): JSX.Element {
     const title = isNew ? 'New variable' : variableForm.name || 'Edit variable'
     const codeNameFallback = getCodeName(variableForm.name ?? '')
     const referenceCodeName = variableForm.code_name || codeNameFallback
+    // oxlint-disable-next-line react-doctor/rendering-hoist-jsx
     const nameLabel = (
         <span className="inline-flex items-center gap-1">
             Name

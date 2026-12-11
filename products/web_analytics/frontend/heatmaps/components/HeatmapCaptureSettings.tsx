@@ -1,3 +1,4 @@
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import {
@@ -8,7 +9,6 @@ import {
     LemonSegmentedButton,
     LemonSkeleton,
 } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -149,7 +149,7 @@ export function HeatmapCaptureSettings(): JSX.Element {
                             label: 'Allow all URLs',
                             disabledReason: canCaptureAllUrls
                                 ? undefined
-                                : proprietaryFeaturesDisabledReason ?? 'Upgrade to capture all pages',
+                                : (proprietaryFeaturesDisabledReason ?? 'Upgrade to capture all pages'),
                         },
                     ]}
                 />
@@ -170,9 +170,17 @@ export function HeatmapCaptureSettings(): JSX.Element {
                         data-attr="heatmap-capture-url-allowlist"
                     />
                     <p className="text-secondary mb-0">
-                        {captureUrlLimit != null ? `Your plan captures up to ${captureUrlLimit} URLs. ` : ''}
-                        Enter full URLs. Use <code>*</code> to match any characters, for example{' '}
-                        <code>https://example.com/docs/*</code>.
+                        {captureUrlLimit != null ? (
+                            <>
+                                Your plan captures up to {captureUrlLimit} URLs. Enter the full URL of each page, for
+                                example <code>https://example.com/pricing</code>.
+                            </>
+                        ) : (
+                            <>
+                                Enter full URLs. Use <code>*</code> to match any characters, for example{' '}
+                                <code>https://example.com/docs/*</code>.
+                            </>
+                        )}
                     </p>
                 </div>
             )}
@@ -208,11 +216,7 @@ export function HeatmapCaptureSettings(): JSX.Element {
                 </div>
             )}
 
-            {saveError && (
-                <LemonBanner type="error">
-                    Could not save. Check that each entry is a full http or https URL, then try again.
-                </LemonBanner>
-            )}
+            {saveError && <LemonBanner type="error">Could not save. {saveError}</LemonBanner>}
 
             {!restrictedReason && (
                 <LemonButton

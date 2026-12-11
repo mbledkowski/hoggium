@@ -1,8 +1,8 @@
+import type { DashboardApi } from '@hoggium/products-dashboards/frontend/generated/api.schemas'
+import { toast } from '@hoggium/quill'
 import { MakeLogicType, actions, connect, kea, listeners, path, reducers } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
-
-import { toast } from '@hoggium/quill'
 
 import { deleteInsightWithUndo } from 'lib/utils/deleteWithUndo'
 import { insightsApi } from 'scenes/insights/utils/api'
@@ -34,10 +34,10 @@ export interface analyticsItemActionsLogicValues {
 export interface analyticsItemActionsLogicActions {
     deleteDashboard: (args_0: any) => any // dashboardsModel
     deleteDashboardSuccess: (
-        dashboard: DashboardType,
+        dashboard: DashboardType & Partial<Pick<DashboardApi, 'skipped_insights'>>,
         payload?: any
     ) => {
-        dashboard: DashboardType
+        dashboard: DashboardType & Partial<Pick<DashboardApi, 'skipped_insights'>>
         payload?: any
     } // dashboardsModel
     deleteSavedItem: (savedItem: FileSystemEntry) => {

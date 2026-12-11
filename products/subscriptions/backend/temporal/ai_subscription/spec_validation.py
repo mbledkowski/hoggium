@@ -8,6 +8,7 @@ it cleans a prompt with `sanitize_prompt` and reuses a stored plan only after
 
 import re
 from dataclasses import dataclass
+from typing import Optional
 
 from pydantic import ValidationError
 
@@ -17,7 +18,7 @@ from posthog.security.llm_prompt_sanitization import sanitize_user_text
 
 from products.subscriptions.backend.facade.contracts import PromptRejectedError
 from products.subscriptions.backend.models.subscription import AIQueryPlanStatus
-from products.subscriptions.backend.temporal.ai_subscription.schemas import QueryPlan
+from products.subscriptions.backend.temporal.ai_subscription.schemas import QueryPlan, ReportTemplate
 
 # Single source of truth lives in the generated schema (frontend/src/queries/schema/schema-general.ts),
 # so the backend limit and the frontend's cannot drift. Read the field default rather than
@@ -28,7 +29,7 @@ _ESCAPED_NEWLINE_LINE_RE = re.compile(r"(?:\\n|\\r\\n)+")
 
 # Bumping invalidates every frozen plan (they lazily re-plan on next delivery), so prompt/harness
 # improvements reach existing subscriptions instead of only new ones.
-AI_QUERY_PLAN_VERSION = 9
+AI_QUERY_PLAN_VERSION = 10
 
 
 def sanitize_prompt(raw: str | None) -> str:
@@ -67,6 +68,7 @@ class StoredPlanInvalidError(Exception):
 class StoredQueryPlanEnvelope:
     plan: QueryPlan
     relevant_events: tuple[str, ...]
+    template: Optional[ReportTemplate] = None
 
 
 def validate_stored_query_plan(ai_query_plan: object) -> StoredQueryPlanEnvelope:
@@ -97,7 +99,18 @@ def validate_stored_query_plan(ai_query_plan: object) -> StoredQueryPlanEnvelope
     else:
         raise StoredPlanInvalidError("Stored query plan relevant events are malformed.")
 
-    return StoredQueryPlanEnvelope(plan=plan, relevant_events=relevant_events)
+    raw_template = ai_query_plan.get("template")
+    try:
+        template = ReportTemplate.model_validate(raw_template) if raw_template is not None else None
+    except ValidationError as exc:
+        raise StoredPlanInvalidError("Stored report template is malformed.") from exc
+    if template is not None and (
+        set(template.bindings) != set(template.slot_ids())
+        or any(binding.step_index >= len(plan.steps) for binding in template.bindings.values())
+    ):
+        raise StoredPlanInvalidError("Stored report template bindings are malformed.")
+
+    return StoredQueryPlanEnvelope(plan=plan, relevant_events=relevant_events, template=template)
 
 
 def get_ai_query_plan_status(ai_query_plan: object | None) -> AIQueryPlanStatus:

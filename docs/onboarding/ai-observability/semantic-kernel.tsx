@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 import { getOtelRequestContextStep } from './_snippets/otel-request-context'
@@ -18,8 +21,8 @@ export const getSemanticKernelSteps = (ctx: OnboardingComponentsContext): StepDe
                         <Markdown>
                             See the complete [Python
                             example](https://github.com/PostHog/posthog-python/tree/master/examples/example-ai-semantic-kernel)
-                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see this example
-                            instead: [Python wrapper
+                            on GitHub. If you use the SDK wrapper instead of OpenTelemetry, see this example instead:
+                            [Python wrapper
                             example](https://github.com/PostHog/posthog-python/tree/7223c52/examples/example-ai-semantic-kernel).
                         </Markdown>
                     </CalloutBox>

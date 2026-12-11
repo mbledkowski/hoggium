@@ -302,7 +302,9 @@ if [ -f .env ]; then
     # drop those first. bin/upgrade-hobby handles both the same way.
     sed -i -E "/^OBJECT_STORAGE_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)=[\"']?object_storage_root_(user|password)[\"']?$/d" .env
     # PAGE_RENDERER_TOKEN authenticates application containers to the bundled page renderer.
-    for key in OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN; do
+    for key in OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN \
+        OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY \
+        OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY; do
         if ! grep -qE "^$key=.+" .env; then
             echo "$key=$(openssl rand -hex 32)" >> .env
         fi
@@ -376,6 +378,11 @@ else
     # Authenticates application containers to the bundled page renderer, which has no published port.
     PAGE_RENDERER_TOKEN=$(openssl rand -hex 32)
     INITIAL_REGISTRY_URL="${REGISTRY_URL:-hoggium-local/app}"
+    # The replay and cymbal services get keys that objectstorage limits to their own prefixes.
+    OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID=$(openssl rand -hex 32)
+    OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY=$(openssl rand -hex 32)
+    OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID=$(openssl rand -hex 32)
+    OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY=$(openssl rand -hex 32)
     cat > .env <<EOF
 COMPOSE_PROJECT_NAME=hoggium-hobby
 HOGGIUM_SECRET=$HOGGIUM_SECRET
@@ -386,6 +393,10 @@ RECORDING_API_JWT_SECRET=$RECORDING_API_JWT_SECRET
 OBJECT_STORAGE_ACCESS_KEY_ID=$OBJECT_STORAGE_ACCESS_KEY_ID
 OBJECT_STORAGE_SECRET_ACCESS_KEY=$OBJECT_STORAGE_SECRET_ACCESS_KEY
 PAGE_RENDERER_TOKEN=$PAGE_RENDERER_TOKEN
+OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID=$OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID
+OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY=$OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY
+OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID=$OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID
+OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY=$OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY
 DOMAIN=$DOMAIN
 TLS_BLOCK=$TLS_BLOCK
 REGISTRY_URL=$INITIAL_REGISTRY_URL
@@ -549,6 +560,14 @@ start_stack() {
     done
     wait "$up_pid"
 }
+
+# A re-run on an existing install moves objectstorage onto the seaweedfs volume, so copy what is
+# left on the old objectstorage volume first, while only objectstorage runs. A new install has no
+# old volume, and this returns at once.
+if ! sudo -E ./posthog/bin/merge-objectstorage-hobby; then
+    echo "⚠️  Could not finish moving the old objectstorage data. It is still on disk."
+    echo "   Run ./posthog/bin/merge-objectstorage-hobby again. It stops Hoggium while it copies."
+fi
 
 echo "Starting the stack!"
 echo "The first start downloads the service images, builds the application images from source and migrates the database."

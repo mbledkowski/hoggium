@@ -36,7 +36,7 @@ import {
     getDefaultTreeProducts,
     hiddenProductHrefs,
     isHiddenProductShortcut,
-    withProductShortcutHref,
+    withProductShortcutHrefs,
 } from '~/layout/panel-layout/ProjectTree/defaultTree'
 import { RecentResults, SearchResults, projectTreeLogic } from '~/layout/panel-layout/ProjectTree/projectTreeLogic'
 import { FolderState, ProjectTreeAction } from '~/layout/panel-layout/ProjectTree/types'
@@ -1131,7 +1131,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
                         page = await listPage(shortcuts.length)
                         shortcuts.push(...page.results)
                     }
-                    return shortcuts.map(withProductShortcutHref)
+                    return withProductShortcutHrefs(shortcuts)
                 },
                 addShortcutItem: async ({ item, successMessage }) => {
                     const shortcutItem = shortcutFromEntry(item)

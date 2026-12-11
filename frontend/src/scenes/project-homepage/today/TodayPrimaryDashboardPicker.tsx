@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useMemo, useRef, useState } from 'react'
-
-import { IconSearch } from '@posthog/icons'
 import {
     Combobox,
     ComboboxContent,
@@ -12,8 +8,10 @@ import {
     ComboboxTrigger,
     InputGroupAddon,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useMemo, useRef, useState } from 'react'
 
-import { teamLogic } from 'scenes/teamLogic'
+import { IconSearch } from '@posthog/icons'
 
 import { dashboardsModel } from '~/models/dashboardsModel'
 
@@ -28,13 +26,13 @@ export function TodayPrimaryDashboardPicker({
     trigger: JSX.Element
     source: TodayPrimaryDashboardPickerSource
 }): JSX.Element {
-    const { currentTeam } = useValues(teamLogic)
+    const { primaryDashboardId } = useValues(todayPrimaryDashboardLogic)
     const { primaryDashboardPickerOpened, setPrimaryDashboard } = useActions(todayPrimaryDashboardLogic)
     const { nameSortedDashboards, dashboardsLoading } = useValues(dashboardsModel)
     const { loadDashboardsIfNeeded } = useActions(dashboardsModel)
     const triggerRef = useRef<HTMLButtonElement>(null)
     const [search, setSearch] = useState('')
-    const primaryId = currentTeam?.primary_dashboard ?? null
+    const primaryId = primaryDashboardId
 
     const nameById = useMemo(
         () => new Map(nameSortedDashboards.filter((d) => !d.deleted).map((d) => [String(d.id), d.name || 'Untitled'])),

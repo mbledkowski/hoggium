@@ -123,6 +123,7 @@ import {
     LOADING_SURVEY_RESULTS_TOAST_ID,
     NEW_SURVEY,
     NewSurvey,
+    SKIP_BUTTON_DEFAULT_TEXT,
     SURVEY_CREATED_SOURCE,
     SURVEY_RATING_SCALE,
     TRANSLATION_NEEDED_PLACEHOLDER,
@@ -208,6 +209,7 @@ type SurveyTranslationDraftPayload = {
         introScreenDescription?: string
         introScreenButtonText?: string
         backButtonText?: string
+        skipButtonText?: string
     }
     questions?: SurveyTranslationDraftQuestion[]
     translations?: Survey['translations']
@@ -266,6 +268,9 @@ export function getSurveyTranslationDraftPayload(survey: Survey | NewSurvey): Su
                 : survey.appearance?.introScreenButtonText,
             backButtonText: survey.appearance?.allowGoBack
                 ? survey.appearance.backButtonText || BACK_BUTTON_DEFAULT_TEXT
+                : undefined,
+            skipButtonText: survey.questions.some((question) => question.optional)
+                ? survey.appearance?.skipButtonText || SKIP_BUTTON_DEFAULT_TEXT
                 : undefined,
         },
         questions: survey.questions.map((question, index): SurveyTranslationDraftQuestion => {
@@ -641,6 +646,7 @@ export function processOpenEndedResults(
             }
             result[questionId] = { type: SurveyQuestionType.Open, data, totalResponses: data.length }
         } else {
+            // oxlint-disable-next-line react-doctor/js-index-maps
             const question = questions.find((q) => q.id === questionId) as MultipleSurveyQuestion | undefined
             if (!question) {
                 continue
@@ -1034,6 +1040,7 @@ export interface surveyLogicActions {
                           introScreenDescription?: string
                           introScreenHeader?: string
                           name?: string
+                          skipButtonText?: string
                           submitButtonText?: string
                           thankYouMessageCloseButtonText?: string
                           thankYouMessageDescription?: string
@@ -1090,6 +1097,7 @@ export interface surveyLogicActions {
                           introScreenDescription?: string
                           introScreenHeader?: string
                           name?: string
+                          skipButtonText?: string
                           submitButtonText?: string
                           thankYouMessageCloseButtonText?: string
                           thankYouMessageDescription?: string

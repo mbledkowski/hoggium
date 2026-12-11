@@ -28,6 +28,12 @@ export function SignInScreen(): ReactElement {
     const router = useRouter()
     const { next } = useLocalSearchParams<{ next?: string | string[] }>()
     const returnTo = safeSignInReturnHref(Array.isArray(next) ? next[0] : next)
+    const [viewportHeight, setViewportHeight] = useState(0)
+    const [mainHeight, setMainHeight] = useState(0)
+    const [legalHeight, setLegalHeight] = useState(0)
+    const bottomPadding = bottomOffset(insets, 38)
+    const freeHeight = viewportHeight - insets.top - bottomPadding - mainHeight
+    const topPadding = Math.max(24, Math.min(freeHeight / 2, freeHeight - legalHeight))
     const signIn = useAuthStore((state) => state.signIn)
     const signedOutReason = useAuthStore((state) => state.signedOutReason)
     const setDemo = useDemoMode((state) => state.setEnabled)
@@ -79,13 +85,14 @@ export function SignInScreen(): ReactElement {
             style={styles.screen}
             contentContainerStyle={[
                 styles.content,
-                { paddingTop: insets.top, paddingBottom: bottomOffset(insets, 38) },
+                { paddingTop: insets.top + topPadding, paddingBottom: bottomPadding },
             ]}
+            onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
             testID="sign-in-screen"
         >
-            <View style={styles.main}>
+            <View style={styles.main} onLayout={(event) => setMainHeight(event.nativeEvent.layout.height)}>
                 <EnvironmentRibbon host={formHost} style={styles.ribbon} />
                 <View style={styles.brand}>
                     <HoggiumLogo height={28} />
@@ -165,6 +172,7 @@ export function SignInScreen(): ReactElement {
                     </Pressable44>
                 </View>
             </View>
+            <View style={styles.legal} onLayout={(event) => setLegalHeight(event.nativeEvent.layout.height)} />
         </ScrollView>
     )
 }
@@ -179,12 +187,9 @@ const useStyles = createStyles(({ colors }) => ({
         paddingHorizontal: layout.detailGutter,
     },
     main: {
-        flexGrow: 1,
         width: '100%',
         maxWidth: 600,
         alignSelf: 'center',
-        justifyContent: 'center',
-        paddingVertical: 24,
     },
     ribbon: {
         alignSelf: 'center',
@@ -294,5 +299,13 @@ const useStyles = createStyles(({ colors }) => ({
     secondaryText: {
         ...type.button,
         color: colors.ink,
+    },
+    legal: {
+        marginTop: 'auto',
+        paddingTop: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
     },
 }))

@@ -1,6 +1,5 @@
-import React from 'react'
-
 import { Avatar, AvatarFallback, cn } from '@hoggium/quill'
+import React from 'react'
 
 import { IconRobot } from '../icons'
 
@@ -19,23 +18,23 @@ const AVATAR_SIZES: Record<ProfilePictureSize, { size: 'xs' | 'sm' | 'default' |
 export interface QuillProfilePictureProps {
     nameAndEmail: string | undefined
     size: ProfilePictureSize
+    /** A logo, rendered in place of the initial. */
+    customAvatar?: React.ReactNode
     type: 'person' | 'bot' | 'system'
+    title?: string
     className?: string
     /** Shown beside the picture when set. */
     displayName?: string
 }
 
 export const QuillProfilePicture = React.forwardRef<HTMLSpanElement, QuillProfilePictureProps>(
-    function QuillProfilePicture(
-        { nameAndEmail, size, type, className, displayName },
-        ref
-    ) {
+    function QuillProfilePicture({ nameAndEmail, customAvatar, size, type, className, displayName }, ref) {
         const avatarSize = AVATAR_SIZES[size]
         const initial = nameAndEmail ? String.fromCodePoint(nameAndEmail.codePointAt(0)!).toLocaleUpperCase() : '?'
 
         const avatar = (
             <Avatar ref={ref} size={avatarSize.size} className={cn('ph-no-capture', avatarSize.className, className)}>
-                <AvatarFallback>{type === 'bot' ? <IconRobot /> : initial}</AvatarFallback>
+                {customAvatar ?? <AvatarFallback>{type === 'bot' ? <IconRobot /> : initial}</AvatarFallback>}
             </Avatar>
         )
 

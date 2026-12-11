@@ -791,7 +791,9 @@ class HobbySmoke:
             print(f"  {mib:8.0f} MiB  {name}", flush=True)
         total_mib = sum(usage.values())
         if total_mib < MEMORY_FLOOR_MIB:
-            raise self._fail(f"Containers report {total_mib:.0f} MiB total, which is below floor {MEMORY_FLOOR_MIB} MiB")
+            raise self._fail(
+                f"Containers report {total_mib:.0f} MiB total, which is below floor {MEMORY_FLOOR_MIB} MiB"
+            )
         if total_mib > budget_mib:
             raise self._fail(
                 f"Containers use {total_mib:.0f} MiB, over the {budget_mib} MiB budget. "

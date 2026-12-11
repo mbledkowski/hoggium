@@ -1,7 +1,7 @@
+import { Button } from '@hoggium/quill'
 import { useActions } from 'kea'
 
 import { IconCopy } from '@posthog/icons'
-import { Button } from '@hoggium/quill'
 
 import { CatalogSetupSource, catalogSetupLogic } from '../catalogSetupLogic'
 
@@ -18,7 +18,7 @@ export function QuillCopyAgentSetupPromptButton({
         <Button
             variant="outline"
             size={size}
-            tooltip="Paste this prompt into Claude Code, Cursor, or any agent connected to the Hoggium MCP server."
+            tooltip="Paste this prompt into Claude Code, Grok Build, or any agent connected to the Hoggium MCP server."
             onClick={() => copyAgentSetupPrompt(source)}
             // pinned: data-attr values feed autocapture dashboards
             data-attr={`data-catalog-copy-setup-prompt-${source}`}

@@ -7,9 +7,7 @@ from posthog.utils import str_to_bool
 ALLOW_DENORMALIZED_PROPS_IN_LISTING = get_from_env("ALLOW_DENORMALIZED_PROPS_IN_LISTING", False, type_cast=str_to_bool)
 
 REPLAY_MESSAGE_TOO_LARGE_SAMPLE_RATE = get_from_env("REPLAY_MESSAGE_TOO_LARGE_SAMPLE_RATE", 0, type_cast=float)
-REPLAY_MESSAGE_TOO_LARGE_SAMPLE_BUCKET = get_from_env(
-    "REPLAY_MESSAGE_TOO_LARGE_SAMPLE_BUCKET", ""
-)
+REPLAY_MESSAGE_TOO_LARGE_SAMPLE_BUCKET = get_from_env("REPLAY_MESSAGE_TOO_LARGE_SAMPLE_BUCKET", "")
 
 # an AI model to use for session recording filters
 SESSION_REPLAY_AI_REGEX_MODEL = get_from_env("SESSION_REPLAY_AI_REGEX_MODEL", "gpt-6-luna")

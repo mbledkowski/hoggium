@@ -762,8 +762,8 @@ class ReviewRunSerializer(DataclassSerializer):
         read_only=True,
         help_text=(
             "What caused this run to exist: self-driving inbox provenance, a manual request through the API, a clean "
-            "Hoggium Review run (a silent review that posts only an approval), the repo's trigger label, or the repo "
-            "reviewing every PR event."
+            "Hoggium Review run (a silent review that posts only an approval), a push to a PR whose earlier review "
+            "someone asked for (silent after a refusal), the repo's trigger label, or the repo reviewing every PR event."
         ),
     )
     status = serializers.ChoiceField(
@@ -1059,9 +1059,7 @@ class DigestRunSerializer(DataclassSerializer):
             "created_at",
         ]
         extra_kwargs = {
-            "audience_key": {
-                "help_text": "Digest bucket this run drained, e.g. a team slug or 'repo:owner/repo'."
-            },
+            "audience_key": {"help_text": "Digest bucket this run drained, e.g. a team slug or 'repo:owner/repo'."},
             "slack_channel_id": {"help_text": "Slack channel this digest was posted to, e.g. 'C012AB3CD'."},
             "slack_channel_name": {"help_text": "Human-readable name of that channel, for display."},
             "pr_count": {"help_text": "Number of merged PRs included in the posted digest."},
@@ -1317,9 +1315,7 @@ class RoutingOutcomeQueryField(RepeatedOrCommaSeparatedListField, JSONTolerantLi
 class CodeReviewApprovalRoutingRunsQuerySerializer(serializers.Serializer):
     """Query parameters for listing reviewer routing runs."""
 
-    repository = serializers.CharField(
-        required=False, help_text="Filter by repository full name, e.g. 'owner/repo'."
-    )
+    repository = serializers.CharField(required=False, help_text="Filter by repository full name, e.g. 'owner/repo'.")
     pr_number = serializers.IntegerField(required=False, help_text="Filter by pull request number.")
     owner = serializers.CharField(
         required=False,

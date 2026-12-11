@@ -27,9 +27,7 @@ class TestRetentionTelemetry(SimpleTestCase):
             override_settings(CLOUD_DEPLOYMENT=region),
             patch(f"{module.__name__}.{sweep}.run"),
             patch(f"{module.__name__}.get_instance_region", return_value=region),
-            patch(
-                "posthog.ph_client.self_capture_credentials", return_value=(TEST_CAPTURE_API_KEY, TEST_CAPTURE_HOST)
-            ),
+            patch("posthog.ph_client.self_capture_credentials", return_value=(TEST_CAPTURE_API_KEY, TEST_CAPTURE_HOST)),
             patch("posthoganalytics.Posthog") as posthog_client,
         ):
             task()

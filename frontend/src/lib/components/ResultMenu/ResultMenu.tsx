@@ -1,9 +1,9 @@
 import './ResultMenu.scss'
 
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem } from '@hoggium/quill'
 import { KeyboardEvent, MouseEvent, ReactNode, RefObject, useCallback, useEffect, useRef } from 'react'
 
 import { Popover } from '@posthog/lemon-ui'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonMenuItem, LemonMenuOverlay } from 'lib/lemon-ui/LemonMenu/LemonMenu'
@@ -62,6 +62,7 @@ export function ResultMenu({
         element?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
     }, [])
 
+    // oxlint-disable-next-line react-doctor/advanced-event-handler-refs
     useEffect(() => {
         const onScroll = (event: Event): void => {
             if (!(event.target instanceof Element && event.target.closest('[data-attr="bi-result-menu"]'))) {

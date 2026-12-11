@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -28,8 +31,8 @@ export const getAndroidSteps = (ctx: OnboardingComponentsContext): StepDefinitio
                     />
                     <CalloutBox type="fyi" title="SDK version">
                         <Markdown>
-                            This setup requires the Android SDK version 3.72.0 or higher. We recommend always using
-                            the latest version.
+                            This setup requires the Android SDK version 3.72.0 or higher. We recommend always using the
+                            latest version.
                         </Markdown>
                     </CalloutBox>
                 </>

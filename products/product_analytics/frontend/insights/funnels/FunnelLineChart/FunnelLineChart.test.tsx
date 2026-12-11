@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
-
 import { dragSelection, ensureJsdom, waitForChartTooltip } from '@hoggium/quill-charts/testing'
+import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -241,11 +240,11 @@ describe('FunnelLineChart', () => {
 
                 if (expectsBadges) {
                     await waitFor(() => {
-                        expect(document.querySelectorAll('.AnnotationsBadge').length).toBeGreaterThan(0)
+                        expect(getChart().annotationBadges().length).toBeGreaterThan(0)
                     })
                 } else {
                     await screen.findByLabelText(/chart with/i)
-                    expect(document.querySelectorAll('.AnnotationsBadge')).toHaveLength(0)
+                    expect(getChart().annotationsOverlay()).toBeNull()
                 }
             }
         )

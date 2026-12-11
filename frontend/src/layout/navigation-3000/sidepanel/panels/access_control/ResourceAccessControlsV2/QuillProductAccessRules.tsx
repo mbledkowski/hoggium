@@ -1,8 +1,7 @@
+import { Button, DataTable } from '@hoggium/quill'
 import type { CellContext } from '@tanstack/react-table'
 import { useActions, useValues } from 'kea'
 import { createContext, useContext } from 'react'
-
-import { Button, DataTable } from '@hoggium/quill'
 
 import { APIScopeObject, AccessControlLevel } from '~/types'
 
@@ -81,6 +80,7 @@ export function QuillProductAccessRules({
 
     return (
         <QuillAccessDetailSection title="Products" description={`The access this ${subjectNoun} has to each product.`}>
+            {/* oxlint-disable-next-line react-doctor/context-provider-value-from-unmemoized-local-literal */}
             <ProductRowEditingContext.Provider value={rowEditing}>
                 <DataTable
                     className="rounded-md border border-border"

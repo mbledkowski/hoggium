@@ -1,4 +1,3 @@
-import { IconTrash } from '@posthog/icons'
 import {
     Button,
     Item,
@@ -11,6 +10,8 @@ import {
     TooltipTrigger,
     cn,
 } from '@hoggium/quill'
+
+import { IconTrash } from '@posthog/icons'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { QuillUserActivityIndicator } from 'lib/components/UserActivityIndicator/QuillUserActivityIndicator'
@@ -29,6 +30,7 @@ export function QuillIntegrationView({
     schema,
     hideWebhookReconnect,
     restrictedReason,
+    disconnectDisabledReason,
     errors,
     installationUnavailable,
     refreshedAtTimestamp,
@@ -43,6 +45,8 @@ export function QuillIntegrationView({
     schema?: { requiredScopes?: string }
     hideWebhookReconnect?: boolean
     restrictedReason: string | null
+    /** Why Disconnect is off. Includes `restrictedReason`. */
+    disconnectDisabledReason: string | null
     errors: string[]
     installationUnavailable: boolean
     refreshedAtTimestamp: number | null
@@ -113,7 +117,11 @@ export function QuillIntegrationView({
                 {suffix || (
                     <div className="flex flex-wrap gap-2">
                         {actions}
-                        <Button variant="destructive-outline" onClick={onDisconnect} disabledReason={restrictedReason}>
+                        <Button
+                            variant="destructive-outline"
+                            onClick={onDisconnect}
+                            disabledReason={disconnectDisabledReason}
+                        >
                             <IconTrash />
                             Disconnect
                         </Button>
@@ -133,7 +141,7 @@ export function QuillIntegrationView({
                             <Button
                                 variant="destructive-outline"
                                 onClick={onDisconnect}
-                                disabledReason={restrictedReason}
+                                disabledReason={disconnectDisabledReason}
                             >
                                 Remove
                             </Button>

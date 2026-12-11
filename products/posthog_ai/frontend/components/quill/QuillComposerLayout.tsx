@@ -1,6 +1,5 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from 'react'
-
 import { InputGroup, InputGroupAddon } from '@hoggium/quill-primitives'
+import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from 'lib/utils/css-classes'
 
@@ -116,6 +115,7 @@ export function QuillComposerLayout({
                 }
             >
                 {chips && (
+                    // oxlint-disable-next-line react-doctor/no-tailwind-layout-transition
                     <InputGroupAddon
                         ref={chipsRowRef}
                         align="block-start"

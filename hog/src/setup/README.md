@@ -4,6 +4,8 @@
 A step is either done, does its work, or stops with the next action: what you or the agent do before the next `hog setup`.
 `hog setup` keeps going until a step stops, and `hog setup status` only describes the current step.
 
+The sources step is the one place hog looks at the code for what a project uses. It matches Hoggium's tool catalog, the same one the Wizard downloads, and only for data warehouse sources. It reads package names, `.env*` key names and the hosts `<script>` tags load from, and never a `.env` value. It records what it found with `POST /api/projects/:id/wizard/discovery/`, as the Wizard does, and `sources/fingerprint.ts` gives the folder the same workspace hash the Wizard gives it. A failed record changes nothing about setup.
+
 The rule for every step: an option counts as an answer as soon as it is given, and a prompt at a terminal asks only for the answers the options left out.
 The install step has no option, so it ends only on a `hog setup` that started on it, which means the agent always reads its instructions first.
 
@@ -15,7 +17,11 @@ The install step has no option, so it ends only on a `hog setup` that started on
 | `state.ts`             | The state file each folder keeps in `~/.posthog/setup/`                                       |
 | `products.ts`          | The product table that `--products` picks from                                                |
 | `agents-md.ts`         | The Hoggium section in `AGENTS.md` and `CLAUDE.md`                                            |
-| `steps/<nn>-<step>.ts` | One step each, in the order of `STEP_IDS` in `state.ts`: `01-purpose.ts` to `10-connected.ts` |
+| `add-products.ts`      | `--products` in a folder that is already set up                                               |
+| `sources/`             | The sources step's folder walk, manifest parsers and catalog match, ported from the Wizard    |
+| `steps/<nn>-<step>.ts` | One step each, in the order of `STEP_IDS` in `state.ts`: `01-purpose.ts` to `11-connected.ts` |
+
+In a folder that is already set up, whoever set it up, `--products` skips the steps. The first `hog setup` logs in to the project in `posthog.json` if needed, records the products and returns their skills. The agent checks that the app's token is for that project, sets the products up, and runs `hog setup` again, which turns them on.
 
 The diagrams show who talks to whom in each step. The numbers match the files in `steps/`.
 
@@ -58,10 +64,16 @@ sequenceDiagram
     hog->>PH: Any events since setup started? (for up to 30 seconds)
     PH-->>hog: The event count, or none yet
 
-    Note over You,PH: 8. products, 9. mcp, 10. connected
+    Note over You,PH: 8. sources
+    hog->>PH: Get the tool catalog
+    hog->>hog: Look for tools in manifests, .env key names and templates
+    hog->>PH: Record the scan
+    hog->>PH: Get the connect links for up to 6 sources
+
+    Note over You,PH: 9. products, 10. mcp, 11. connected
     hog->>hog: Check whether your agent has Hoggium's MCP server
     hog->>hog: Write the final Hoggium section in AGENTS.md
-    hog->>You: The event count, what else Hoggium can do, the skills you can add, and hog mcp add
+    hog->>You: The event count, a link to connect each data source found, what else Hoggium can do, the skills you can add, and hog mcp add
 ```
 
 ## You with a coding agent
@@ -90,8 +102,11 @@ sequenceDiagram
         Agent->>hog: hog setup --host https://example.com
         hog-->>Agent: wait, with a new link
     end
-    loop Until approved or expired
-        Agent->>hog: hog setup (waits up to 90 seconds for the approval)
+    loop Until approved, at most 7 runs (about 10 minutes)
+        Agent->>hog: hog setup, right away (waits up to 90 seconds for the approval)
+    end
+    opt Still not approved after 7 runs
+        Agent->>You: At the end of its turn, ask you to say once you've approved
     end
     You->>PH: Log in or sign up, then approve
     PH-->>hog: Token for one project
@@ -115,9 +130,19 @@ sequenceDiagram
     hog->>PH: Any events since setup started? (for up to 30 seconds)
     PH-->>hog: The event count, or none yet
 
-    Note over You,PH: 8. products, 9. mcp, 10. connected
+    Note over You,PH: 8. sources
+    hog->>PH: Get the tool catalog
+    hog->>hog: Look for tools in manifests, .env key names and templates
+    hog->>PH: Record the scan
+    hog->>PH: Get the connect links for up to 6 sources
+
+    Note over You,PH: 9. products, 10. mcp, 11. connected
     hog->>hog: Check whether the agent has Hoggium's MCP server
     hog->>hog: Write the final Hoggium section in AGENTS.md
-    hog-->>Agent: done, with the event count, the products, the skills and the MCP check
-    Agent->>You: At the end of its turn, next.message: what else Hoggium can do, skills, and the MCP server when it is missing, plus a reverse proxy for a posthog-js app without one, each as something to ask the agent for
+    hog-->>Agent: done, with the event count, the data sources, the products, the skills and the MCP check
+    opt The agent already has a source's credentials and the user agreed
+        Agent->>hog: hog skills read instrument-data-warehouse
+        Agent->>hog: hog api call external-data-sources-create -
+    end
+    Agent->>You: At the end of its turn, next.message: a link to connect each data source found, what else Hoggium can do, skills, and the MCP server when it is missing, plus a reverse proxy for a posthog-js app without one, each as something to ask the agent for
 ```

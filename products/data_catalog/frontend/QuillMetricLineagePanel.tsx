@@ -1,7 +1,3 @@
-import { router } from 'kea-router'
-import { useState } from 'react'
-
-import { IconExternal, IconRefresh } from '@posthog/icons'
 import {
     Button,
     Empty,
@@ -21,6 +17,10 @@ import {
     ToggleGroup,
     ToggleGroupItem,
 } from '@hoggium/quill'
+import { router } from 'kea-router'
+import { useState } from 'react'
+
+import { IconExternal, IconRefresh } from '@posthog/icons'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -32,12 +32,9 @@ import { lineageIssueMessage } from 'products/data_modeling/frontend/lineage/Lin
 import { lineageNodeUrl } from 'products/data_modeling/frontend/lineage/lineageNodeUrl'
 import { NODE_TYPE_TAG_SETTINGS } from 'products/data_modeling/frontend/lineage/nodeStyles'
 
+import { metricHasExecutableDefinition } from './common'
 import { QuillMetricCallout } from './components/QuillMetricCallout'
-import {
-    metricHasExecutableDefinition,
-    metricReferencedTableNames,
-    referencedTablePreviewQuery,
-} from './dataCatalogMetricSceneLogic'
+import { metricReferencedTableNames, referencedTablePreviewQuery } from './dataCatalogMetricSceneLogic'
 import { DataCatalogMetricApi } from './generated/api.schemas'
 import type { MetricLineagePanelProps } from './MetricLineagePanel'
 

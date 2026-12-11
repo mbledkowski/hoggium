@@ -1,8 +1,8 @@
+import { Button, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useMemo, useState } from 'react'
 
 import { IconCollapse, IconExpand } from '@posthog/icons'
-import { Button, cn } from '@hoggium/quill'
 
 import { releaseStageProductForScene } from 'lib/components/ReleaseStageTag/releaseStage'
 import { ReleaseStageTag } from 'lib/components/ReleaseStageTag/ReleaseStageTag'
@@ -24,6 +24,7 @@ import { SceneTitleSettingsButton } from './SceneTitleSettingsButton'
 
 export function QuillSceneTitleSection({
     name,
+    nameCopyable,
     nameSuffix,
     nameAction,
     description,
@@ -120,7 +121,11 @@ export function QuillSceneTitleSection({
                         }
                         icon={resourceIcon}
                         iconLeadsName={resourceType.iconLeadsName}
-                        current={staticName ? { name, description: description || undefined } : undefined}
+                        current={
+                            staticName
+                                ? { name, description: description || undefined, copyable: nameCopyable }
+                                : undefined
+                        }
                     />
                 }
                 title={

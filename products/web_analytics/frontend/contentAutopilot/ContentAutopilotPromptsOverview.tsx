@@ -28,7 +28,7 @@ import {
     MENTION_PLACE_NO_COMPETITORS_DESCRIPTION,
     POSITION_DESCRIPTION,
 } from './promptReport'
-import { engineTopicGrid, overviewTiles } from './promptsOverview'
+import { engineTopicGrid, overviewScreen, overviewTiles } from './promptsOverview'
 import { brandedAnswersNote, segmentPrompts, sortEngines, windowRange } from './utils'
 
 export const ContentAutopilotPromptsOverview = (): JSX.Element => {
@@ -49,10 +49,14 @@ export const ContentAutopilotPromptsOverview = (): JSX.Element => {
     const { topic } = useValues(contentAutopilotFiltersLogic)
     const { setupContext, wizardStep } = useValues(contentAutopilotSetupLogic)
 
-    if (overviewError === 'forbidden') {
+    const screen = overviewScreen(overviewError, wizardStep)
+    if (screen === 'disabled') {
         return <ContentAutopilotPromptsDisabled />
     }
-    if (overviewError === 'failed') {
+    if (screen === 'wizard' && wizardStep) {
+        return <AiVisibilitySetupWizard step={wizardStep} />
+    }
+    if (screen === 'error') {
         return (
             <AiVisibilityBanner
                 type="error"
@@ -61,9 +65,6 @@ export const ContentAutopilotPromptsOverview = (): JSX.Element => {
                 Couldn't load the overview. Try again, and if it keeps happening contact your instance administrator.
             </AiVisibilityBanner>
         )
-    }
-    if (wizardStep) {
-        return <AiVisibilitySetupWizard step={wizardStep} />
     }
     if (!setupContext || !overview || !visibilityChart || !visibilityQuery || !sourcesQuery) {
         return <ContentAutopilotPromptsOverviewSkeleton />

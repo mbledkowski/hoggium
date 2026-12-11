@@ -1,6 +1,5 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
-
 import { Button, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 
@@ -11,6 +10,7 @@ export interface QuillSceneStaticNameProps {
     icon?: ReactNode
     /** Shown as the name's tooltip instead of a line under the title. */
     description?: ReactNode
+    copyable?: boolean
     className?: string
 }
 
@@ -19,8 +19,14 @@ export interface QuillSceneStaticNameProps {
  * description moves into its tooltip. A plain text name copies to the clipboard on click, and the tooltip confirms it
  * in place instead of a toast. `QuillSceneTrail` renders it as its last crumb and owns its offsets.
  */
-export function QuillSceneStaticName({ name, icon, description, className }: QuillSceneStaticNameProps): JSX.Element {
-    const copyableName = typeof name === 'string' && name ? name : undefined
+export function QuillSceneStaticName({
+    name,
+    icon,
+    description,
+    copyable = true,
+    className,
+}: QuillSceneStaticNameProps): JSX.Element {
+    const copyableName = copyable && typeof name === 'string' && name ? name : undefined
     const [copied, setCopied] = useState(false)
     // Clicking the trigger dismisses the tooltip, so it is controlled: `copied` holds it open over the dismissal
     // until the confirmation has had its moment.

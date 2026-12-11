@@ -119,6 +119,7 @@ export interface aiFirstHomepageLogicValues {
     featureFlags: FeatureFlagsSet // featureFlagLogic
     conversationHistory: ConversationDetail[] // maxGlobalLogic
     conversationHistoryLoading: boolean // maxGlobalLogic
+    dataProcessingAccepted: boolean // maxGlobalLogic
     effectivePhaiView: PhaiViewMode // maxGlobalLogic
     isPhaiSandboxFlagOn: boolean // maxGlobalLogic
     conversationId: string | null // maxLogic
@@ -132,6 +133,7 @@ export interface aiFirstHomepageLogicValues {
     currentTeam: TeamPublicType | TeamType | null // teamLogic
     currentTeamId: number | null // teamLogic
     user: UserType | null // userLogic
+    aiConsentRequired: boolean
     animationPhase: AnimationPhase
     displayedSuggestionItems: HomepageGridItem[]
     fillInHint: string | null
@@ -204,6 +206,9 @@ export interface aiFirstHomepageLogicActions {
         latestWebTask: TaskListItemApi | null
         payload?: void
     }
+    requireAiConsent: () => {
+        value: true
+    }
     returnToIdle: () => {
         value: true
     }
@@ -224,6 +229,9 @@ export interface aiFirstHomepageLogicActions {
     }
     setSelectedTopic: (key: string | null) => {
         key: string | null
+    }
+    submitAiQuery: () => {
+        value: true
     }
     submitQuery: (mode: 'ai' | 'search') => {
         mode: 'ai' | 'search'
@@ -292,7 +300,13 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
             tabUiStateLogic,
             ['chatDraftFor'],
             maxGlobalLogic,
-            ['effectivePhaiView', 'isPhaiSandboxFlagOn', 'conversationHistory', 'conversationHistoryLoading'],
+            [
+                'effectivePhaiView',
+                'isPhaiSandboxFlagOn',
+                'conversationHistory',
+                'conversationHistoryLoading',
+                'dataProcessingAccepted',
+            ],
             featureFlagLogic,
             ['featureFlags'],
         ],
@@ -308,6 +322,10 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
 
     actions({
         submitQuery: (mode: 'search' | 'ai') => ({ mode }),
+        // Submits the typed prompt to Hoggium AI, or shows the consent notice instead when the
+        // organization hasn't approved AI data processing, so the prompt stays in the input.
+        submitAiQuery: true,
+        requireAiConsent: true,
         handOffQuery: (prompt: string) => ({ prompt }),
         enterAiMode: (trigger: string) => ({ trigger }),
         setQuery: (query: string) => ({ query }),
@@ -380,6 +398,13 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
             {
                 setQuery: (_, { query }) => query,
                 returnToIdle: () => '',
+            },
+        ],
+        aiConsentRequired: [
+            false,
+            {
+                requireAiConsent: () => true,
+                returnToIdle: () => false,
             },
         ],
         threadStarted: [
@@ -562,7 +587,7 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
                             actions.setFillInHint(fillInHint)
                             document.querySelector<HTMLElement>('#homepage-input')?.focus()
                         } else {
-                            actions.submitQuery('ai')
+                            actions.submitAiQuery()
                         }
                         cache.disposables.dispose('suggestionTyping')
                     }
@@ -601,6 +626,16 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
         returnToIdle: () => {
             cache.disposables.dispose('suggestionTyping')
             actions.setChatDraftForTab(HOMEPAGE_IDLE_DRAFT_KEY, '')
+        },
+        submitAiQuery: () => {
+            if (!values.dataProcessingAccepted) {
+                // Stop a still-running suggestion typewriter, so approval sends the prompt the user held.
+                cache.disposables.dispose('suggestionTyping')
+                posthog.capture('homepage ai consent required')
+                actions.requireAiConsent()
+                return
+            }
+            actions.submitQuery('ai')
         },
         handOffQuery: async ({ prompt }) => {
             if (cache.launching) {
@@ -713,7 +748,7 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
             if (values.featureFlags[FEATURE_FLAGS.TODAY_RAIL_NAV]) {
                 return
             }
-            // A `#panel=max:<prompt>` link (e.g. app.posthog.com/#panel=max:...) means "open PostHog
+            // A `#panel=max:<prompt>` link (e.g. app.posthog.com/#panel=max:...) means "open Hoggium
             // AI prefilled". Here the homepage already IS the full-scene Hoggium AI, so consume the
             // prompt into this scene instead of stacking a redundant Max side panel on top of it.
             const panelHash = typeof hashParams.panel === 'string' ? hashParams.panel : undefined

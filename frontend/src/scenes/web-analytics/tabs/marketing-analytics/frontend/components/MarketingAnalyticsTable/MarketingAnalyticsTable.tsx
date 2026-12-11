@@ -1,10 +1,5 @@
 import './MarketingAnalyticsTableStyleOverride.scss'
 
-import { BuiltLogic, LogicWrapper, useActions, useMountedLogic, useValues } from 'kea'
-import { Suspense, useId, useMemo, useState } from 'react'
-
-import { IconGear, IconInfo } from '@posthog/icons'
-import { LemonButton, LemonInput, LemonSegmentedButton, Tooltip } from '@posthog/lemon-ui'
 import {
     Button,
     ToggleGroup,
@@ -13,6 +8,11 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@hoggium/quill'
+import { BuiltLogic, LogicWrapper, useActions, useMountedLogic, useValues } from 'kea'
+import { Suspense, useId, useMemo, useState } from 'react'
+
+import { IconGear, IconInfo } from '@posthog/icons'
+import { LemonButton, LemonInput, LemonSegmentedButton, Tooltip } from '@posthog/lemon-ui'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { lazyWithRetry } from 'lib/utils/retryImport'
@@ -99,7 +99,6 @@ export const MarketingAnalyticsTable = ({
     const { showColumnConfigModal, setDrillDownLevel, reportDashboardControlUsed } = useActions(marketingAnalyticsLogic)
     const { drillDownLevel, nativeSourcesHierarchyStatus, draftConversionGoal, setupEnabled } =
         useValues(marketingAnalyticsLogic)
-    const hasExtendedDrillDown = useFeatureFlag('MARKETING_ANALYTICS_EXTENDED_DRILL_DOWN')
     const hasConversionRecordings = useFeatureFlag('MARKETING_ANALYTICS_CONVERSION_RECORDINGS')
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
     const { conversion_goals } = useValues(marketingAnalyticsSettingsLogic)
@@ -127,40 +126,36 @@ export const MarketingAnalyticsTable = ({
                 },
             ],
         },
-        ...(hasExtendedDrillDown
-            ? [
-                  {
-                      title: 'UTM',
-                      options: [
-                          {
-                              value: MarketingAnalyticsDrillDownLevel.Medium,
-                              label: 'Medium',
-                          },
-                          {
-                              value: MarketingAnalyticsDrillDownLevel.Content,
-                              label: 'Content',
-                          },
-                          {
-                              value: MarketingAnalyticsDrillDownLevel.Term,
-                              label: 'Term',
-                          },
-                      ],
-                  },
-                  {
-                      title: 'Ad level',
-                      options: [
-                          {
-                              value: MarketingAnalyticsDrillDownLevel.AdGroup,
-                              label: 'Ad group',
-                          },
-                          {
-                              value: MarketingAnalyticsDrillDownLevel.Ad,
-                              label: 'Ad',
-                          },
-                      ],
-                  },
-              ]
-            : []),
+        {
+            title: 'UTM',
+            options: [
+                {
+                    value: MarketingAnalyticsDrillDownLevel.Medium,
+                    label: 'Medium',
+                },
+                {
+                    value: MarketingAnalyticsDrillDownLevel.Content,
+                    label: 'Content',
+                },
+                {
+                    value: MarketingAnalyticsDrillDownLevel.Term,
+                    label: 'Term',
+                },
+            ],
+        },
+        {
+            title: 'Ad level',
+            options: [
+                {
+                    value: MarketingAnalyticsDrillDownLevel.AdGroup,
+                    label: 'Ad group',
+                },
+                {
+                    value: MarketingAnalyticsDrillDownLevel.Ad,
+                    label: 'Ad',
+                },
+            ],
+        },
     ]
     const recordings = conversionRecordings?.tableKey === tableKey ? conversionRecordings : null
     const tableQuery = useMemo(
@@ -318,7 +313,6 @@ export const MarketingAnalyticsTable = ({
             showColumnConfigModal,
             drillDownLevel,
             searchTerm,
-            hasExtendedDrillDown,
             todayRailNav,
         ]
     )

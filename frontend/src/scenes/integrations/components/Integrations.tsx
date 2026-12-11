@@ -1,8 +1,8 @@
+import { Button, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { ReactNode, useState } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Text } from '@hoggium/quill'
 
 import api from 'lib/api'
 import type { IntegrationConnectSurface } from 'lib/integrations/utils'
@@ -18,7 +18,7 @@ import { IntegrationKind } from '~/types'
 
 import { Integration } from './Integration'
 
-export { GithubIntegration, GitHubInstallationLink } from './GithubIntegration'
+export { GithubIntegration } from './GithubIntegration'
 
 export function GitLabIntegration({
     centered,

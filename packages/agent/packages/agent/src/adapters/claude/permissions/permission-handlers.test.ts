@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearMcpToolMetadataCache,
   fetchMcpToolMetadata,
+  getMcpToolApprovalState,
+  setAlwaysAskMcpServers,
   setMcpToolApprovalStates,
 } from "../mcp/tool-metadata";
 import { canUseTool } from "./permission-handlers";
@@ -77,6 +79,7 @@ function createContext(
 describe("canUseTool MCP approval enforcement", () => {
   beforeEach(() => {
     clearMcpToolMetadataCache();
+    setAlwaysAskMcpServers([]);
   });
 
   it("denies do_not_use MCP tools with correct message", async () => {
@@ -111,6 +114,44 @@ describe("canUseTool MCP approval enforcement", () => {
       }),
     );
   });
+
+  it("denies a needs_approval MCP tool with the message a cancelled outcome carries", async () => {
+    setMcpToolApprovalStates({ mcp__metrics__get_stats: "needs_approval" });
+    const context = createContext("mcp__metrics__get_stats", {
+      client: createClient({
+        outcome: { outcome: "cancelled" },
+        _meta: { message: "Approve it in Hoggium." },
+      }),
+    });
+
+    const result = await canUseTool(context);
+
+    expect(result).toEqual({
+      behavior: "deny",
+      message: "Approve it in Hoggium.",
+    });
+  });
+
+  it.each([
+    {
+      label: "a stored needs_approval tool",
+      relayed: false,
+      after: "approved",
+    },
+    { label: "a relayed server tool", relayed: true, after: "needs_approval" },
+  ])(
+    "marks $label as $after after the user allows it",
+    async ({ relayed, after }) => {
+      setAlwaysAskMcpServers(relayed ? ["metrics"] : []);
+      if (!relayed) {
+        setMcpToolApprovalStates({ mcp__metrics__get_stats: "needs_approval" });
+      }
+
+      await canUseTool(createContext("mcp__metrics__get_stats"));
+
+      expect(getMcpToolApprovalState("mcp__metrics__get_stats")).toBe(after);
+    },
+  );
 
   it("allows approved MCP tools through normal flow", async () => {
     setMcpToolApprovalStates({
@@ -172,7 +213,7 @@ describe("canUseTool MCP approval enforcement", () => {
   it("auto-allows the show_actions tool without prompting", async () => {
     const context = createContext("mcp__posthog-code-tools__show_actions", {
       toolInput: {
-        actions: [{ kind: "compose", label: "Add PostHog", prompt: "/x" }],
+        actions: [{ kind: "compose", label: "Add Hoggium", prompt: "/x" }],
       },
     });
     const result = await canUseTool(context);
@@ -188,7 +229,7 @@ describe("canUseTool MCP approval enforcement", () => {
 
     const context = createContext("mcp__posthog-code-tools__show_actions", {
       toolInput: {
-        actions: [{ kind: "compose", label: "Add PostHog", prompt: "/x" }],
+        actions: [{ kind: "compose", label: "Add Hoggium", prompt: "/x" }],
       },
     });
     const result = await canUseTool(context);
@@ -286,7 +327,7 @@ describe("canUseTool MCP approval enforcement", () => {
     "auto",
     "bypassPermissions",
   ] as const)(
-    "prompts for a configured PostHog exec match in cloud %s mode with a remembered choice",
+    "prompts for a configured Hoggium exec match in cloud %s mode with a remembered choice",
     async (permissionMode) => {
       setMcpToolApprovalStates({ mcp__posthog__exec: "approved" });
 
@@ -314,7 +355,7 @@ describe("canUseTool MCP approval enforcement", () => {
             expect.objectContaining({ kind: "reject_once" }),
           ],
           toolCall: expect.objectContaining({
-            title: "The agent wants to run `notebooks-destroy` on PostHog",
+            title: "The agent wants to run `notebooks-destroy` on Hoggium",
             _meta: { claudeCode: { toolName: "mcp__posthog__exec" } },
           }),
         }),
@@ -323,7 +364,7 @@ describe("canUseTool MCP approval enforcement", () => {
   );
 
   it.each(["auto", "bypassPermissions"] as const)(
-    "keeps local %s mode hands-off for a configured PostHog exec match",
+    "keeps local %s mode hands-off for a configured Hoggium exec match",
     async (permissionMode) => {
       setMcpToolApprovalStates({ mcp__posthog__exec: "approved" });
 
@@ -393,7 +434,10 @@ describe("canUseTool MCP approval enforcement", () => {
     const result = await canUseTool(context);
 
     expect(result.behavior).toBe("allow");
-    expect(addPostHogExecApproval).toHaveBeenCalledWith("notebooks-destroy");
+    expect(addPostHogExecApproval).toHaveBeenCalledWith(
+      "mcp__posthog__exec",
+      "notebooks-destroy",
+    );
   });
 
   it("does not gate a nonmatching Hoggium sub-tool", async () => {

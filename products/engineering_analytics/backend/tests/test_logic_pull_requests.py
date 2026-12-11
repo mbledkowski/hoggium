@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
@@ -15,6 +16,7 @@ from products.engineering_analytics.backend.facade import api
 from products.engineering_analytics.backend.facade.contracts import (
     CIStatusRollup,
     MetricQuality,
+    NotFoundError,
     PRLifecycleEventKind,
     PRState,
     PullRequestList,
@@ -95,9 +97,10 @@ class TestPRLifecycleMapping(BaseTest):
         ]
         assert [e.run_id for e in lifecycle.events] == [None, 2001, None]
 
-    def test_returns_none_when_not_found(self) -> None:
-        with mock.patch(_RUN_QUERY, return_value=_resp([])):
-            assert api.get_pr_lifecycle(team=self.team, pr_number=999, repo="PostHog/posthog") is None
+    @parameterized.expand([(api.get_pr_lifecycle,), (api.get_pr_cost,)])
+    def test_unknown_pull_request_raises_not_found(self, read: Callable[..., object]) -> None:
+        with mock.patch(_RUN_QUERY, return_value=_resp([])), pytest.raises(NotFoundError):
+            read(team=self.team, pr_number=999, repo="PostHog/posthog")
 
     @parameterized.expand(["Hoggium", "Hoggium/", "/posthog", "/"])
     def test_malformed_repo_raises_before_querying(self, repo: str) -> None:
@@ -267,8 +270,8 @@ class TestResolveBranchMapping(BaseTest):
         with mock.patch(_RUN_QUERY, return_value=_resp(rows)) as run:
             matches = api.resolve_branch(team=self.team, branch="feat/x")
         assert [(m.repo, m.number, m.title, m.state) for m in matches] == [
-            ("PostHog/posthog", 42, "Fix bug", "merged"),
-            ("PostHog/posthog", 7, None, None),
+            ("Hoggium/posthog", 42, "Fix bug", "merged"),
+            ("Hoggium/posthog", 7, None, None),
         ]
         assert run.call_count == 1
 
@@ -751,7 +754,7 @@ class TestPullRequestEndpointsWarehouse(_EndpointsWarehouseMixin, BaseTest):
         )
         result = api.list_pull_requests(team=self.team)
         by_repo = {(item.repo.owner, item.repo.name): item for item in result.items}
-        assert (by_repo[("Hoggium", "posthog")].pushes, by_repo[("Hoggium", "posthog")].rerun_cycles) == (1, 0)
+        assert (by_repo[("PostHog", "posthog")].pushes, by_repo[("PostHog", "posthog")].rerun_cycles) == (1, 0)
         assert (by_repo[("PostHog", "posthog.com")].pushes, by_repo[("PostHog", "posthog.com")].rerun_cycles) == (2, 1)
 
 
@@ -1001,7 +1004,7 @@ class TestPRLLMSpendWarehouse(_WarehouseMixin, BaseTest):
     def test_llm_spend_failure_degrades_to_none(self) -> None:
         self._seed_pr(85, "feat/degrade")
         with mock.patch(
-            "products.engineering_analytics.backend.logic.pull_requests.query_pr_llm_spend",
+            "products.engineering_analytics.backend.logic.queries.llm_spend.query_llm_spend_by_pr",
             side_effect=Exception("clickhouse timeout"),
         ):
             cost = api.get_pr_cost(team=self.team, pr_number=85, repo="PostHog/posthog")

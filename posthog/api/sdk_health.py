@@ -148,9 +148,7 @@ class SdkHealthReportSerializer(serializers.Serializer):
         help_text="UI-level status — 'success' when healthy, 'warning' when some SDKs are outdated, 'danger' when the majority are outdated.",
     )
     needs_updating_count = serializers.IntegerField(help_text="Number of SDKs that need updating.")
-    team_sdk_count = serializers.IntegerField(
-        help_text="Number of distinct SDKs the project is actively using."
-    )
+    team_sdk_count = serializers.IntegerField(help_text="Number of distinct SDKs the project is actively using.")
     sdks = SdkAssessmentSerializer(many=True, help_text="Per-SDK health assessments.")
 
 

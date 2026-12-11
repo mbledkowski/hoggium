@@ -1,7 +1,7 @@
 import { SandboxRenderedEmail, buildSandboxMessage } from './sandbox-message'
 
 const organizationId = '00000000-0000-0000-0000-000000000001'
-const footer = `This email was sent by Example organization via PostHog with the PostHog test sender. Organization ID: ${organizationId}.`
+const footer = `This email was sent by Example organization via Hoggium with the Hoggium test sender. Organization ID: ${organizationId}.`
 
 const build = (email: Partial<SandboxRenderedEmail>, organizationName = 'Example organization') =>
     buildSandboxMessage({
@@ -15,7 +15,7 @@ const build = (email: Partial<SandboxRenderedEmail>, organizationName = 'Example
 describe('buildSandboxMessage', () => {
     it('sends from the fixed address to the stored member address, with the organization header and no reply-to', () => {
         expect(build({ text: 'Hi' })).toEqual({
-            from: { address: 'sandbox@example.com', name: 'Example organization via PostHog' },
+            from: { address: 'sandbox@example.com', name: 'Example organization via Hoggium' },
             to: { address: 'member@example.com', name: 'Member' },
             subject: 'Hello',
             text: `Hi\n\n${footer}`,
@@ -55,10 +55,10 @@ describe('buildSandboxMessage', () => {
             '<b>Tom</b> & "Jerry"\r\nBcc: someone@example.com'
         )
 
-        expect(message.from.name).toBe('<b>Tom</b> & "Jerry"Bcc: someone@example.com via PostHog')
+        expect(message.from.name).toBe('<b>Tom</b> & "Jerry"Bcc: someone@example.com via Hoggium')
         expect(message.subject).toBe('Hello Bcc: someone@example.com')
         expect(message.html).toContain(
-            '<div>This email was sent by &lt;b&gt;Tom&lt;/b&gt; &amp; &quot;Jerry&quot;Bcc: someone@example.com via PostHog with'
+            '<div>This email was sent by &lt;b&gt;Tom&lt;/b&gt; &amp; &quot;Jerry&quot;Bcc: someone@example.com via Hoggium with'
         )
         expect(message.text).not.toMatch(/\r|\nBcc/)
     })

@@ -1,6 +1,3 @@
-import { BindLogic, useActions, useValues } from 'kea'
-
-import { IconInfo } from '@posthog/icons'
 import {
     Button,
     Skeleton,
@@ -13,6 +10,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@hoggium/quill'
+import { BindLogic, useActions, useValues } from 'kea'
+
+import { IconInfo } from '@posthog/icons'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 
@@ -71,7 +71,7 @@ const SearchDetail = ({
                     Couldn't load this search.
                 </Text>
                 <Button
-                    variant="link"
+                    variant="link-muted"
                     size="inline"
                     onClick={loadDetail}
                     data-attr="content-autopilot-search-detail-retry"

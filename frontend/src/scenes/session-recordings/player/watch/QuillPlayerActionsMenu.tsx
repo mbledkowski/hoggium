@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useState } from 'react'
-
-import { IconDownload, IconEllipsis, IconNotebook, IconTrash } from '@posthog/icons'
 import {
     AlertDialog,
     AlertDialogContent,
@@ -14,6 +10,10 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useState } from 'react'
+
+import { IconDownload, IconEllipsis, IconNotebook, IconTrash } from '@posthog/icons'
 
 import { getVideoExportDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
@@ -23,6 +23,7 @@ import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { NotebookSelectButton } from 'scenes/notebooks/NotebookSelectButton/NotebookSelectButton'
 import { NotebookNodeType } from 'scenes/notebooks/types'
 import { sessionPlayerModalLogic } from 'scenes/session-recordings/player/modal/sessionPlayerModalLogic'
+import { useViewTracesMenuItem } from 'scenes/session-recordings/player/player-meta/useViewTracesMenuItem'
 import {
     SessionRecordingPlayerMode,
     sessionRecordingPlayerLogic,
@@ -73,6 +74,7 @@ export function QuillPlayerActionsMenu({
     const floatingContainer = useFloatingContainer()
     const { hasAvailableFeature, user } = useValues(userLogic)
     const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const viewTracesItem = useViewTracesMenuItem()
 
     const exportAccessControlDisabledReason = getAccessControlDisabledReason(
         AccessControlResourceType.Export,
@@ -86,11 +88,12 @@ export function QuillPlayerActionsMenu({
         !user?.is_impersonated &&
         !hasAvailableFeature(AvailableFeature.RECORDINGS_FILE_EXPORT) &&
         !proprietaryFeaturesAvailable
-            ? proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'
+            ? (proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation')
             : undefined
     const items: LemonMenuItems = [
         { label: () => <AddToNotebookItem /> },
         ...extraItems,
+        viewTracesItem,
         isStandardMode && {
             label: 'Hoggium .json',
             icon: <IconDownload />,

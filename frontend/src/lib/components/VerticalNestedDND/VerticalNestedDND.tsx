@@ -26,13 +26,13 @@ import {
 } from '@dnd-kit/sortable'
 import type { Transform } from '@dnd-kit/utilities'
 import { CSS } from '@dnd-kit/utilities'
+import { Button } from '@hoggium/quill'
 import { deepEqual as equal } from 'fast-equals'
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { IconDragHandle } from 'lib/lemon-ui/icons'
@@ -82,11 +82,12 @@ export function VerticalNestedDND<ChildItem extends VDNDChildItem, Item extends 
         })
         return items
     })
+    // oxlint-disable-next-line react-doctor/rerender-state-only-in-handlers
     const [clonedItems, setClonedItems] = useState<Record<UniqueIdentifier, Item> | null>(null)
 
     const handle = true
 
-    const [containers, setContainers] = useState(Object.keys(items) as UniqueIdentifier[])
+    const [containers, setContainers] = useState(() => Object.keys(items) as UniqueIdentifier[])
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
     const lastOverId = useRef<UniqueIdentifier | null>(null)
     const recentlyMovedToNewContainer = useRef(false)

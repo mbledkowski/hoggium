@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useEffect, useId, useState } from 'react'
-
 import {
     Button,
     Credenza,
@@ -15,6 +12,8 @@ import {
     FieldLabel,
     Textarea,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useEffect, useId, useState } from 'react'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -25,7 +24,7 @@ import {
 
 import { AiVisibilityTopicInput } from './AiVisibilityTopicInput'
 import { contentAutopilotPromptsLogic } from './contentAutopilotPromptsLogic'
-import { promptLines } from './utils'
+import { PROMPT_PERSONAL_DATA_NOTE, promptLines } from './utils'
 
 export const ContentAutopilotPromptAddModal = (): JSX.Element => {
     const { addPromptsOpen, addPromptsSubmitting } = useValues(contentAutopilotPromptsLogic)
@@ -73,7 +72,8 @@ export const ContentAutopilotPromptAddModal = (): JSX.Element => {
                             data-attr="content-autopilot-prompts-add-text"
                         />
                         <FieldDescription>
-                            One prompt per line. A prompt that is already tracked gets the topic below.
+                            One prompt per line. A prompt that is already tracked gets the topic below.{' '}
+                            {PROMPT_PERSONAL_DATA_NOTE}
                         </FieldDescription>
                     </Field>
                     <Field>
@@ -83,7 +83,7 @@ export const ContentAutopilotPromptAddModal = (): JSX.Element => {
                             value={topic}
                             onChange={setTopic}
                             maxLength={aeoPromptsBulkImportBodyPromptsItemTopicMax}
-                            placeholder="Scheduling software"
+                            placeholder="Pick a topic or type a new one"
                             dataAttr="content-autopilot-prompts-add-topic"
                         />
                         <FieldDescription>Optional. Groups the prompts in the overview and the list.</FieldDescription>

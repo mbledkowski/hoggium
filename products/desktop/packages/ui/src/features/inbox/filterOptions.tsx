@@ -1,3 +1,10 @@
+import type { InboxReportSortField } from "@hoggium/core/inbox/reportFiltering";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import {
+  DEFAULT_INBOX_REPORT_STATE_FILTER,
+  type InboxReportStateFilter,
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import type { FilterOption } from "@hoggium/ui/primitives/FilterMenu";
 import {
   BrainIcon,
   BugIcon,
@@ -8,28 +15,19 @@ import {
   LifebuoyIcon,
   ListNumbers,
   PlugIcon,
+  StarIcon,
   TrendUp,
   VideoIcon,
 } from "@phosphor-icons/react";
 import { EXTERNAL_INBOX_SOURCES } from "@posthog/shared";
 import type {
   AvailableSuggestedReviewer,
-  SignalReportOrderingField,
   SignalReportPriority,
   SourceProduct,
 } from "@posthog/shared/types";
-import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
-import {
-  DEFAULT_INBOX_REPORT_STATE_FILTER,
-  type InboxReportStateFilter,
-} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
-import type { FilterOption } from "@hoggium/ui/primitives/FilterMenu";
 import type { ReactNode } from "react";
 
-export type InboxSortField = Extract<
-  SignalReportOrderingField,
-  "priority" | "created_at" | "total_weight"
->;
+export type InboxSortField = InboxReportSortField;
 
 export type InboxSortOption = {
   label: string;
@@ -39,6 +37,12 @@ export type InboxSortOption = {
 };
 
 export const INBOX_SORT_OPTIONS: InboxSortOption[] = [
+  {
+    label: "Recommended",
+    field: "recommended",
+    direction: "asc",
+    icon: <StarIcon size={14} />,
+  },
   {
     label: "Priority first",
     field: "priority",

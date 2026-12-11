@@ -7,7 +7,7 @@ import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic
 
 import type { HogFunctionTemplateType, PreflightStatus, TeamPublicType, TeamType } from '~/types'
 
-import { PERSON_DEPENDENT_ACTION_TYPES } from '../workflowLogic'
+import { PERSON_DEPENDENT_ACTION_TYPES, TriggerAction, triggerAlwaysHasPerson } from '../workflowLogic'
 import type { CreateActionType } from './hogFlowEditorLogic'
 import { destinationPickerFilter } from './panel/destinationPickerFilter'
 import { getRegisteredActionNodeCategories } from './registry/actions/actionNodeRegistry'
@@ -158,6 +158,20 @@ const LOGIC_NODES_TO_SHOW: CreateActionType[] = [
     },
 ]
 
+const AB_TEST_NODE: CreateActionType = {
+    type: 'ab_test',
+    name: 'A/B test',
+    description: 'Split people between control and a challenger, and keep each person in one arm.',
+    branchEdges: 2,
+    config: {
+        arms: [
+            { key: 'control', weight: 50 },
+            { key: 'challenger', weight: 50 },
+        ],
+        metric: 'clicks',
+    },
+}
+
 const POSTHOG_NODES_TO_SHOW: CreateActionType[] = [
     {
         type: 'function',
@@ -185,6 +199,14 @@ const POSTHOG_NODES_TO_SHOW: CreateActionType[] = [
     },
 ]
 
+// Not in the step picker: a Slack step switches to this template when it sends to a team member, so it keeps the Slack name.
+const SLACK_TEAM_MEMBER_STEP: CreateActionType = {
+    type: 'function',
+    name: 'Slack',
+    description: 'Send a Slack direct message to a member of your Hoggium team.',
+    config: { template_id: 'template-posthog-slack-dm-team-member', inputs: {} },
+}
+
 const ADD_TO_STATIC_COHORT_ACTION_NODE: CreateActionType = {
     type: 'function',
     name: 'Add to static cohort',
@@ -205,6 +227,7 @@ export interface StepCatalogContext {
     featureFlags: FeatureFlagsSet
     currentTeam: Pick<TeamPublicType | TeamType, 'id' | 'project_id'> | null
     isRowScopedTrigger: boolean
+    trigger: TriggerAction['config'] | undefined
 }
 
 export interface StepCatalogSection {
@@ -237,12 +260,8 @@ function aiSteps({ featureFlags, currentTeam }: StepCatalogContext): CreateActio
     ]
 }
 
-function posthogSteps({ featureFlags }: StepCatalogContext): CreateActionType[] {
-    return [
-        ...POSTHOG_NODES_TO_SHOW,
-        ...(featureFlags[FEATURE_FLAGS.WORKFLOW_ADD_TO_STATIC_COHORT_ACTION] ? [ADD_TO_STATIC_COHORT_ACTION_NODE] : []),
-        ...(featureFlags[FEATURE_FLAGS.WORKFLOW_OPT_OUT_OF_MESSAGES_ACTION] ? [OPT_OUT_OF_MESSAGES_ACTION_NODE] : []),
-    ]
+function posthogSteps(): CreateActionType[] {
+    return [...POSTHOG_NODES_TO_SHOW, ADD_TO_STATIC_COHORT_ACTION_NODE, OPT_OUT_OF_MESSAGES_ACTION_NODE]
 }
 
 const BETA_TEMPLATE_IDS = new Set(['template-posthog-create-task'])
@@ -282,8 +301,21 @@ export function workflowStepSections(context: StepCatalogContext): StepCatalogSe
         { key: 'dispatch', title: 'Dispatch', steps: dispatchSteps(context) },
         { key: 'ai', title: 'AI', steps: aiSteps(context) },
         { key: 'delays', title: 'Delays', steps: forTrigger(DELAY_NODES_TO_SHOW, context.isRowScopedTrigger) },
-        { key: 'split', title: 'Audience split', steps: forTrigger(LOGIC_NODES_TO_SHOW, context.isRowScopedTrigger) },
-        { key: 'posthog', title: 'Hoggium actions', steps: posthogSteps(context) },
+        {
+            key: 'split',
+            title: 'Audience split',
+            steps: forTrigger(
+                [
+                    ...LOGIC_NODES_TO_SHOW,
+                    ...(context.featureFlags[FEATURE_FLAGS.WORKFLOWS_AB_TESTS] &&
+                    triggerAlwaysHasPerson(context.trigger)
+                        ? [AB_TEST_NODE]
+                        : []),
+                ],
+                context.isRowScopedTrigger
+            ),
+        },
+        { key: 'posthog', title: 'Hoggium actions', steps: posthogSteps() },
         ...getRegisteredActionNodeCategories(context.featureFlags).map((category) => ({
             key: category.label,
             title: category.label,
@@ -311,6 +343,8 @@ const ALL_CATALOG_STEPS: CreateActionType[] = [
     RUN_SCOUT_ACTION_NODE,
     CLASSIFY_ACTION_NODE,
     REPLAY_VISION_ACTION_NODE,
+    SLACK_TEAM_MEMBER_STEP,
+    AB_TEST_NODE,
 ]
 
 /** Destinations already offered as their own step stay out of the destination list. */

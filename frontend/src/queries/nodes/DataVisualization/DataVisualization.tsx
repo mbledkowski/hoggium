@@ -1,3 +1,4 @@
+import { createXAxisTickCallback } from '@hoggium/quill-charts'
 import clsx from 'clsx'
 import { BindLogic, BuiltLogic, LogicWrapper, useActions, useValues } from 'kea'
 import { router } from 'kea-router'
@@ -6,7 +7,6 @@ import { createPortal } from 'react-dom'
 
 import { IconGear } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDivider } from '@posthog/lemon-ui'
-import { createXAxisTickCallback } from '@hoggium/quill-charts'
 
 import 'lib/components/Cards/InsightCard/InsightCard.scss'
 import { ChartAxisControls } from 'lib/charts/ChartAxisControls'
@@ -384,7 +384,7 @@ function DataTableVisualizationContent({
         [biConfig, effectiveVisualizationType]
     )
 
-    const { toggleChartSettingsPanel, setSideBarTab } = useActions(dataVisualizationLogic)
+    const { toggleChartSettingsPanel, setSideBarTab, loadData } = useActions(dataVisualizationLogic)
 
     const { queryId, pollResponse } = useValues(dataNodeLogic)
 
@@ -519,6 +519,7 @@ function DataTableVisualizationContent({
                 <InsightErrorState
                     query={props.query}
                     excludeDetail
+                    onRetry={() => loadData('force_blocking')}
                     title={
                         queryCancelled
                             ? 'The query was cancelled'

@@ -288,7 +288,9 @@ fi
 # dedicatedSecretKeys in bin/hobby-installer. PAGE_RENDERER_TOKEN authenticates application
 # containers to the bundled page renderer, which has no published port.
 for key in INTERNAL_REQUEST_TOKEN RECORDING_API_JWT_SECRET \
-    OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN; do
+    OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN \
+    OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY \
+    OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY; do
     if ! grep -qE "^$key=.+" .env; then
         echo "$key=$(openssl rand -hex 32)" >> .env
         echo "Added missing $key to .env file"
@@ -448,6 +450,17 @@ else
     unset HOGGIUM_NODE_TAG
 fi
 
+# bin/merge-objectstorage-hobby records `failed` when a merge could not finish. The objects on the
+# old volume stay unavailable until a run finishes, and this upgrade runs it again.
+if [ "$(read_env_value OBJECTSTORAGE_MERGED)" = "failed" ]; then
+  echo ""
+  echo "⚠️  The last upgrade could not finish moving data off the old objectstorage-data volume."
+  echo "   Exports, uploaded media, source maps and AI blobs from before that upgrade are"
+  echo "   unavailable until it finishes. This upgrade runs it again. To run it by hand:"
+  echo "     ./posthog/bin/merge-objectstorage-hobby"
+  echo ""
+fi
+
 # GeoIP is optional local input. Create the directory for an operator-supplied database, but
 # never download or synthesize one.
 mkdir -p ./share
@@ -508,9 +521,16 @@ read -r -p "Do you want to restart the Hoggium stack now ? (docker-compose up) [
 if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
 then
     echo "OK, Restarting the stack!"
+    # The merge copies while only objectstorage runs, so it goes before the rest of the stack
+    # starts. A new install, or one that already merged, returns at once.
+    if ! sudo -E ./posthog/bin/merge-objectstorage-hobby; then
+        echo "⚠️  Could not finish moving the old objectstorage data. It is still on disk."
+        echo "   Run ./posthog/bin/merge-objectstorage-hobby again. It stops PostHog while it copies."
+    fi
     sudo -E docker-compose "${COMPOSE_FILE_ARGS[@]}" up -d --remove-orphans
 else
-    echo "OK, we are leaving the stack OFFLINE. Run 'sudo -E docker-compose up -d --remove-orphans' when you are ready to start it."
+    echo "OK, we are leaving the stack OFFLINE. When you are ready, run ./posthog/bin/merge-objectstorage-hobby"
+    echo "to move the old objectstorage data, then 'sudo -E docker-compose up -d --remove-orphans' to start the stack."
     exit
 fi
 

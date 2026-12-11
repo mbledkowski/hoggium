@@ -1,6 +1,5 @@
-import clsx from 'clsx'
-
 import { CardDescription, CardTitle, Spinner } from '@hoggium/quill'
+import clsx from 'clsx'
 
 import { QuillCardMeta } from 'lib/components/Cards/QuillCardMeta'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -35,7 +34,7 @@ export function QuillWidgetCardHeader({
         <>
             <span className="truncate">{displayTitle}</span>
             {loading && (
-                <span className="ml-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+                <span className="ml-1.5 inline-flex h-5 items-center gap-1.5 align-top text-sm leading-none font-medium text-accent">
                     <Spinner />
                     <span>Loading</span>
                 </span>

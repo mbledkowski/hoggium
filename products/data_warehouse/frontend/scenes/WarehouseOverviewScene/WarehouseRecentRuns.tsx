@@ -1,7 +1,6 @@
+import { Button, DataTable, type DataTableProps, Skeleton, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
-
-import { Button, DataTable, type DataTableProps, Skeleton, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -20,7 +19,7 @@ function runUrl(run: PipelineActivityRowApi): string | null {
     if (run.source_id) {
         return urls.dataWarehouseSource(`managed-${run.source_id}`, 'schemas')
     }
-    return run.type === 'Materialized view' ? urls.models() : null
+    return run.type === 'Materialized view' ? urls.dataCatalog('tables') : null
 }
 
 function runDuration(run: PipelineActivityRowApi): string {
@@ -133,6 +132,7 @@ export function WarehouseRecentRuns(): JSX.Element {
     return (
         <WarehouseSection
             title="Recent runs"
+            description="The latest runs, including ones older than the selected window"
             flush={!!recentRuns?.length}
             data-attr="warehouse-overview-recent-runs"
             controls={

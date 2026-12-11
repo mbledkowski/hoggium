@@ -3,9 +3,12 @@ import { useActions, useValues } from 'kea'
 
 import { AiVisibilityBanner } from './AiVisibilityBanner'
 import { AiVisibilityCard } from './AiVisibilityCard'
+import { AiVisibilityDataCta } from './AiVisibilityDataCta'
+import { aiVisibilityDataCtasLogic } from './aiVisibilityDataCtasLogic'
 import { ContentAutopilotKeywordAddForm } from './ContentAutopilotKeywordAddForm'
 import { ContentAutopilotKeywordModifiers } from './ContentAutopilotKeywordModifiers'
 import { ContentAutopilotKeywordReportTable } from './ContentAutopilotKeywordReportTable'
+import { contentAutopilotKeywordSearchLogic } from './contentAutopilotKeywordSearchLogic'
 import { contentAutopilotKeywordsLogic } from './contentAutopilotKeywordsLogic'
 import { ContentAutopilotKeywordsModal } from './ContentAutopilotKeywordsModal'
 import { ContentAutopilotKeywordsSkeleton } from './ContentAutopilotKeywordsSkeleton'
@@ -16,6 +19,8 @@ import { ContentAutopilotPromptsDisabled } from './ContentAutopilotPromptsDisabl
 export const ContentAutopilotKeywords = (): JSX.Element => {
     const { keywords, keywordsLoading, keywordsError } = useValues(contentAutopilotKeywordsLogic)
     const { loadKeywords } = useActions(contentAutopilotKeywordsLogic)
+    const { searchConsoleMissing } = useValues(contentAutopilotKeywordSearchLogic)
+    const { dismissed } = useValues(aiVisibilityDataCtasLogic)
 
     if (keywordsError === 'forbidden') {
         return <ContentAutopilotPromptsDisabled />
@@ -55,6 +60,9 @@ export const ContentAutopilotKeywords = (): JSX.Element => {
 
     return (
         <section className="@container/keywords flex flex-col gap-4" data-attr="content-autopilot-keywords">
+            {searchConsoleMissing && !dismissed.includes('search_console') ? (
+                <AiVisibilityDataCta cta="search_console" />
+            ) : null}
             <ContentAutopilotKeywordReportTable />
             <ContentAutopilotKeywordModifiers />
             <ContentAutopilotKeywordsModal />

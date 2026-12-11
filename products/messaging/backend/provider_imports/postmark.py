@@ -110,7 +110,6 @@ class PostmarkImportProvider(ImportProvider):
     label = ImportProviderKey.POSTMARK.label
     retains_credentials = False
     resumes_after_failure = True
-    feature_flag = "workflows-postmark-import"
     api_key_label = "Postmark server or account token"
     api_key_help = (
         "Postmark has no read-only tokens. Hoggium only reads from your account, deletes the token as soon as the "
@@ -147,6 +146,7 @@ class PostmarkImportProvider(ImportProvider):
                 ("servers", "Servers read"),
                 ("streams", "Message streams read"),
                 ("categories_created", "New categories"),
+                ("categories_matched", "Matched an existing category"),
                 ("categories_present", "Categories already in Hoggium, left as they are"),
                 ("servers_skipped", "Servers skipped"),
             ),
@@ -352,6 +352,7 @@ def _save_streams(
             for stream in custom_broadcasts
         ],
         context.created_by_id,
+        context.category_matches,
     )
     prefix = f"{server.name}: " if server_count > 1 else ""
     items = [ImportItem(label=f"{server.name} (server)", status="listed", notes=_server_notes(server))]
@@ -365,10 +366,12 @@ def _save_streams(
     ]
     return SavedPage(
         imported=result.created,
+        category_matches=result.matches,
         counts={
             "servers": 1,
             "streams": len(streams),
             "categories_created": result.created,
+            "categories_matched": result.matched,
             "categories_present": result.already_present,
         },
         items=tuple(items),

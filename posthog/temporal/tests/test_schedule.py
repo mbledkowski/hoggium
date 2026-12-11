@@ -1,4 +1,4 @@
-from datetime import timedelta
+from collections.abc import Awaitable, Callable
 
 import pytest
 from unittest import mock
@@ -14,9 +14,12 @@ from posthog.temporal.common.registration import TemporalRegistration
 from posthog.temporal.schedule import (
     a_init_general_queue_schedules,
     cleanup_non_cloud_ai_observability_schedules,
-    create_replay_count_metrics_schedule,
+    cleanup_replay_count_metrics_schedule,
+    cleanup_retired_evaluation_clustering_schedules,
+    cleanup_retired_ingestion_acceptance_test_turbo_schedule,
     create_wa_digest_notification_schedule,
     create_wa_weekly_digest_schedule,
+    schedules,
 )
 
 from products.ai_observability.backend.facade.temporal import EVAL_SUGGESTIONS_SCHEDULE_ID
@@ -89,23 +92,58 @@ async def test_cleanup_non_cloud_ai_observability_schedules(cloud_deployment, de
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("schedule_exists", [False, True])
-async def test_replay_count_metrics_schedule_adds_jitter(schedule_exists: bool) -> None:
+@pytest.mark.parametrize(
+    "cleanup,retired_ids",
+    [
+        (
+            cleanup_retired_evaluation_clustering_schedules,
+            {"llma-evaluation-sampler-schedule", "llma-evaluation-clustering-coordinator-schedule"},
+        ),
+        (cleanup_retired_ingestion_acceptance_test_turbo_schedule, {"ingestion-acceptance-test-turbo-schedule"}),
+    ],
+)
+async def test_retired_schedules_are_removed(
+    cleanup: Callable[[Client], Awaitable[None]], retired_ids: set[str], schedule_exists: bool
+) -> None:
     client = mock.MagicMock(spec=Client)
     handle = client.get_schedule_handle.return_value
     handle.describe = mock.AsyncMock(
         side_effect=None if schedule_exists else RPCError("not found", RPCStatusCode.NOT_FOUND, b"")
     )
-    handle.update = mock.AsyncMock()
+    handle.delete = mock.AsyncMock()
 
-    await create_replay_count_metrics_schedule(client)
+    assert cleanup in schedules
+    await cleanup(client)
 
-    if schedule_exists:
-        schedule = (await handle.update.call_args.kwargs["updater"](mock.MagicMock())).schedule
-    else:
-        schedule = client.create_schedule.call_args.kwargs["schedule"]
+    assert {call.args[0] for call in client.get_schedule_handle.call_args_list} == retired_ids
+    assert handle.delete.await_count == len(retired_ids) * int(schedule_exists)
+    client.create_schedule.assert_not_awaited()
 
-    assert schedule.spec.intervals[0].every == timedelta(hours=1)
-    assert schedule.spec.jitter == timedelta(minutes=5)
+
+@pytest.mark.asyncio
+async def test_retired_workflow_cleanup_skips_runs_that_already_closed() -> None:
+    client = mock.MagicMock(spec=Client)
+    terminated: list[str] = []
+
+    async def list_workflows(query: str):
+        for workflow_id in ["closed-run", "open-run"]:
+            yield mock.MagicMock(id=workflow_id, run_id="run")
+
+    def get_workflow_handle(workflow_id: str, run_id: str):
+        async def terminate(reason: str) -> None:
+            if workflow_id == "closed-run":
+                raise RPCError("workflow execution already completed", RPCStatusCode.NOT_FOUND, b"")
+            terminated.append(workflow_id)
+
+        return mock.MagicMock(terminate=terminate)
+
+    client.list_workflows.side_effect = list_workflows
+    client.get_workflow_handle.side_effect = get_workflow_handle
+
+    with mock.patch("posthog.temporal.schedule.a_schedule_exists", new=mock.AsyncMock(return_value=False)):
+        await cleanup_replay_count_metrics_schedule(client)
+
+    assert terminated == ["open-run"]
 
 
 @pytest.mark.asyncio

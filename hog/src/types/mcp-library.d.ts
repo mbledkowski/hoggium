@@ -3,7 +3,7 @@
 declare module '@hoggium/mcp/dist/cli-library.mjs' {
     export function createApiToolLibrary(
         options?: import('@hoggium/mcp/src/cli/library-types').ApiToolLibraryOptions
-    ): import('@hoggium/mcp/src/cli/library-types').ApiToolLibrary
+    ): Promise<import('@hoggium/mcp/src/cli/library-types').ApiToolLibrary>
 }
 
 declare module '@hoggium/mcp/dist/cli-skills.mjs' {

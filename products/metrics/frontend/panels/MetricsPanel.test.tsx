@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { cleanup, render, screen } from '@testing-library/react'
-
 import { createDefaultTooltipAccessor, ensureJsdom, getChart, hoverUntilTooltip } from '@hoggium/quill-charts/testing'
+import { cleanup, render, screen } from '@testing-library/react'
 
 import type { MetricsDisplaySettings } from '~/queries/schema/schema-general'
 import { initKeaTests } from '~/test/init'
@@ -123,6 +122,18 @@ describe('MetricsPanel', () => {
             renderPanel([seriesWith({}, [100, 200, 340], 'm', 'ms')], { type: 'stat', statSparkline })
             expect(screen.getByText('340 ms')).toBeInTheDocument()
             expect(document.querySelector('[data-attr="metric-sparkline"]') !== null).toBe(showsGraph)
+        })
+
+        it.each([
+            ['colors a rise as good by default', undefined, 'success'],
+            ['colors a rise as bad when lower is better', 'down' as const, 'destructive'],
+            // The backend schema accepts null, so a saved insight can carry it.
+            ['colors a rise as good when the saved direction is null', null as never, 'success'],
+        ])('stat %s', (_name, statGoodDirection, variant) => {
+            renderPanel([seriesWith({}, [100, 200, 340], 'm', 'ms')], { type: 'stat', statGoodDirection })
+            expect(document.querySelector('[data-attr="metric-change-pill"]')).toHaveClass(
+                `quill-badge--variant-${variant}`
+            )
         })
 
         it('stat maps the deprecated statSummary', () => {

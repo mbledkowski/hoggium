@@ -1,6 +1,3 @@
-import { describe, expect, mock, test } from 'bun:test'
-import { z } from 'zod'
-
 import type {
     ApiCatalogDroppedTool,
     ApiConnection,
@@ -9,6 +6,8 @@ import type {
     ApiToolResult,
     ApiToolSummary,
 } from '@hoggium/mcp/src/cli/library-types'
+import { describe, expect, mock, test } from 'bun:test'
+import { z } from 'zod'
 
 import * as providers from '@/ci/providers/registry'
 import { EXIT_FAILURE, EXIT_NEEDS_PERSON, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
@@ -141,12 +140,21 @@ describe('hog api', () => {
     test.each([
         [
             '--dry-run checks the input without calling',
+            'flag-list',
+            ['--dry-run'],
+            { input: { limit: 2 }, tool: 'flag-list', valid: true },
+            [],
+        ],
+        [
+            'a tool named as skills write it, with the posthog: prefix, is the tool',
+            'posthog:flag-list',
             ['--dry-run'],
             { input: { limit: 2 }, tool: 'flag-list', valid: true },
             [],
         ],
         [
             'an organization override drops the saved project',
+            'flag-list',
             ['--organization-id', '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b'],
             { ok: 1 },
             [
@@ -166,6 +174,7 @@ describe('hog api', () => {
         ],
         [
             'a call runs as hog in the chosen project',
+            'flag-list',
             ['--project-id', '9'],
             { ok: 1 },
             [
@@ -183,9 +192,9 @@ describe('hog api', () => {
                 },
             ],
         ],
-    ])('call: %s', async (_name, flags, output, calls) => {
+    ])('call: %s', async (_name, toolName, flags, output, calls) => {
         const library = fakeLibrary(['*'])
-        const result = await runHog(['api', 'call', 'flag-list', '{"limit":2}', ...flags], {
+        const result = await runHog(['api', 'call', toolName, '{"limit":2}', ...flags], {
             env: TEST_CREDENTIALS,
             apiTools: library,
         })
@@ -246,6 +255,22 @@ describe('hog api', () => {
             expect(hint.includes('Update hog to the latest version, or run `hog api refresh`')).toBe(stale)
         }
     )
+
+    test('a rejected key from the environment points at the variable, not at a new login', async () => {
+        const library = fakeLibrary(['*'], {
+            callResult: { ok: false, error: { code: 'api_error', message: 'Invalid personal API key', status: 401 } },
+        })
+
+        const result = await runHog(['api', 'call', 'insight-create', '{}'], {
+            env: TEST_CREDENTIALS,
+            apiTools: library,
+        })
+
+        expect(result.error()).toMatchObject({
+            code: 'http_401',
+            hint: 'Check that HOG_PERSONAL_API_KEY holds a valid personal API key.',
+        })
+    })
 
     test.each([
         ['a tool it has never heard of', [], 'unknown_tool', 'If the tool is new, update hog to the latest version'],
@@ -622,7 +647,12 @@ describe('hog api tool catalog', () => {
         [
             'the CI job, which exchanges its OIDC token against an explicit HOG_HOST before hog reads stored logins',
             [],
-            { FAKE_CI: 'true', FAKE_CI_TOKEN: 'header.payload.signature', HOG_PROJECT_ID: '42', HOG_HOST: 'http://localhost:8010' },
+            {
+                FAKE_CI: 'true',
+                FAKE_CI_TOKEN: 'header.payload.signature',
+                HOG_PROJECT_ID: '42',
+                HOG_HOST: 'http://localhost:8010',
+            },
             LOGIN_UNDER_PATH,
             'http://localhost:8010/api/cli/catalog.json',
         ],

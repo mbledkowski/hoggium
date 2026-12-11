@@ -1,15 +1,30 @@
 import { Badge, Button, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
+import type { ReactNode } from 'react'
 
 import { TZLabel } from 'lib/components/TZLabel'
 
 import { STATUS_TOOLTIPS } from '../lineage/nodeStyles'
-import type { ModelHealthSummaryProps } from './ModelHealthSummary'
 import { QuillModelDownstreamSummary } from './QuillModelDownstreamSummary'
 import { QuillModelErrorText } from './QuillModelErrorText'
 import { QuillModelFact } from './QuillModelFact'
 import { QuillModelFacts } from './QuillModelFacts'
 import { QuillModelSummaryCard } from './QuillModelSummaryCard'
 import { RUN_STATUS_BADGE_VARIANTS, runStatusLabel } from './quillNodeDetailBadges'
+
+export interface ModelHealthSummaryProps {
+    status: string | null
+    suspended: boolean
+    error?: string | null
+    lastSuccessfulSyncAt: string | null
+    historyLoaded: boolean
+    historyError?: boolean
+    onRetry?: () => void
+    retryLoading?: boolean
+    schedule: string | null
+    lineageUrl: string
+    downstreamCount: number
+    metadata?: ReactNode
+}
 
 function healthTitle(suspended: boolean, status: string | null): string {
     if (suspended) {

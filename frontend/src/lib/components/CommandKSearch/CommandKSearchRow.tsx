@@ -1,8 +1,8 @@
+import { Button, Skeleton, cn } from '@hoggium/quill'
 import { useActions } from 'kea'
 import { memo } from 'react'
 
 import { IconArrowRight, IconChevronDown, IconFilter, IconFolder, IconPerson, IconSparkles } from '@posthog/icons'
-import { Button, Skeleton, cn } from '@hoggium/quill'
 
 import { getIconForItem, getItemTypeDisplayName } from 'lib/components/Search/searchItemDisplay'
 import { capitalizeFirstLetter } from 'lib/utils/strings'
@@ -76,6 +76,9 @@ function RowContent({ row }: { row: CommandKRow }): JSX.Element | null {
             return (
                 <>
                     {getIconForItem(item)}
+                    {item.leadingLabel && (
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{item.leadingLabel}</span>
+                    )}
                     <span className="truncate">{String(item.displayName || item.name)}</span>
                     {typeLabel && (
                         <span className="shrink-0 text-xs text-muted-foreground">

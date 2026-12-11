@@ -1,11 +1,11 @@
 import './MCPWrapped.scss'
 
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { CSSProperties } from 'react'
 
 import { IconSparkles } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -15,18 +15,19 @@ import { CARD_THEMES } from './wrappedTheme'
 // The intro card's color, so the button reads as the way into the story.
 const BUTTON_COLOR = { '--wrapped-color': CARD_THEMES.intro.background } as CSSProperties
 
+const BUTTON_CONTENT = (
+    <>
+        <IconSparkles className="size-4" />
+        Your MCP recap
+    </>
+)
+
 function WrappedButtonContent({ quill }: { quill: boolean }): JSX.Element | null {
     const { wrapped } = useValues(mcpWrappedLogic)
     const { openStory } = useActions(mcpWrappedLogic)
     if (!wrapped) {
         return null
     }
-    const content = (
-        <>
-            <IconSparkles className="size-4" />
-            Your {wrapped.year} Wrapped
-        </>
-    )
     return quill ? (
         <Button
             variant="outline"
@@ -35,7 +36,7 @@ function WrappedButtonContent({ quill }: { quill: boolean }): JSX.Element | null
             onClick={() => openStory('header_button')}
             data-attr="mcp-wrapped-header-button"
         >
-            {content}
+            {BUTTON_CONTENT}
         </Button>
     ) : (
         <LemonButton
@@ -46,12 +47,12 @@ function WrappedButtonContent({ quill }: { quill: boolean }): JSX.Element | null
             onClick={() => openStory('header_button')}
             data-attr="mcp-wrapped-header-button"
         >
-            {content}
+            {BUTTON_CONTENT}
         </LemonButton>
     )
 }
 
-/** Reopens MCP Wrapped from the scene header while a wrap is fresh. Mounts nothing with the flag off. */
+/** Reopens the MCP analytics recap from the scene header while a wrap is fresh. Mounts nothing with the flag off. */
 export function WrappedButton({ quill }: { quill: boolean }): JSX.Element | null {
     const enabled = useFeatureFlag('MCP_ANALYTICS_WRAPPED')
     return enabled ? <WrappedButtonContent quill={quill} /> : null

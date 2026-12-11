@@ -1,7 +1,7 @@
+import { Button, cn } from '@hoggium/quill'
 import React from 'react'
 
 import { IconCopy } from '@posthog/icons'
-import { Button, cn } from '@hoggium/quill'
 
 export interface QuillCopyToClipboardInlineProps {
     children?: React.ReactNode
@@ -76,7 +76,13 @@ export const QuillCopyToClipboardInline = React.forwardRef<HTMLSpanElement, Quil
                         </Button>
                     </span>
                 ) : (
-                    <Button size="sm" className="min-w-0" tooltip={tooltip} onClick={onCopy} data-attr="copy-icon">
+                    <Button
+                        size="sm"
+                        className="min-w-0 shrink"
+                        tooltip={tooltip}
+                        onClick={onCopy}
+                        data-attr="copy-icon"
+                    >
                         {iconPosition === 'start' && <IconCopy />}
                         <span className="min-w-0 truncate">{children}</span>
                         {iconPosition === 'end' && <IconCopy />}

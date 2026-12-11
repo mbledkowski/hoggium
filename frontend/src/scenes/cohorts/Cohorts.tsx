@@ -1,10 +1,10 @@
 import './Cohorts.scss'
 
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { combineUrl, router } from 'kea-router'
 
 import { LemonBanner, LemonInput, LemonSelect } from '@posthog/lemon-ui'
-import { Button } from '@hoggium/quill'
 
 import { MemberSelect } from 'lib/components/MemberSelect'
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'
@@ -144,7 +144,7 @@ export function Cohorts(): JSX.Element {
                                         // pinned: data-attr, because autocapture insights find the click by it
                                         data-attr="cohorts-list-turn-on-realtime"
                                     >
-                                        Turn on realtime
+                                        Turn on real-time
                                     </LemonButton>
                                 )}
                                 {cohortId && (

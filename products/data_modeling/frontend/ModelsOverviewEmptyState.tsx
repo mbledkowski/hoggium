@@ -1,6 +1,3 @@
-import { ReactNode } from 'react'
-
-import { IconCheckCircle, IconCode, IconGitBranch, IconPlus, IconRefresh } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -14,6 +11,9 @@ import {
     ItemTitle,
     Text,
 } from '@hoggium/quill'
+import { ReactNode } from 'react'
+
+import { IconCheckCircle, IconCode, IconGitBranch, IconPlus, IconRefresh } from '@posthog/icons'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -100,13 +100,13 @@ function EmptyStateActions({
             </AccessControlAction>
             <Button
                 variant="outline"
-                render={<LinkPrimitive to={urls.models('data-quality')} />}
+                render={<LinkPrimitive to={urls.dataCatalog('data-quality')} />}
                 data-attr="models-overview-checks"
             >
                 {checksHealth === 'none' ? 'Set up checks' : 'View checks'}
             </Button>
             {showLineage && (
-                <Button render={<LinkPrimitive to={urls.models('lineage')} />} data-attr="models-overview-lineage">
+                <Button render={<LinkPrimitive to={urls.dataCatalog('lineage')} />} data-attr="models-overview-lineage">
                     View lineage
                 </Button>
             )}

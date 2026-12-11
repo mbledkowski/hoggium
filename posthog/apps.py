@@ -58,6 +58,9 @@ class HoggiumConfig(AppConfig):
         import posthog.integrations.mirror.signal_handlers  # noqa: F401, PLC0415
         import posthog.caching.organization_serializer_cache  # noqa: F401, PLC0415
         import posthog.models.activity_logging.signal_handlers  # noqa: F401, PLC0415
+        from posthog import proxy_tunnel_errors  # noqa: PLC0415
+
+        proxy_tunnel_errors.install()
 
         if settings.COMMAND_EXEC_AUDIT_ENABLED:
             from posthog.security.command_exec_audit import install as install_command_exec_audit  # noqa: PLC0415
@@ -68,7 +71,7 @@ class HoggiumConfig(AppConfig):
         self._prewarm_timezone_offsets_cache()
         # There is no built-in project key or personal key: analytics only ever goes to the
         # project this instance resolves for itself, and only when self-capture is configured.
-        posthoganalytics.api_key = None  # ty: ignore[invalid-assignment]
+        posthoganalytics.api_key = None
         posthoganalytics.personal_api_key = None
         posthoganalytics.poll_interval = 90  # ty: ignore[invalid-assignment]
         posthoganalytics.enable_exception_autocapture = True  # ty: ignore[invalid-assignment]
@@ -102,7 +105,7 @@ class HoggiumConfig(AppConfig):
         if settings.E2E_TESTING:
             posthoganalytics.api_key = "phc_ex7Mnvi4DqeB6xSQoXU1UVPzAmUIpiciRKQQXGGTYQO"  # ty: ignore[invalid-assignment]
             # The fixture project lives on the stack under test, never on a hosted service.
-            posthoganalytics.host = settings.SITE_URL  # ty: ignore[invalid-assignment]
+            posthoganalytics.host = settings.SITE_URL
             posthoganalytics.personal_api_key = None
         elif settings.TEST or os.environ.get("OPT_OUT_CAPTURE", False):
             posthoganalytics.disabled = True  # ty: ignore[invalid-assignment]
@@ -137,7 +140,8 @@ class HoggiumConfig(AppConfig):
 
         # Skip during tests since we handle this in conftest.py
         # Skip during collectstatic (STATIC_COLLECTION=1 in Dockerfile) — no Redis available at build time
-        if not settings.TEST and not settings.STATIC_COLLECTION:
+        # Skip in the connector gateway worker, which has no Redis
+        if not settings.TEST and not settings.STATIC_COLLECTION and not settings.CONNECTOR_GATEWAY_WORKER:
             queue_sync_hog_function_templates()
 
         file_system_registrations.register_core_file_system_types()

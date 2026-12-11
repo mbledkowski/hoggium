@@ -1,9 +1,9 @@
-import { IconGithub } from '@posthog/icons'
 import { Button, Item, ItemActions, ItemContent, ItemDescription, Text, cn } from '@hoggium/quill'
+
+import { IconGithub } from '@posthog/icons'
 
 import { GitHubInstallRequestsBanner } from 'lib/integrations/GitHubInstallRequestsBanner'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
-import { urls } from 'scenes/urls'
 
 import type { GitHubAvailableInstallationApi } from 'products/integrations/frontend/generated/api.schemas'
 
@@ -34,6 +34,8 @@ export function QuillGithubIntegration({
     onPickerVisibilityChange,
     onLinkInstallation,
     onRetryDiscovery,
+    onFindExisting,
+    findingExisting,
     onConnect,
     onConnectOrManage,
 }: {
@@ -60,6 +62,8 @@ export function QuillGithubIntegration({
     onPickerVisibilityChange: (visible: boolean) => void
     onLinkInstallation: (installationId?: string) => void
     onRetryDiscovery: () => void
+    onFindExisting: () => void
+    findingExisting: boolean
     onConnect: () => void
     onConnectOrManage: () => void
 }): JSX.Element {
@@ -181,17 +185,16 @@ export function QuillGithubIntegration({
 
                 {showPersonalHelp && (
                     <Text size="xs" variant="muted" render={<p className={cn('m-0', centered && 'text-center')} />}>
-                        Already installed the Hoggium GitHub App but don't see it here? Connect your GitHub account
-                        under{' '}
+                        <span>Already installed the Hoggium GitHub App but don't see it here?</span>{' '}
                         <Button
                             variant="link"
                             size="inline"
-                            nativeButton={false}
-                            render={<LinkPrimitive to={urls.settings('user-personal-integrations')} />}
+                            onClick={onFindExisting}
+                            disabled={findingExisting}
+                            data-attr="github-find-existing-installation"
                         >
-                            Personal integrations
-                        </Button>{' '}
-                        so Hoggium can find it.
+                            Find your installation
+                        </Button>
                     </Text>
                 )}
             </div>

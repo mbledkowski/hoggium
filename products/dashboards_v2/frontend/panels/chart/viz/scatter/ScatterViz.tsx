@@ -1,14 +1,15 @@
+import { ScatterChart, type ScatterChartConfig } from '@hoggium/quill-charts'
 import { useMemo } from 'react'
 
-import { ScatterChart, type ScatterChartConfig } from '@hoggium/quill-charts'
-
 import type { DataFrame } from '../../../../query/queryTypes'
+import { usePreviewFrames } from '../../chartPreviewContext'
 import { scatterFromFrames } from '../../data/frameShapes'
 import type { NoOptions } from '../../vizTypes'
 
 const TIME_AXIS: ScatterChartConfig = { xAxis: { tickFormatter: (ms) => new Date(ms).toISOString().slice(0, 10) } }
 
 export function ScatterViz({ frames }: { frames: DataFrame[]; options: NoOptions }): JSX.Element {
-    const { series, overTime } = useMemo(() => scatterFromFrames(frames), [frames])
+    const drawn = usePreviewFrames(frames)
+    const { series, overTime } = useMemo(() => scatterFromFrames(drawn), [drawn])
     return <ScatterChart series={series} config={overTime ? TIME_AXIS : undefined} />
 }

@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useId } from 'react'
-
 import {
     Button,
     Card,
@@ -14,14 +11,20 @@ import {
     Text,
     Textarea,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useId } from 'react'
 
 import { SurveyQuestionType } from '~/types'
 
-import { disableSurveyLogic } from './disableSurveyLogic'
+import { DisableSurveyLogicProps, disableSurveyLogic } from './disableSurveyLogic'
 
-export function QuillDisableSurvey({ submitDisabledReason }: { submitDisabledReason?: string }): JSX.Element {
-    const { surveyQuestions, selectedChoice, openResponse, submitted } = useValues(disableSurveyLogic)
-    const { setSelectedChoice, setOpenResponse, submitResponse } = useActions(disableSurveyLogic)
+export function QuillDisableSurvey({
+    source,
+    submitDisabledReason,
+}: DisableSurveyLogicProps & { submitDisabledReason?: string }): JSX.Element {
+    const logic = disableSurveyLogic({ source })
+    const { surveyQuestions, selectedChoice, openResponse, submitted } = useValues(logic)
+    const { setSelectedChoice, setOpenResponse, submitResponse } = useActions(logic)
     const idPrefix = useId()
 
     return (

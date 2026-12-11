@@ -1,7 +1,3 @@
-import posthog from 'posthog-js'
-import { type ErrorInfo, type ReactNode, useMemo } from 'react'
-
-import { IconArrowRight, IconInfo } from '@posthog/icons'
 import { createTooltipDateFormatter, useChartTheme, type MetricChange, type Series } from '@hoggium/quill-charts'
 import {
     Metric,
@@ -13,6 +9,10 @@ import {
     MetricValue,
 } from '@hoggium/quill-components/metric'
 import { cn, Skeleton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@hoggium/quill-primitives'
+import posthog from 'posthog-js'
+import { type ErrorInfo, type ReactNode, useMemo } from 'react'
+
+import { IconArrowRight, IconInfo } from '@posthog/icons'
 
 import { AppMetricsTimeSeriesResponse } from 'lib/components/AppMetrics/appMetricsLogic'
 import { formatPercentageDiff, humanFriendlyNumber } from 'lib/utils/numbers'
@@ -35,6 +35,7 @@ function captureRenderError(error: Error, info: ErrorInfo): void {
 }
 
 function DrillArrow({ tooltip }: { tooltip?: string }): JSX.Element {
+    // oxlint-disable-next-line react-doctor/rendering-hoist-jsx
     const arrow = <IconArrowRight className="ml-1 inline-block align-text-bottom text-xl text-muted" aria-hidden />
     if (!tooltip) {
         return arrow

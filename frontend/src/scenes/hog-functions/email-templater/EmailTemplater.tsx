@@ -420,8 +420,8 @@ function NativeEmailTemplaterForm({
     const { logicProps, activeContentTab, visibleFields, usesDocumentEditor, emailConversionPending } =
         useValues(emailTemplaterLogic)
     const { setActiveContentTab, hideAdvancedField } = useActions(emailTemplaterLogic)
+    const sandbox = useContext(SandboxSenderChoiceContext)
 
-    const emailHeaderEnabled = useFeatureFlag('WORKFLOWS_EMAIL_HEADER')
     const isWorkflowEmail = logicProps.type === 'native_email' || logicProps.type === 'native_email_sandbox'
     // The legacy destination type's from/to are plain strings its template sends verbatim, unlike the native
     // types' integration choice and address object, so they keep text fields here.
@@ -430,13 +430,17 @@ function NativeEmailTemplaterForm({
     // Each header field gets one short row to keep vertical space for the canvas. A transactional template adds its
     // sender as one summary line above, and a workflow email adds the sender and the recipients. A transactional
     // template in the new editor keeps the full header.
-    const workflowHeader = isWorkflowEmail && emailHeaderEnabled
+    // A chosen test sender replaces the From picker, so its summary row must render even in the document editor.
     const compactHeader =
-        workflowHeader ||
+        isWorkflowEmail ||
         ((logicProps.type === 'native_email_template' || logicProps.type === 'native_email_transactional_template') &&
             mode === 'full' &&
-            (!documentEditorActive || logicProps.type === 'native_email_template'))
-    const showSenderRow = workflowHeader || logicProps.type === 'native_email_transactional_template'
+            (!documentEditorActive ||
+                logicProps.type === 'native_email_template' ||
+                (logicProps.type === 'native_email_transactional_template' &&
+                    !!sandbox?.selected &&
+                    !!sandbox.onlySender)))
+    const showSenderRow = isWorkflowEmail || logicProps.type === 'native_email_transactional_template'
     // A modal shows the visual/plain-text switch in its own header, and a preview has no editor to switch.
     const showContentSwitch = mode === 'full' && logicProps.layout === 'inline' && !switchInHeader
     const preheaderVisible = isHeaderFieldShown(visibleFields, 'preheader')
@@ -457,7 +461,7 @@ function NativeEmailTemplaterForm({
                     ) : compactHeader ? (
                         <>
                             {showSenderRow && <EmailSenderRow />}
-                            {workflowHeader && <EmailRecipientFields />}
+                            {isWorkflowEmail && <EmailRecipientFields />}
                             <EmailHeaderRow
                                 label="Subject"
                                 error={logicProps.fieldErrors?.subject}

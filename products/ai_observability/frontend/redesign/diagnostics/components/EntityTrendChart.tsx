@@ -1,15 +1,18 @@
-import { useMemo } from 'react'
-
 import { type Series, TimeSeriesLineChart, type TimeSeriesLineChartConfig } from '@hoggium/quill-charts'
+import { useMemo } from 'react'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { humanFriendlyNumber } from 'lib/utils/numbers'
+
+import { partialStroke } from '../../shared/partialBucket'
 
 export interface EntityTrendChartProps {
     series: number[]
     /** The period of the same length before, bucket by bucket. Empty when the range has none. */
     previousSeries: number[]
     bucketStarts: string[]
+    /** Whether the last bucket is still filling, so the chart dashes into it. */
+    lastBucketPartial: boolean
     timezone: string
 }
 
@@ -22,12 +25,14 @@ export function EntityTrendChart({
     series,
     previousSeries,
     bucketStarts,
+    lastBucketPartial,
     timezone,
 }: EntityTrendChartProps): JSX.Element {
     const theme = useChartTheme()
-    const chartSeries = useMemo<Series[]>(
-        () => [
-            { key: 'current', label: 'This period', data: series },
+    const chartSeries = useMemo<Series[]>(() => {
+        const partial = partialStroke(series.length, lastBucketPartial)
+        return [
+            { key: 'current', label: 'This period', data: series, stroke: { partial } },
             ...(previousSeries.length > 0
                 ? [
                       {
@@ -39,9 +44,8 @@ export function EntityTrendChart({
                       },
                   ]
                 : []),
-        ],
-        [series, previousSeries, theme.axisColor]
-    )
+        ]
+    }, [series, previousSeries, lastBucketPartial, theme.axisColor])
     const config = useChartConfig<TimeSeriesLineChartConfig>(
         () => ({
             xAxis: { timezone },

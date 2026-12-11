@@ -188,10 +188,15 @@ export function HogFlowEditorPanelBuild({
 } = {}): JSX.Element {
     const { featureFlags } = useValues(featureFlagLogic)
     const { currentTeam } = useValues(teamLogic)
-    const { isRowScopedTrigger } = useValues(workflowLogic)
+    const { isRowScopedTrigger, triggerAction } = useValues(workflowLogic)
     const { preflight } = useValues(preflightLogic)
 
-    const sections = workflowStepSections({ featureFlags, currentTeam, isRowScopedTrigger })
+    const sections = workflowStepSections({
+        featureFlags,
+        currentTeam,
+        isRowScopedTrigger,
+        trigger: triggerAction?.config,
+    })
 
     return (
         <div

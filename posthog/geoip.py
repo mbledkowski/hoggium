@@ -38,7 +38,8 @@ def load_geoip(path: Optional[str | os.PathLike[str]] = None) -> Optional[GeoIP2
         return None
 
 
-geoip: Optional[GeoIP2] = load_geoip()
+# The connector gateway worker looks up no locations, so it does not load the database into each process.
+geoip: Optional[GeoIP2] = None if settings.CONNECTOR_GATEWAY_WORKER else load_geoip()
 
 
 def is_geoip_available() -> bool:

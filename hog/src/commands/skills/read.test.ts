@@ -1,5 +1,3 @@
-import { describe, expect, test } from 'bun:test'
-
 import type {
     SkillAssetStatus,
     SkillReadRequest,
@@ -9,6 +7,7 @@ import type {
     SkillsLibrary,
     SkillsLibraryOptions,
 } from '@hoggium/mcp/src/cli/library-types'
+import { describe, expect, test } from 'bun:test'
 
 import { EXIT_FAILURE, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
 import { SKILL_COMMANDS } from '@/core/skill-commands'
@@ -159,7 +158,7 @@ describe('hog skills read and search', () => {
             [
                 SKILL_TEXT,
                 '',
-                "hog couldn't download the PostHog product skills (Unable to connect). Using the copy saved on 2026-01-01 09:30 UTC.",
+                "hog couldn't download the Hoggium product skills (Unable to connect). Using the copy saved on 2026-01-01 09:30 UTC.",
                 "hog couldn't download the setup skills, such as posthog:instrument-integration (HTTP 503), and there's no saved copy.",
                 '',
             ].join('\n')

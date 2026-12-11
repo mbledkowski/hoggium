@@ -32,6 +32,7 @@ from products.tasks.backend.temporal import WORKFLOWS
 from products.tasks.backend.temporal.process_task.workflow import PendingFollowup, ProcessTaskWorkflow
 
 DISPATCH_PAYLOAD_VERSION = 1
+SCHEDULED_ARTIFACT_PREPARATION_GRACE = timedelta(minutes=5)
 
 # Every path here starts ProcessTaskWorkflow: the outbox rows, the scheduled materializer and the
 # immediate start. An edition that does not register it (see temporal/__init__.py) has no worker to
@@ -194,6 +195,8 @@ def _prepare_scheduled_dispatch(
     existing_dispatch: tuple[str, str] | None,
     now: datetime,
 ) -> TaskWorkflowDispatch | None:
+    if "pending_artifact_retention" in task_run.state:
+        raise ValueError("Scheduled attachment preparation did not finish")
     options = _scheduled_dispatch_options(task_run)
     if options is None:
         raise ValueError("Invalid scheduled dispatch options")
@@ -243,6 +246,10 @@ def materialize_due_scheduled_task_runs(batch_size: int) -> int:
                 status=TaskRun.Status.NOT_STARTED,
                 environment=TaskRun.Environment.CLOUD,
                 scheduled_at__lte=now,
+            )
+            .filter(
+                ~Q(state__has_key="pending_artifact_retention")
+                | Q(created_at__lte=now - SCHEDULED_ARTIFACT_PREPARATION_GRACE)
             )
             .select_related("team", "task")
             .only(

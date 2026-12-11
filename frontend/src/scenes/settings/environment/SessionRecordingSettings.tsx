@@ -1,3 +1,4 @@
+import { Button, Item, ItemContent, ItemDescription, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useMemo, useState } from 'react'
 
@@ -12,7 +13,6 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, ItemDescription, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 // import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { AuthorizedUrlList } from 'lib/components/AuthorizedUrlList/AuthorizedUrlList'
@@ -22,24 +22,53 @@ import { SESSION_RECORDING_OPT_OUT_SURVEY_ID, TeamMembershipLevel } from 'lib/co
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel/LemonLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { isObject } from 'lib/utils/guards'
 import { organizationLogic } from 'scenes/organizationLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
 import { InternalMultipleChoiceSurvey } from 'scenes/session-recordings/components/InternalSurvey/InternalMultipleChoiceSurvey'
 import { getMaskingConfigFromLevel, getMaskingLevelFromConfig } from 'scenes/session-recordings/utils'
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
-import { type SessionRecordingMaskingLevel, type SessionRecordingRetentionPeriod } from '~/types'
+import {
+    type SessionRecordingMaskingConfig,
+    type SessionRecordingMaskingLevel,
+    type SessionRecordingRetentionPeriod,
+} from '~/types'
 
 import { QuillOptionSelect } from './QuillOptionSelect'
 
-const MASKING_LEVEL_OPTIONS: { value: SessionRecordingMaskingLevel; label: string }[] = [
+const MASKING_LEVEL_OPTIONS: {
+    value: SessionRecordingMaskingLevel
+    label: string
+}[] = [
     { value: 'total-privacy', label: 'Total privacy (mask all text/images)' },
     { value: 'normal', label: 'Normal (mask inputs but not text/images)' },
     { value: 'free-love', label: 'Free love (mask only passwords)' },
 ]
+
+type MobileMaskingKey = keyof NonNullable<SessionRecordingMaskingConfig['mobile']>
+
+const MOBILE_MASKING_SWITCHES: {
+    key: MobileMaskingKey
+    label: string
+    dataAttr: string
+}[] = [
+    {
+        key: 'maskAllText',
+        label: 'Always mask all text in mobile apps',
+        dataAttr: 'replay-mobile-mask-all-text-switch',
+    },
+    {
+        key: 'maskAllImages',
+        label: 'Always mask all images in mobile apps',
+        dataAttr: 'replay-mobile-mask-all-images-switch',
+    },
+]
+
+const MOBILE_MASKING_HELP =
+    "The mobile SDKs mask all text and all images by default. A switch that is on forces that masking, even when your app turns it off in code. A switch that is off leaves the decision to your app's code. These switches can add masking, and they never remove it."
 
 export function Since(props: {
     web?: false | { version?: string }
@@ -419,29 +448,82 @@ export function ReplayMaskingSettings(): JSX.Element {
 
     const maskingLevel = getMaskingLevelFromConfig(maskingConfig)
 
+    const mobileMasking = currentTeam?.session_recording_masking_config?.mobile
+
+    const handleMobileMaskingChange = (key: MobileMaskingKey, checked: boolean): void => {
+        updateCurrentTeam({
+            session_recording_masking_config: { mobile: { [key]: checked } },
+        })
+    }
+
     if (todayRailNav) {
         return (
-            <QuillOptionSelect
-                value={maskingLevel}
-                options={MASKING_LEVEL_OPTIONS}
-                onChange={handleMaskingChange}
-                disabled={currentTeamLoading}
-                disabledReason={restrictedReason}
-                ariaLabel="Masking level"
-                className="w-fit max-w-full"
-            />
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                    <Text size="xs" weight="semibold" render={<h4 className="m-0" />}>
+                        Web
+                    </Text>
+                    <QuillOptionSelect
+                        value={maskingLevel}
+                        options={MASKING_LEVEL_OPTIONS}
+                        onChange={handleMaskingChange}
+                        disabled={currentTeamLoading}
+                        disabledReason={restrictedReason}
+                        ariaLabel="Masking level"
+                        className="w-fit max-w-full"
+                    />
+                </div>
+                <div className="flex flex-col gap-2">
+                    <Text size="xs" weight="semibold" render={<h4 className="m-0" />}>
+                        Mobile apps
+                    </Text>
+                    {MOBILE_MASKING_SWITCHES.map(({ key, label, dataAttr }) => (
+                        <QuillSettingSwitch
+                            key={key}
+                            dataAttr={dataAttr}
+                            label={label}
+                            checked={mobileMasking?.[key] === true}
+                            onCheckedChange={(checked) => handleMobileMaskingChange(key, checked)}
+                            disabled={currentTeamLoading}
+                            disabledReason={restrictedReason}
+                        />
+                    ))}
+                    <Text size="xs" variant="muted" render={<p className="m-0" />}>
+                        {MOBILE_MASKING_HELP}
+                    </Text>
+                </div>
+            </div>
         )
     }
 
     return (
-        <div>
-            <LemonSelect
-                value={maskingLevel}
-                onChange={(val) => val && handleMaskingChange(val)}
-                options={MASKING_LEVEL_OPTIONS}
-                loading={currentTeamLoading}
-                disabledReason={restrictedReason}
-            />
+        <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2 items-start">
+                <LemonLabel>Web</LemonLabel>
+                <LemonSelect
+                    value={maskingLevel}
+                    onChange={(val) => val && handleMaskingChange(val)}
+                    options={MASKING_LEVEL_OPTIONS}
+                    loading={currentTeamLoading}
+                    disabledReason={restrictedReason}
+                />
+            </div>
+            <div className="flex flex-col gap-2 items-start">
+                <LemonLabel>Mobile apps</LemonLabel>
+                {MOBILE_MASKING_SWITCHES.map(({ key, label, dataAttr }) => (
+                    <LemonSwitch
+                        key={key}
+                        data-attr={dataAttr}
+                        label={label}
+                        bordered
+                        checked={mobileMasking?.[key] === true}
+                        onChange={(checked) => handleMobileMaskingChange(key, checked)}
+                        disabledReason={restrictedReason}
+                        loading={currentTeamLoading}
+                    />
+                ))}
+                <p className="text-secondary text-xs m-0">{MOBILE_MASKING_HELP}</p>
+            </div>
         </div>
     )
 }
@@ -469,64 +551,54 @@ export function ReplayDataRetentionSettings(): JSX.Element {
 
     const renderOptions = (loading: boolean): LemonSegmentedButtonOption<SessionRecordingRetentionPeriod>[] => {
         const disabledReason = loading ? 'Loading...' : (restrictedReason ?? undefined)
-        const options = [
+        const entitledMonths =
+            retentionFeature?.unit?.startsWith('month') && retentionFeature.limit && retentionFeature.limit > 1
+                ? retentionFeature.limit
+                : 0
+        const reasonFor = (minMonths: number, notEntitledReason: string): string =>
+            !proprietaryFeaturesAvailable
+                ? (proprietaryFeaturesDisabledReason ?? '')
+                : entitledMonths >= minMonths
+                  ? (disabledReason ?? '')
+                  : notEntitledReason
+
+        return [
             {
-                value: '30d' as SessionRecordingRetentionPeriod,
+                value: '30d',
                 icon: <IconClock />,
                 label: '30 days',
                 'data-attr': 'session-recording-retention-button-30d',
                 disabledReason,
             },
             {
-                value: '90d' as SessionRecordingRetentionPeriod,
+                value: '90d',
                 icon: <IconHourglass />,
                 label: '90 days',
-                disabledReason: !proprietaryFeaturesAvailable
-                    ? proprietaryFeaturesDisabledReason
-                    : 'Only available on the pay-as-you-go plan',
+                disabledReason: reasonFor(3, 'Only available on the pay-as-you-go plan'),
                 'data-attr': 'session-recording-retention-button-90d',
             },
             {
-                value: '1y' as SessionRecordingRetentionPeriod,
+                value: '6m',
+                icon: <IconCalendar />,
+                label: '6 months (180 days)',
+                disabledReason: reasonFor(12, 'Only available with the Boost or Scale packages'),
+                'data-attr': 'session-recording-retention-button-6m',
+            },
+            {
+                value: '1y',
                 icon: <IconCalendar />,
                 label: '1 year (365 days)',
-                disabledReason: !proprietaryFeaturesAvailable
-                    ? proprietaryFeaturesDisabledReason
-                    : 'Only available with the Boost or Scale packages',
+                disabledReason: reasonFor(12, 'Only available with the Boost or Scale packages'),
                 'data-attr': 'session-recording-retention-button-1y',
             },
             {
-                value: '5y' as SessionRecordingRetentionPeriod,
+                value: '5y',
                 icon: <IconInfinity />,
                 label: '5 years (1825 days)',
-                disabledReason: !proprietaryFeaturesAvailable
-                    ? proprietaryFeaturesDisabledReason
-                    : 'Only available with the Enterprise package',
+                disabledReason: reasonFor(60, 'Only available with the Enterprise package'),
                 'data-attr': 'session-recording-retention-button-5y',
             },
         ]
-
-        if (
-            proprietaryFeaturesAvailable &&
-            retentionFeature &&
-            retentionFeature?.unit?.startsWith('month') &&
-            retentionFeature?.limit &&
-            retentionFeature?.limit > 1
-        ) {
-            if (retentionFeature.limit >= 3) {
-                options[1].disabledReason = disabledReason ?? ''
-            }
-
-            if (retentionFeature.limit >= 12) {
-                options[2].disabledReason = disabledReason ?? ''
-            }
-
-            if (retentionFeature.limit >= 60) {
-                options[3].disabledReason = disabledReason ?? ''
-            }
-        }
-
-        return options
     }
 
     const handleRetentionChange = (retention_period: SessionRecordingRetentionPeriod): void => {
@@ -598,7 +670,9 @@ export function ReplayDataRetentionSettings(): JSX.Element {
                 value={currentRetention}
                 onChange={(val) => val && handleRetentionChange(val)}
                 options={renderOptions(currentTeamLoading)}
-                disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : (restrictedReason ?? undefined)}
+                disabledReason={
+                    !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : (restrictedReason ?? undefined)
+                }
             />
             {proprietaryFeaturesAvailable && !hasMaxRetentionEntitlement && (
                 <p className="mt-4">

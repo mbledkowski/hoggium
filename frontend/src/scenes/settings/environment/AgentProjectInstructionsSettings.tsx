@@ -1,8 +1,8 @@
+import { Button, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconArrowRight } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -25,7 +25,7 @@ export function AgentProjectInstructionsSettings(): JSX.Element {
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const Editor = todayRailNav ? QuillInstructionsEditor : InstructionsEditor
-    const selfDrivingUrl = `${urls.inbox('settings')}#steering`
+    const selfDrivingUrl = urls.settings('environment-self-driving', 'self-driving-steering')
 
     return (
         <div className="flex flex-col gap-2">

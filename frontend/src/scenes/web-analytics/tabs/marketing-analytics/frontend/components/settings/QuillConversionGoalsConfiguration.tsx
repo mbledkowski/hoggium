@@ -1,8 +1,3 @@
-import type { CellContext, ColumnDef } from '@tanstack/react-table'
-import { createContext, useContext } from 'react'
-import type { RefObject } from 'react'
-
-import { IconCheck, IconPencil, IconPlus, IconTrash, IconWarning, IconX } from '@posthog/icons'
 import {
     Button,
     DataTable,
@@ -15,8 +10,12 @@ import {
     ItemDescription,
     Text,
 } from '@hoggium/quill'
+import type { CellContext, ColumnDef } from '@tanstack/react-table'
+import { createContext, useContext } from 'react'
+import type { RefObject } from 'react'
 
-import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { IconCheck, IconPencil, IconPlus, IconTrash, IconWarning, IconX } from '@posthog/icons'
+
 import { QUERY_TYPES_METADATA } from 'scenes/saved-insights/insightTypesMetadata'
 
 import { ConversionGoalFilter } from '~/queries/schema/schema-general'
@@ -103,7 +102,6 @@ function GoalEventCell({ row }: CellContext<ConversionGoalFilter, unknown>): JSX
 
 function GoalCountsAsCell({ row }: CellContext<ConversionGoalFilter, unknown>): JSX.Element {
     const { editingGoalId, editingGoal, onEditingGoalChange, restrictedReason } = useConversionGoalRowEditing()
-    const recommendationsEnabled = useFeatureFlag('MARKETING_ANALYTICS_RECOMMENDATIONS')
     const goal = row.original
 
     if (editingGoalId === goal.conversion_goal_id && editingGoal) {
@@ -115,7 +113,7 @@ function GoalCountsAsCell({ row }: CellContext<ConversionGoalFilter, unknown>): 
     const flags = [
         goal.counts_as_revenue && 'Revenue',
         goal.counts_as_customer && 'Customer',
-        recommendationsEnabled && goal.use_in_recommendations && 'Recommendations',
+        goal.use_in_recommendations && 'Recommendations',
     ].filter(Boolean)
 
     return flags.length ? (
@@ -400,6 +398,7 @@ export function QuillConversionGoalsConfiguration({
                 <Heading size="sm" render={<h3 className="m-0" />}>
                     {getConfiguredConversionGoalsLabel(conversionGoals.length)}
                 </Heading>
+                {/* oxlint-disable-next-line react-doctor/context-provider-value-from-unmemoized-local-literal */}
                 <ConversionGoalRowEditingContext.Provider value={rowEditing}>
                     <DataTable
                         columns={COLUMNS}

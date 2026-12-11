@@ -16,9 +16,9 @@ import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { billingProductDisplayName } from 'lib/logic/billing/billingProductDisplayName'
 import { isUsageAtOrOverLimit } from 'lib/logic/billing/usageLimits'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { getProductIcon } from 'lib/onboarding/utils'
 import { humanFriendlyCurrency } from 'lib/utils/numbers'
 import { capitalizeFirstLetter } from 'lib/utils/strings'
-import { getProductIcon } from 'scenes/onboarding/shared/utils'
 
 import { ProductKey } from '~/queries/schema/schema-general'
 import { BillingProductV2AddonType, BillingProductV2Type, BillingTierType } from '~/types'
@@ -182,18 +182,17 @@ export const BillingProduct = ({ product }: { product: BillingProductV2Type }): 
                                             >
                                                 Learn how to reduce your bill
                                             </LemonButton>
-                                            {billing?.subscription_level === 'custom' &&
-                                                product.plans?.length > 0 && (
-                                                    <LemonButton
-                                                        fullWidth
-                                                        onClick={() => {
-                                                            setSurveyResponse('$survey_response_1', product.type)
-                                                            reportSurveyShown(UNSUBSCRIBE_SURVEY_ID, product.type)
-                                                        }}
-                                                    >
-                                                        Unsubscribe
-                                                    </LemonButton>
-                                                )}
+                                            {billing?.subscription_level === 'custom' && product.plans?.length > 0 && (
+                                                <LemonButton
+                                                    fullWidth
+                                                    onClick={() => {
+                                                        setSurveyResponse('$survey_response_1', product.type)
+                                                        reportSurveyShown(UNSUBSCRIBE_SURVEY_ID, product.type)
+                                                    }}
+                                                >
+                                                    Unsubscribe
+                                                </LemonButton>
+                                            )}
                                         </>
                                     }
                                 />
@@ -355,149 +354,149 @@ export const BillingProduct = ({ product }: { product: BillingProductV2Type }): 
                     ) : (
                         /* Standard product display (non-variants) */
                         <div className="sm:flex w-full items-center gap-x-8">
-                            {product.contact_support && (!product.subscribed || isUnlicensedDebug) ? (
-                                !billing?.has_active_subscription && (
-                                    <div className="py-8">
-                                        <p className="m-0">
-                                            Every product subscription comes with free platform features such as{' '}
-                                            <b>Multiple projects, Integrations, Apps, and more</b>. Subscribe to one of
-                                            the products above to get instant access.
-                                        </p>
-                                    </div>
-                                )
-                            ) : (
-                                !isUnlicensedDebug && (
-                                    <>
-                                        {isTemporaryFreeProduct ? (
-                                            <div className="grow">
-                                                <div className="grow">
-                                                    <BillingGauge items={billingGaugeItems} product={product} />
-                                                </div>
-                                                {/* TODO: rms: remove this notice after August 8 2024 */}
-                                                {product.type == ProductKey.DATA_WAREHOUSE &&
-                                                    [
-                                                        'free-20240530-beta-users-initial',
-                                                        'free-20240813-beta-users-initial',
-                                                    ].includes(currentPlan?.plan_key || '') &&
-                                                    new Date() < new Date('2024-09-04') && (
-                                                        <LemonBanner type="info" className="mb-6">
-                                                            <p>
-                                                                Free usage for beta users until September 2, 2024. Then,
-                                                                get 2 million rows free every month.
-                                                            </p>
-                                                        </LemonBanner>
-                                                    )}
-                                            </div>
-                                        ) : product.tiered ? (
-                                            <>
-                                                <div className="flex w-full items-center gap-x-8">
-                                                    {product.subscribed && (
-                                                        <LemonButton
-                                                            icon={
-                                                                showTierBreakdown ? (
-                                                                    <IconChevronDown />
-                                                                ) : (
-                                                                    <IconChevronRight />
-                                                                )
-                                                            }
-                                                            onClick={() => setShowTierBreakdown(!showTierBreakdown)}
-                                                        />
-                                                    )}
-                                                    <div className="grow">
-                                                        <BillingGauge items={billingGaugeItems} product={product} />
-                                                    </div>
-                                                </div>
-                                                {product.subscribed ? (
-                                                    <div className="flex justify-end gap-8 flex-wrap items-end shrink-0">
-                                                        <Tooltip
-                                                            title={`The current ${
-                                                                billing?.discount_percent ? 'discounted ' : ''
-                                                            }amount you have been billed for this ${
-                                                                billing?.billing_period?.interval
-                                                            } so far. This number updates once daily.`}
-                                                        >
-                                                            <div className="flex flex-col items-end">
-                                                                <div className="font-bold text-3xl leading-7">
-                                                                    {humanFriendlyCurrency(
-                                                                        parseFloat(
-                                                                            isProductWithVariants
-                                                                                ? product.current_amount_usd_before_addons ||
-                                                                                      '0'
-                                                                                : product.current_amount_usd || '0'
-                                                                        ) *
-                                                                            (1 -
-                                                                                (billing?.discount_percent
-                                                                                    ? billing.discount_percent / 100
-                                                                                    : 0))
-                                                                    )}
-                                                                </div>
-                                                                <span className="text-xs text-secondary whitespace-nowrap">
-                                                                    {capitalizeFirstLetter(
-                                                                        billing?.billing_period?.interval || ''
-                                                                    )}
-                                                                    -to-date <IconInfo className="text-muted text-sm" />
-                                                                </span>
-                                                            </div>
-                                                        </Tooltip>
-                                                        {product.tiers && (
-                                                            <Tooltip
-                                                                title={`This is roughly calculated based on your current bill${
-                                                                    billing?.discount_percent
-                                                                        ? ', discounts on your account,'
-                                                                        : ''
-                                                                } and the remaining time left in this billing period. This number updates once daily.${
-                                                                    product.projected_amount_usd_with_limit !==
-                                                                    product.projected_amount_usd
-                                                                        ? ` This value is capped at your current billing limit, we will never charge you more than your billing limit. If you did not have a billing limit set then your projected total would be ${humanFriendlyCurrency(
+                            {product.contact_support && (!product.subscribed || isUnlicensedDebug)
+                                ? !billing?.has_active_subscription && (
+                                      <div className="py-8">
+                                          <p className="m-0">
+                                              Every product subscription comes with free platform features such as{' '}
+                                              <b>Multiple projects, Integrations, Apps, and more</b>. Subscribe to one
+                                              of the products above to get instant access.
+                                          </p>
+                                      </div>
+                                  )
+                                : !isUnlicensedDebug && (
+                                      <>
+                                          {isTemporaryFreeProduct ? (
+                                              <div className="grow">
+                                                  <div className="grow">
+                                                      <BillingGauge items={billingGaugeItems} product={product} />
+                                                  </div>
+                                                  {/* TODO: rms: remove this notice after August 8 2024 */}
+                                                  {product.type == ProductKey.DATA_WAREHOUSE &&
+                                                      [
+                                                          'free-20240530-beta-users-initial',
+                                                          'free-20240813-beta-users-initial',
+                                                      ].includes(currentPlan?.plan_key || '') &&
+                                                      new Date() < new Date('2024-09-04') && (
+                                                          <LemonBanner type="info" className="mb-6">
+                                                              <p>
+                                                                  Free usage for beta users until September 2, 2024.
+                                                                  Then, get 2 million rows free every month.
+                                                              </p>
+                                                          </LemonBanner>
+                                                      )}
+                                              </div>
+                                          ) : product.tiered ? (
+                                              <>
+                                                  <div className="flex w-full items-center gap-x-8">
+                                                      {product.subscribed && (
+                                                          <LemonButton
+                                                              icon={
+                                                                  showTierBreakdown ? (
+                                                                      <IconChevronDown />
+                                                                  ) : (
+                                                                      <IconChevronRight />
+                                                                  )
+                                                              }
+                                                              onClick={() => setShowTierBreakdown(!showTierBreakdown)}
+                                                          />
+                                                      )}
+                                                      <div className="grow">
+                                                          <BillingGauge items={billingGaugeItems} product={product} />
+                                                      </div>
+                                                  </div>
+                                                  {product.subscribed ? (
+                                                      <div className="flex justify-end gap-8 flex-wrap items-end shrink-0">
+                                                          <Tooltip
+                                                              title={`The current ${
+                                                                  billing?.discount_percent ? 'discounted ' : ''
+                                                              }amount you have been billed for this ${
+                                                                  billing?.billing_period?.interval
+                                                              } so far. This number updates once daily.`}
+                                                          >
+                                                              <div className="flex flex-col items-end">
+                                                                  <div className="font-bold text-3xl leading-7">
+                                                                      {humanFriendlyCurrency(
+                                                                          parseFloat(
+                                                                              isProductWithVariants
+                                                                                  ? product.current_amount_usd_before_addons ||
+                                                                                        '0'
+                                                                                  : product.current_amount_usd || '0'
+                                                                          ) *
+                                                                              (1 -
+                                                                                  (billing?.discount_percent
+                                                                                      ? billing.discount_percent / 100
+                                                                                      : 0))
+                                                                      )}
+                                                                  </div>
+                                                                  <span className="text-xs text-secondary whitespace-nowrap">
+                                                                      {capitalizeFirstLetter(
+                                                                          billing?.billing_period?.interval || ''
+                                                                      )}
+                                                                      -to-date{' '}
+                                                                      <IconInfo className="text-muted text-sm" />
+                                                                  </span>
+                                                              </div>
+                                                          </Tooltip>
+                                                          {product.tiers && (
+                                                              <Tooltip
+                                                                  title={`This is roughly calculated based on your current bill${
+                                                                      billing?.discount_percent
+                                                                          ? ', discounts on your account,'
+                                                                          : ''
+                                                                  } and the remaining time left in this billing period. This number updates once daily.${
+                                                                      product.projected_amount_usd_with_limit !==
+                                                                      product.projected_amount_usd
+                                                                          ? ` This value is capped at your current billing limit, we will never charge you more than your billing limit. If you did not have a billing limit set then your projected total would be ${humanFriendlyCurrency(
+                                                                                parseFloat(
+                                                                                    product.projected_amount_usd || '0'
+                                                                                )
+                                                                            )}`
+                                                                          : ''
+                                                                  }`}
+                                                              >
+                                                                  <div className="flex flex-col items-end justify-end">
+                                                                      <div className="font-bold text-secondary text-lg leading-5">
+                                                                          {humanFriendlyCurrency(
                                                                               parseFloat(
-                                                                                  product.projected_amount_usd || '0'
-                                                                              )
-                                                                          )}`
-                                                                        : ''
-                                                                }`}
-                                                            >
-                                                                <div className="flex flex-col items-end justify-end">
-                                                                    <div className="font-bold text-secondary text-lg leading-5">
-                                                                        {humanFriendlyCurrency(
-                                                                            parseFloat(
-                                                                                product.projected_amount_usd_with_limit ||
-                                                                                    '0'
-                                                                            ) *
-                                                                                (1 -
-                                                                                    (billing?.discount_percent
-                                                                                        ? billing.discount_percent / 100
-                                                                                        : 0))
-                                                                        )}
-                                                                    </div>
-                                                                    <span className="text-xs text-secondary whitespace-nowrap">
-                                                                        Projected{' '}
-                                                                        <IconInfo className="text-muted text-sm" />
-                                                                    </span>
-                                                                </div>
-                                                            </Tooltip>
-                                                        )}
-                                                    </div>
-                                                ) : null}
-                                            </>
-                                        ) : product.current_amount_usd && product.type !== 'platform_and_support' ? (
-                                            <div className="mt-8 mb-4 flex justify-end w-full">
-                                                <Tooltip
-                                                    title={`The current amount you will be billed for this ${billing?.billing_period?.interval}.`}
-                                                >
-                                                    <div className="flex flex-col items-center">
-                                                        <div className="font-bold text-3xl leading-7">
-                                                            {humanFriendlyCurrency(product.current_amount_usd)}
-                                                        </div>
-                                                        <span className="text-xs text-secondary">
-                                                            per {billing?.billing_period?.interval || 'period'}
-                                                        </span>
-                                                    </div>
-                                                </Tooltip>
-                                            </div>
-                                        ) : null}
-                                    </>
-                                )
-                            )}
+                                                                                  product.projected_amount_usd_with_limit ||
+                                                                                      '0'
+                                                                              ) *
+                                                                                  (1 -
+                                                                                      (billing?.discount_percent
+                                                                                          ? billing.discount_percent /
+                                                                                            100
+                                                                                          : 0))
+                                                                          )}
+                                                                      </div>
+                                                                      <span className="text-xs text-secondary whitespace-nowrap">
+                                                                          Projected{' '}
+                                                                          <IconInfo className="text-muted text-sm" />
+                                                                      </span>
+                                                                  </div>
+                                                              </Tooltip>
+                                                          )}
+                                                      </div>
+                                                  ) : null}
+                                              </>
+                                          ) : product.current_amount_usd && product.type !== 'platform_and_support' ? (
+                                              <div className="mt-8 mb-4 flex justify-end w-full">
+                                                  <Tooltip
+                                                      title={`The current amount you will be billed for this ${billing?.billing_period?.interval}.`}
+                                                  >
+                                                      <div className="flex flex-col items-center">
+                                                          <div className="font-bold text-3xl leading-7">
+                                                              {humanFriendlyCurrency(product.current_amount_usd)}
+                                                          </div>
+                                                          <span className="text-xs text-secondary">
+                                                              per {billing?.billing_period?.interval || 'period'}
+                                                          </span>
+                                                      </div>
+                                                  </Tooltip>
+                                              </div>
+                                          ) : null}
+                                      </>
+                                  )}
                         </div>
                     )}
 

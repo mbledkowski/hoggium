@@ -1446,9 +1446,7 @@ class TestAIObservabilityUsageReport(APIBaseTest, ClickhouseTestMixin, Clickhous
         )
         flush_persons_and_events()
 
-        with patch(
-            "posthog.tasks.ai_observability_usage_report.internal_reporting_team_id", return_value=self.team.id
-        ):
+        with patch("posthog.tasks.ai_observability_usage_report.internal_reporting_team_id", return_value=self.team.id):
             send_ai_observability_usage_reports(at="2022-01-06")
 
         assert mock_capture_report.delay.call_count == expected_emissions

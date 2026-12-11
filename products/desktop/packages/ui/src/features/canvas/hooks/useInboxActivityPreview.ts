@@ -1,17 +1,17 @@
 import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
 import {
   buildPriorityFilterParam,
-  buildSignalReportListOrdering,
+  buildSignalReportListSortParams,
   buildSuggestedReviewerFilterParam,
   INBOX_REPORTS_TAB_STATUS_FILTER,
 } from "@hoggium/core/inbox/reportFiltering";
 import { INBOX_SCOPE_FOR_YOU } from "@hoggium/core/inbox/reportMembership";
-import type { SignalReport } from "@posthog/shared/types";
 import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
 import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
 import { useInboxReports } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import type { SignalReport } from "@posthog/shared/types";
 
 const INBOX_ACTIVITY_PREVIEW_LIMIT = 3;
 const INBOX_ACTIVITY_REFETCH_INTERVAL_MS = 60_000;
@@ -63,7 +63,7 @@ export function useInboxActivityPreview(): InboxActivityPreview {
           : prFilter === "without_pr"
             ? false
             : undefined,
-      ordering: buildSignalReportListOrdering(sortField, sortDirection),
+      ...buildSignalReportListSortParams(sortField, sortDirection),
       source_product:
         sourceProductFilter.length > 0
           ? sourceProductFilter.join(",")

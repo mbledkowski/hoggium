@@ -1,7 +1,7 @@
+import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconBook, IconChevronDown, IconDownload, IconNotebook, IconWarning, IconX } from '@posthog/icons'
-import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 
@@ -60,7 +60,7 @@ export function QuillSQLEditorSceneActions({
     } = useValues(sqlEditorLogic)
     const { updatingDataWarehouseSavedQuery } = useValues(dataWarehouseViewsLogic)
     const { convertToNotebook, openHistoryModal } = useActions(editorSceneLogic)
-    const { updateInsight, closeEditingObject, updateEditingMetric, setEditingMetricName, discardChanges } =
+    const { updateInsight, closeEditingObject, updateEditingMetric, setEditingMetricName, confirmDiscardChanges } =
         useActions(sqlEditorLogic)
 
     const continueInNotebookDisabledReason = queryInput?.trim()
@@ -83,7 +83,7 @@ export function QuillSQLEditorSceneActions({
     const discardChangesButton = (
         <Button
             variant="outline"
-            onClick={() => discardChanges()}
+            onClick={() => confirmDiscardChanges()}
             disabledReason={
                 insightLoading || viewUpdateInProgress || updatingDataWarehouseSavedQuery
                     ? 'Wait for the current operation to finish'

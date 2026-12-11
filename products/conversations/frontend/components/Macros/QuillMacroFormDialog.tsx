@@ -1,5 +1,3 @@
-import { useId } from 'react'
-
 import {
     Button,
     Dialog,
@@ -20,10 +18,11 @@ import {
     ToggleGroup,
     ToggleGroupItem,
 } from '@hoggium/quill'
+import { useId } from 'react'
 
 import { RichContentEditorType } from 'lib/components/RichContentEditor/types'
 
-import { SupportEditor } from '../Editor'
+import { QuillSupportEditor } from '../Editor/QuillSupportEditor'
 import { MacroDraft, MacroVisibility } from './supportMacrosLogic'
 
 export function QuillMacroFormDialog({
@@ -130,7 +129,7 @@ export function QuillMacroFormDialog({
                                 </ToggleGroupItem>
                             </ToggleGroup>
                         </Field>
-                        <SupportEditor
+                        <QuillSupportEditor
                             key={macroDraft.id ?? 'new'}
                             initialContent={null}
                             minRows={6}

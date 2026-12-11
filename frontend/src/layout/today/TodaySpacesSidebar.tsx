@@ -52,6 +52,7 @@ export function TodaySpacesSidebar(): JSX.Element {
         setRecentQuery,
         clearRecentSearchAndFilters,
         setPhoneSection,
+        workItemOpened,
     } = useActions(todaySpacesLogic)
     const { phoneLayout } = useValues(todayShellLogic)
     const { aiChatBackendAvailable } = useValues(aiShellLogic)
@@ -85,8 +86,10 @@ export function TodaySpacesSidebar(): JSX.Element {
 
     // A session can show in more than one group, so the group keeps its rows apart on the keyboard path.
     const optionValue = (group: string, item: TodayWorkItem): string => `${group}:${item.kind}-${item.id}`
-    const renderItem = (item: TodayWorkItem, group: string, dataAttr: string, inPinnedSection = false): JSX.Element =>
-        item.kind === 'session' ? (
+    const renderItem = (item: TodayWorkItem, group: string, dataAttr: string, inPinnedSection = false): JSX.Element => {
+        const onOpen = (newTab: boolean): void =>
+            workItemOpened(item.kind, inPinnedSection ? 'pinned' : 'recent', newTab)
+        return item.kind === 'session' ? (
             <TodaySessionRow
                 key={`${item.kind}-${item.id}`}
                 optionValue={optionValue(group, item)}
@@ -98,6 +101,7 @@ export function TodaySpacesSidebar(): JSX.Element {
                 unread={unreadSessionIds.has(item.id)}
                 selected={selectedIds.has(item.id)}
                 onSelectClick={(event) => onSelectClick(item.id, event)}
+                onOpen={onOpen}
             />
         ) : (
             <TodayChatRow
@@ -105,8 +109,10 @@ export function TodaySpacesSidebar(): JSX.Element {
                 item={item}
                 dataAttr={dataAttr}
                 optionValue={optionValue(group, item)}
+                onOpen={onOpen}
             />
         )
+    }
 
     const hasPinned = pinnedItems.length > 0
     const layoutSections: { id: TodayWorkSectionId; open: boolean }[] = [

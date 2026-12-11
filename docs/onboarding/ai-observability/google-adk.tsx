@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -43,10 +46,10 @@ export const getGoogleADKSteps = (ctx: OnboardingComponentsContext): StepDefinit
             content: (
                 <>
                     <Markdown>
-                        Create a client and register `PostHogADKPlugin` on your ADK `Runner`. The plugin hooks
-                        the run, agent, tool, and model callbacks and captures the full hierarchy: an `$ai_trace` per
-                        invocation, `$ai_span` events for agent runs and tool calls, and one `$ai_generation` per model
-                        call. It **does not** proxy your calls.
+                        Create a client and register `PostHogADKPlugin` on your ADK `Runner`. The plugin hooks the run,
+                        agent, tool, and model callbacks and captures the full hierarchy: an `$ai_trace` per invocation,
+                        `$ai_span` events for agent runs and tool calls, and one `$ai_generation` per model call. It
+                        **does not** proxy your calls.
                     </Markdown>
 
                     <CodeBlock

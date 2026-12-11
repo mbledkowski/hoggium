@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 import { SDK_DEFAULTS_DATE } from './_snippets/sdkDefaults'
@@ -366,8 +369,7 @@ export const getNextJSServerSteps = (ctx: OnboardingComponentsContext): StepDefi
                             <Tab.Panel>
                                 <Markdown>
                                     For the App router, you can use Hoggium in API routes or server actions. Create a
-                                    new client instance for each request, or reuse a singleton instance across
-                                    requests:
+                                    new client instance for each request, or reuse a singleton instance across requests:
                                 </Markdown>
                                 <CodeBlock
                                     blocks={[

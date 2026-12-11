@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom'
 
-import { cleanup, configure, fireEvent, screen, waitFor } from '@testing-library/react'
-
 import { setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
+import { cleanup, configure, fireEvent, screen, waitFor } from '@testing-library/react'
 
 import { ChartSettings, ChartSettingsFormatting, VisualizationNode, NodeKind } from '~/queries/schema/schema-general'
 import {
@@ -242,9 +241,9 @@ describe('SqlLineGraph', () => {
 
             await waitFor(() => {
                 expect(
-                    [...document.querySelectorAll<HTMLButtonElement>('.AnnotationsBadge')].some(
-                        (element) => element.textContent === '1'
-                    )
+                    getChart()
+                        .annotationBadges()
+                        .some((element) => element.textContent === '1')
                 ).toBe(true)
             })
         })
@@ -269,7 +268,7 @@ describe('SqlLineGraph', () => {
             })
 
             await screen.findByLabelText(/chart with/i)
-            expect(document.querySelectorAll('.AnnotationsBadge')).toHaveLength(0)
+            expect(getChart().annotationsOverlay()).toBeNull()
         })
     })
 

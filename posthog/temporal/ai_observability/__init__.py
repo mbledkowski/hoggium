@@ -160,22 +160,9 @@ ACTIVITIES = [
     emit_eval_signal_activity,
 ]
 
-# Trace summarization and evaluation clustering embed through ee.hogai.llm_traces_summaries, so
-# their workflows, the evaluation sampler and the schedules that start them register only with the
-# enterprise package.
+# Trace summarization embeds through ee.hogai.llm_traces_summaries, so its workflows and the
+# schedules that start them register only with the enterprise package.
 if settings.EE_AVAILABLE:
-    from posthog.temporal.ai_observability.evaluation_clustering import (
-        AIObservabilityEvaluationClusteringCoordinatorWorkflow,
-        AIObservabilityEvaluationClusteringWorkflow,
-        AIObservabilityEvaluationSamplerCoordinatorWorkflow,
-        AIObservabilityEvaluationSamplerWorkflow,
-        compute_evaluation_cluster_aggregates_activity,
-        emit_evaluation_cluster_events_activity,
-        fetch_evaluation_metadata_activity,
-        generate_evaluation_cluster_labels_activity,
-        perform_evaluation_clustering_compute_activity,
-        sample_and_embed_for_job_activity,
-    )
     from posthog.temporal.ai_observability.trace_summarization import (
         BatchTraceSummarizationCoordinatorWorkflow,
         BatchTraceSummarizationWorkflow,
@@ -187,24 +174,10 @@ if settings.EE_AVAILABLE:
     WORKFLOWS[0:0] = [
         BatchTraceSummarizationWorkflow,
         BatchTraceSummarizationCoordinatorWorkflow,
-        # Evaluation clustering (Stage A sampler + Stage B clustering)
-        AIObservabilityEvaluationSamplerCoordinatorWorkflow,
-        AIObservabilityEvaluationSamplerWorkflow,
-        AIObservabilityEvaluationClusteringCoordinatorWorkflow,
-        AIObservabilityEvaluationClusteringWorkflow,
     ]
     ACTIVITIES[18:18] = [
         # Summarization activities
         sample_items_in_window_activity,
         fetch_and_format_activity,
         summarize_and_save_activity,
-    ]
-    ACTIVITIES[13:13] = [
-        # Evaluation clustering activities
-        sample_and_embed_for_job_activity,
-        perform_evaluation_clustering_compute_activity,
-        fetch_evaluation_metadata_activity,
-        generate_evaluation_cluster_labels_activity,
-        compute_evaluation_cluster_aggregates_activity,
-        emit_evaluation_cluster_events_activity,
     ]

@@ -1,7 +1,6 @@
+import { Popover, PopoverContent } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useRef } from 'react'
-
-import { Popover, PopoverContent } from '@hoggium/quill'
 
 import { SidePanelTab } from '~/types'
 
@@ -85,6 +84,7 @@ export function TodayContextPanelFloating(): JSX.Element {
                 }}
             >
                 <TodayContextPanelLauncher />
+                {/* nosemgrep: quill-popup-keeps-its-frame -- the card inside draws the surface, and nothing clips it */}
                 <PopoverContent
                     side="top"
                     align={launcherAlign}

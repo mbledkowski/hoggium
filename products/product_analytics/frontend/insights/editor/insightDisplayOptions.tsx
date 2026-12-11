@@ -1,7 +1,6 @@
+import { normalizeAxisLabel } from '@hoggium/quill-charts'
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
-
-import { normalizeAxisLabel } from '@hoggium/quill-charts'
 
 import { DisplayOptionBindings, type DisplayOptionValue } from 'lib/components/ChartOptions/displayOptions'
 import type { DisplayOptionsAdapter } from 'lib/components/ChartOptions/useDisplayOptions'
@@ -457,6 +456,14 @@ const INSIGHT_BINDINGS: DisplayOptionBindings<InsightDisplayContext> = {
             }),
         dataAttr: 'insight-annotations-picker',
         changedCount: (c) => c.showAnnotations === false || !!c.annotationsScope,
+    },
+    annotationsStyle: {
+        showCondition: (c) =>
+            c.isTrends && !c.hideContinuousChartOptions && !c.isBoxPlot && c.showAnnotations !== false,
+        value: (c) => c.trendsFilter?.annotationsStyle ?? 'markers',
+        onChange: (annotationsStyle, c) =>
+            updateTrendsFilter(c, { annotationsStyle: annotationsStyle === 'markers' ? undefined : annotationsStyle }),
+        changedCount: (c) => !!c.trendsFilter?.annotationsStyle && c.trendsFilter.annotationsStyle !== 'markers',
     },
     unit: {
         // Percent stacking swaps the raw values out for percentages, so there is no unit left to pick.

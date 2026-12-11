@@ -27,8 +27,7 @@ export function inboxSetupUrl(scope: ProjectScope | null, kind: InboxEmptyKind |
     try {
         const host = new URL(scope.host)
         if (
-            (host.protocol !== 'https:' &&
-                !(host.protocol === 'http:' && isLoopbackHost(host.hostname))) ||
+            (host.protocol !== 'https:' && !(host.protocol === 'http:' && isLoopbackHost(host.hostname))) ||
             host.username ||
             host.password
         )
@@ -40,7 +39,7 @@ export function inboxSetupUrl(scope: ProjectScope | null, kind: InboxEmptyKind |
                   ? 'settings/organization-details'
                   : kind === 'unavailable'
                     ? 'inbox'
-                    : 'inbox/settings'
+                    : 'settings/environment-self-driving'
         const url = new URL(`/project/${scope.projectId}/${path}`, host.origin)
         if (path === 'inbox/activate') url.searchParams.set('mobile_return', appScheme)
         url.searchParams.set('utm_source', 'hoggium_mobile')

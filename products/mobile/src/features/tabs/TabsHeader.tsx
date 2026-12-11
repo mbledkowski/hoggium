@@ -38,6 +38,7 @@ const TITLES: Record<TabKey, string> = {
     errors: 'Errors',
     replay: 'Sessions',
     web_analytics: 'Web analytics',
+    experiments: 'Experiments',
 }
 
 interface TabsHeaderProps {
@@ -53,12 +54,7 @@ interface TabsHeaderProps {
  * keep their place and their state across a tab switch. The status line is absolutely positioned, so it never moves
  * the title row, and the refresh hint takes its place while it shows, so every tab's content starts at the same offset.
  */
-export function TabsHeader({
-    tab,
-    slot,
-    onMore,
-    nativeRail = false,
-}: TabsHeaderProps): ReactElement {
+export function TabsHeader({ tab, slot, onMore, nativeRail = false }: TabsHeaderProps): ReactElement {
     const colors = useColors()
     const styles = useStyles()
     const insets = useScreenInsets()

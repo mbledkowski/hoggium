@@ -55,24 +55,9 @@ describe('hog', () => {
         ['an unknown command', ['nope'], 'unknown_command', undefined],
         ['a name only Object.prototype has', ['constructor'], 'unknown_command', undefined],
         ['__proto__', ['__proto__'], 'unknown_command', undefined],
-        [
-            'a missing argument',
-            ['query', 'check'],
-            'usage_error',
-            undefined,
-        ],
-        [
-            'a query run without a query or --wait',
-            ['query', 'run'],
-            'query_required',
-            undefined,
-        ],
-        [
-            'an invalid --output',
-            ['et', 'upload', 'secret-path', '-o', 'yaml'],
-            'usage_error',
-            undefined,
-        ],
+        ['a missing argument', ['query', 'check'], 'usage_error', undefined],
+        ['a query run without a query or --wait', ['query', 'run'], 'query_required', undefined],
+        ['an invalid --output', ['et', 'upload', 'secret-path', '-o', 'yaml'], 'usage_error', undefined],
     ])('%s is a usage error, reported as JSON to agents', async (_name, argv, code, _feedback) => {
         const result = await runHog(argv, { env: { CLAUDECODE: '1' } })
         expect(result.exitCode).toBe(EXIT_USAGE)
@@ -134,7 +119,7 @@ describe('hog', () => {
     test('a person sees errors as text', async () => {
         const result = await runHog(['qury'], { stdoutIsTTY: true, env: { NO_COLOR: '1' } })
         expect(result.stderr).toBe(
-            'Error: Unknown command \'qury\'\n(Did you mean query?)\nRun `hog --help` to see the available commands.\n'
+            "Error: Unknown command 'qury'\n(Did you mean query?)\nRun `hog --help` to see the available commands.\n"
         )
     })
 
@@ -187,6 +172,7 @@ describe('hog', () => {
             'mcp add',
             'error-tracking inject',
             'error-tracking clone',
+            'error-tracking bundle',
             'error-tracking upload',
             'error-tracking process',
             'error-tracking release',

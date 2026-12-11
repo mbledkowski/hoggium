@@ -1,5 +1,7 @@
 import '~/queries/utils'
 
+import { keyForSource } from '@hoggium/replay-shared'
+import { SnapshotSourceType, SnapshotStore, SourceLoadingState } from '@hoggium/replay-shared'
 import {
     MakeLogicType,
     actions,
@@ -16,9 +18,6 @@ import {
 } from 'kea'
 import { loaders } from 'kea-loaders'
 import posthog from 'posthog-js'
-
-import { keyForSource } from '@hoggium/replay-shared'
-import { SnapshotSourceType, SnapshotStore, SourceLoadingState } from '@hoggium/replay-shared'
 
 import api, { ApiError, NotAReplayBlockError, RecordingDeletedError } from 'lib/api'
 import 'lib/dayjs'
@@ -294,7 +293,7 @@ async function loadBlocksDirectly(
         return null
     }
     try {
-        // nosemgrep: prefer-codegen-api-namespaced-replay -- fetches recording-api block urls, not a Django endpoint
+        // nosemgrep: prefer-codegen-api-namespaced-session_replay -- fetches recording-api block urls, not a Django endpoint
         const blocks = await api.recordings.getBlocksDirectly(urls as string[], token)
         direct.unauthorizedCount = 0
         return blocks
@@ -505,7 +504,7 @@ export const snapshotDataLogic = kea<snapshotDataLogicType>([
                             (cache.directBlocks ??= { unauthorizedCount: 0 }),
                             () => actions.loadSnapshotSources()
                         )) ??
-                        // nosemgrep: prefer-codegen-api-namespaced-replay -- binary length-prefixed body the generated client does not decode
+                        // nosemgrep: prefer-codegen-api-namespaced-session_replay -- binary length-prefixed body the generated client does not decode
                         (await api.recordings.getSnapshots(
                             props.sessionRecordingId,
                             { decompress: false, ...params },

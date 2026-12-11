@@ -37,6 +37,7 @@ PostHog's official repository is at https://github.com/posthog/posthog. Reposito
   - Visual and UX work is not confirmed by reading the code. Render the affected surface (the running app, or Storybook via a headless browser) and compare before and after. Worth the setup cost. A story written only for this check is scratch: keep it out of the commit.
   - The development environment comes from mise (`mise.toml`). When a command is not found, run it through `bin/dev-exec <command>`
     - `mise x -- <command>` does not run activation, so use `bin/dev-exec` when the Python venv may be missing
+  - A main checkout with linked worktrees is the shared base: worktrees borrow its dependencies, and `hogli watch` keeps it current on the default branch. When a session starts in such a checkout, create a worktree before you edit anything, also for a quick fix. Do not edit, commit, or switch branches in that main checkout.
 - Tests:
   - Universal: `hogli test <file_or_directory>` — auto-detects test type (Python, Jest, Playwright, Rust, Go)
   - Single test: `hogli test path/to/test.py::TestClass::test_method`
@@ -205,6 +206,7 @@ ALWAYS invoke the matching skill **first** — do not skip it, and do not attemp
 - `/clickhouse-migrations` — any ClickHouse migration
 - `/adopting-generated-api-types` — any frontend file using `lib/api`, `api.get<`, `api.create<`, or handwritten API types
 - `/writing-ui-components` — creating, moving, splitting, or restructuring any component or file under `frontend/src/` or `products/*/frontend/`, extracting or promoting a shared component, or renaming frontend symbols or feature vocabulary
+- `/designing-ui` — any change a person can see in UI under `frontend/src/` or `products/*/frontend/`, before you build it and before you report it done
 - `/working-with-charts`: adding or editing a consumer of `@hoggium/quill-charts`. For changes inside the library, follow its package guide instead.
 - `/writing-tests` — any change to what a test asserts or sets up (pytest, Jest, or Playwright), down to one fixture or one assertion added to an existing block; renames, formatting, and import sorts are exempt
 - `/writing-user-facing-copy` — writing or editing any text a user reads (UI labels, tooltips, empty/error states, notifications, docs, support replies), or any code change that adds or changes a visible string

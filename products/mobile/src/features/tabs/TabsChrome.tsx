@@ -86,15 +86,11 @@ export function TabsChrome(): ReactElement {
     return (
         <>
             {nativeRail ? <NativeTabChrome slot={slot} onMore={() => setMenuOpen(true)} /> : null}
-            <TabsHeader
-                tab={tab}
-                slot={slot}
-                nativeRail={nativeRail}
-                onMore={() => setMenuOpen(true)}
-            />
+            <TabsHeader tab={tab} slot={slot} nativeRail={nativeRail} onMore={() => setMenuOpen(true)} />
             <NavMenu
                 visible={menuOpen}
                 projectName={viewer.projectName}
+                organizationName={viewer.organizationName}
                 navList={navList}
                 editPins={
                     editPins && {

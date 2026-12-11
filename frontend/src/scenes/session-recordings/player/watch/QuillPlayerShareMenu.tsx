@@ -1,7 +1,7 @@
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconExternal, IconGlobe, IconShare, IconShield } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
@@ -61,16 +61,15 @@ export function QuillPlayerShareMenu({ filled = false }: { filled?: boolean }): 
             <DropdownMenuTrigger
                 render={
                     <Button
-                        size={filled ? 'default' : 'icon-sm'}
+                        size={filled ? 'default' : 'sm'}
                         variant={filled ? 'secondary' : 'default'}
-                        tooltip={filled ? undefined : 'Share'}
                         aria-label="Share"
                         data-attr="session-recording-share-button"
                     />
                 }
             >
                 <IconShare />
-                {filled && <span className="@max-[48rem]/title-bar:hidden">Share</span>}
+                {filled ? <span className="@max-[48rem]/title-bar:hidden">Share</span> : 'Share'}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" container={floatingContainer ?? undefined}>
                 <QuillMenuItems

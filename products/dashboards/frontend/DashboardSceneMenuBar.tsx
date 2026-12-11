@@ -6,6 +6,7 @@ import {
     IconBell,
     IconCode2,
     IconCopy,
+    IconRocket,
     IconDownload,
     IconGraph,
     IconNotebook,
@@ -61,6 +62,7 @@ import { AccessControlLevel, AccessControlResourceType, DashboardMode, ExporterF
 
 import { urlForSubscriptions } from 'products/subscriptions/frontend/components/Subscriptions/utils'
 
+import { convertDashboardToV2, useCanConvertToV2 } from './convertDashboardToV2'
 import { DashboardAddTileSubMenu } from './DashboardAddTileSubMenu'
 import { DashboardCustomizeSubMenu } from './DashboardCustomizeSubMenu'
 import { dashboardInsightColorsModalLogic } from './dashboardInsightColorsModalLogic'
@@ -117,6 +119,7 @@ function DashboardSceneMenuBarInner(): JSX.Element | null {
     const { featureFlags } = useValues(featureFlagLogic)
     const { preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const hasDashboardColors = !!featureFlags[FEATURE_FLAGS.PRODUCT_ANALYTICS_DASHBOARD_COLORS]
+    const canConvertToV2 = useCanConvertToV2(dashboard)
     const showMetalytics = dashboard != null && metalyticsInstanceId != null && !!featureFlags[FEATURE_FLAGS.METALYTICS]
 
     const { push } = useActions(router)
@@ -375,6 +378,15 @@ function DashboardSceneMenuBarInner(): JSX.Element | null {
                             <IconCopy />
                             Duplicate
                         </SceneMenuBarItem>
+                        {canConvertToV2 && (
+                            <SceneMenuBarItem
+                                onClick={() => void convertDashboardToV2(dashboard)}
+                                data-attr={`${RESOURCE_TYPE}-menubar-convert-to-v2`}
+                            >
+                                <IconRocket />
+                                Convert to v2
+                            </SceneMenuBarItem>
+                        )}
                         {canEditDashboard && hasDashboardColors && tiles.length > 0 && (
                             <SceneMenuBarItem
                                 opensFloatingUi

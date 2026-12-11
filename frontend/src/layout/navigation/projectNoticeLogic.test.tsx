@@ -1,6 +1,6 @@
 import { MOCK_DEFAULT_ORGANIZATION, MOCK_DEFAULT_TEAM, MOCK_DEFAULT_USER, MOCK_TEAM_ID } from 'lib/api.mock'
 
-import { render } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { router } from 'kea-router'
 import { expectLogic } from 'kea-test-utils'
@@ -28,6 +28,7 @@ import { AppContext, PreflightStatus } from '~/types'
 import { projectNoticeLogic } from './projectNoticeLogic'
 
 const DISMISS_KEY = 'project-notice-dismissed.missing_reverse_proxy'
+const MOCK_DEFAULT_PRELIGHT = {} as unknown as PreflightStatus
 
 window.POSTHOG_APP_CONTEXT = {
     current_team: { id: MOCK_TEAM_ID },
@@ -525,6 +526,41 @@ describe('projectNoticeLogic', () => {
 
             expect(logic.values.projectNoticeVariant).toBe('billing_alert')
             expect(logic.values.projectNotice?.action).toBeUndefined()
+
+            logic.unmount()
+            billingLogic.unmount()
+            preflightLogic.actions.loadPreflightSuccess(MOCK_DEFAULT_PRELIGHT)
+        })
+
+        it.each([
+            { name: 'the billing root', search: {}, buttons: 1 },
+            { name: 'the add-on it links to', search: { products: ProductKey.PLATFORM_AND_SUPPORT }, buttons: 0 },
+        ])('puts the action of a stacked billing alert under the copy on $name', ({ search, buttons }) => {
+            router.actions.push(urls.organizationBilling(), search)
+            billingLogic.mount()
+            const logic = projectNoticeLogic()
+            logic.mount()
+
+            billingLogic.actions.setBillingAlert({
+                status: 'info',
+                layout: 'stacked',
+                title: 'Example heading',
+                message: 'Example message.',
+                detail: 'Example detail.',
+                buttonCTA: 'Manage example',
+                productKey: ProductKey.PLATFORM_AND_SUPPORT,
+            })
+
+            const notice = logic.values.projectNotice
+            expect(notice?.action).toBeUndefined()
+            expect(notice?.alignItems).toBe('start')
+            const { container } = render(
+                <LemonBanner type="info" action={notice?.action}>
+                    {notice?.message}
+                </LemonBanner>
+            )
+            expect(container.textContent).toContain('Example detail.')
+            expect(within(container).queryAllByText('Manage example')).toHaveLength(buttons)
 
             logic.unmount()
             billingLogic.unmount()

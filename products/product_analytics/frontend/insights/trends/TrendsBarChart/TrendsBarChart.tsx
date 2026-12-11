@@ -1,6 +1,3 @@
-import { useValues } from 'kea'
-import { useCallback, useMemo } from 'react'
-
 import {
     BarChart,
     buildYTickFormatter,
@@ -11,6 +8,8 @@ import {
     ValueLabels,
 } from '@hoggium/quill-charts'
 import type { BarChartConfig, PointClickData, TimeSeriesBarChartConfig, TooltipContext } from '@hoggium/quill-charts'
+import { useValues } from 'kea'
+import { useCallback, useMemo } from 'react'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartTheme, useChartConfig, useDateRangeZoom } from 'lib/charts/hooks'
@@ -580,6 +579,7 @@ export function TrendsBarChart({
                     seriesKey={currentSeriesKey}
                     previousDates={annotationsPreviousDates}
                     previousSeriesKey={previousSeriesKey}
+                    annotationsStyle={trendsFilter?.annotationsStyle}
                 />
             )}
             {context?.chartOverlay}

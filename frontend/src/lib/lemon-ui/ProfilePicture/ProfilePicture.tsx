@@ -1,28 +1,23 @@
-import './ProfilePicture.scss'
-
-import clsx from 'clsx'
 import { useValues } from 'kea'
-import React, { Suspense, lazy } from 'react'
+import React, { Suspense } from 'react'
 
-import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
-import { retryImport } from 'lib/utils/retryImport'
-import { fullName } from 'lib/utils/strings'
+import { lazyWithRetry } from 'lib/utils/retryImport'
 import { userLogic } from 'scenes/userLogic'
 
+import { UserBasicApiHedgehogConfig, UserTypeEnumApi } from '~/generated/core/api.schemas'
 import { HedgehogConfig, MinimalHedgehogConfig, UserBasicType } from '~/types'
 
-import { IconRobot } from '../icons'
-import { Lettermark, LettermarkColor } from '../Lettermark/Lettermark'
+import { UserProfilePicture } from './UserProfilePicture'
 
-// This file ships on every logged-in page, and quill must load only where a page turns it on.
-const QuillProfilePicture = lazy(() =>
-    retryImport(() => import('./QuillProfilePicture')).then((m) => ({ default: m.QuillProfilePicture }))
+// Service accounts are rare, so their logo table stays off every page's eager bundle.
+const ServiceAccountProfilePicture = lazyWithRetry(() =>
+    import('./ServiceAccountProfilePicture').then((m) => ({ default: m.ServiceAccountProfilePicture }))
 )
 
 export interface ProfilePictureProps {
     user?:
-        | (Pick<Partial<UserBasicType>, 'first_name' | 'email' | 'last_name'> & {
-              hedgehog_config?: MinimalHedgehogConfig | HedgehogConfig
+        | (Pick<Partial<UserBasicType>, 'first_name' | 'email' | 'last_name' | 'type'> & {
+              hedgehog_config?: MinimalHedgehogConfig | HedgehogConfig | UserBasicApiHedgehogConfig
           })
         | null
     name?: string
@@ -34,59 +29,24 @@ export interface ProfilePictureProps {
     type?: 'person' | 'bot' | 'system'
 }
 
-export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePictureProps>(function ProfilePicture(
-    { user, name, size = 'lg', showName, className, index, type = 'person' },
-    ref
-) {
-    const { user: currentUser } = useValues(userLogic)
-    const quillSurface = useQuillSurface()
+export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePictureProps>(
+    function ProfilePicture(props, ref) {
+        const { user: currentUser } = useValues(userLogic)
 
-    let email = user?.email
-
-    if (user) {
-        name = fullName(user)
-        email = user.email
+        if (props.user?.type === UserTypeEnumApi.ServiceAccount) {
+            return (
+                <Suspense fallback={null}>
+                    <ServiceAccountProfilePicture
+                        ref={ref}
+                        user={props.user}
+                        size={props.size}
+                        showName={props.showName}
+                        className={props.className}
+                        title={props.title}
+                    />
+                </Suspense>
+            )
+        }
+        return <UserProfilePicture ref={ref} {...props} currentUserEmail={currentUser?.email} />
     }
-
-    const combinedNameAndEmail = name && email ? `${name} <${email}>` : name || email
-    const displayName = currentUser?.email === email ? 'you' : name || email || 'an unknown user'
-
-    if (quillSurface) {
-        return (
-            <Suspense fallback={null}>
-                <QuillProfilePicture
-                    ref={ref}
-                    nameAndEmail={combinedNameAndEmail}
-                    size={size}
-                    type={type}
-                    className={className}
-                    displayName={showName ? displayName : undefined}
-                />
-            </Suspense>
-        )
-    }
-
-    const pictureComponent = (
-        <span className={clsx('ProfilePicture ph-no-capture', size, className)} ref={ref}>
-            {type === 'bot' ? (
-                <IconRobot className="p-0.5" />
-            ) : (
-                <Lettermark
-                    name={combinedNameAndEmail}
-                    index={index}
-                    rounded
-                    color={type === 'system' ? LettermarkColor.Gray : undefined}
-                />
-            )}
-        </span>
-    )
-
-    return !showName ? (
-        pictureComponent
-    ) : (
-        <div className="profile-package" title={combinedNameAndEmail}>
-            {pictureComponent}
-            <span className="ph-no-capture profile-name">{displayName}</span>
-        </div>
-    )
-})
+)

@@ -1,9 +1,9 @@
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useMemo } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { useResizeObserver } from 'lib/hooks/useResizeObserver'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -106,6 +106,7 @@ function FocusPane({
     const reasoning = observation.status === 'succeeded' && !isSummary ? readReasoning(observation) : null
     const hasText = observation.status === 'succeeded' && (isSummary || reasoning !== null)
     return (
+        // oxlint-disable-next-line react-doctor/no-tailwind-layout-transition
         <div
             className="overflow-hidden transition-[height] duration-200 ease-in-out border-t border-border bg-background"
             // eslint-disable-next-line react/forbid-dom-props

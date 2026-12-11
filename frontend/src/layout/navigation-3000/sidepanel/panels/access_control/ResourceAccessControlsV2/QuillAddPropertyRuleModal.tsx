@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useId } from 'react'
-
 import {
     Button,
     Combobox,
@@ -28,6 +25,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useId } from 'react'
 
 import { AccessLevelEnumApi } from 'products/access_control/frontend/generated/api.schemas'
 
@@ -89,7 +88,7 @@ export function QuillAddPropertyRuleModal({
                     <DialogDescription>
                         {scopeType === 'default'
                             ? "Set everyone's access to a specific property."
-                            : `Set this ${scopeType === 'role' ? 'role' : 'member'}'s access to a specific property.`}
+                            : `Set this ${scopeType === 'service_account' ? 'service account' : scopeType}'s access to a specific property.`}
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody>

@@ -25,11 +25,13 @@ from products.tasks.backend.logic.services.workflow_tasks import (
     WorkflowTaskOriginKeyConflict,
     WorkflowTaskOwnerIneligible,
     WorkflowTaskRateCapped,
+    WorkflowTaskSandboxEnvironmentInvalid,
     WorkflowTaskTeamRateCapped,
     WorkflowTaskUnavailable,
     WorkflowTaskUsageLimited,
     create_workflow_task,
     resolve_connectors,
+    validate_sandbox_environment,
 )
 
 __all__ = [
@@ -46,6 +48,7 @@ __all__ = [
     "WorkflowTaskOwnerIneligible",
     "WorkflowTaskRateCapped",
     "WorkflowTaskRateLimits",
+    "WorkflowTaskSandboxEnvironmentInvalid",
     "WorkflowTaskSkillsInvalid",
     "WorkflowTaskSlackContext",
     "WorkflowTaskTeamRateCapped",
@@ -54,5 +57,6 @@ __all__ = [
     "build_output_schema",
     "create_workflow_task",
     "resolve_connectors",
+    "validate_sandbox_environment",
     "validate_skill_names",
 ]

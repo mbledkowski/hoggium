@@ -1,5 +1,3 @@
-import { useEffect, useId, useRef, useState } from 'react'
-
 import {
     Button,
     Field,
@@ -14,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@hoggium/quill'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { QuillChartOptionLabel } from 'lib/components/ChartOptions/QuillChartOptionLabel'
 import { BIN_COUNT_AUTO } from 'lib/constants'
@@ -37,6 +36,7 @@ export function QuillFunnelBinCountOption({
 }): JSX.Element {
     const id = useId()
     const [draft, setDraft] = useState<string | null>(null)
+    // oxlint-disable-next-line react-doctor/rerender-state-only-in-handlers
     const [customPicked, setCustomPicked] = useState(false)
     const inputRef = useRef<HTMLInputElement>(null)
     const editing = draft !== null

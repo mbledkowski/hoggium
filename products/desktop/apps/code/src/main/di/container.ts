@@ -5,8 +5,6 @@ import "reflect-metadata";
 
 import { readFile as fsReadFile, stat as fsStat } from "node:fs/promises";
 import { join } from "node:path";
-import { TypedContainer } from "@inversifyjs/strongly-typed";
-import { DEFAULT_GATEWAY_MODEL } from "@posthog/agent/gateway-models";
 import { AuthService } from "@hoggium/core/auth/auth";
 import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import {
@@ -102,36 +100,11 @@ import { updatesCoreModule } from "@hoggium/core/updates/updates.module";
 import { USAGE_HOST } from "@hoggium/core/usage/identifiers";
 import { usageMonitorModule } from "@hoggium/core/usage/usage-monitor.module";
 import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
-import { listFilesContainingText } from "@posthog/git/queries";
 import { CONNECTIVITY_CLIENT } from "@hoggium/host-router/ports/connectivity-client";
 import {
   GIT_PR_STATUS_PROVIDER,
   type IGitPrStatus,
 } from "@hoggium/host-router/ports/git-pr-status";
-import { ANALYTICS_SERVICE } from "@posthog/platform/analytics";
-import { APP_LIFECYCLE_SERVICE } from "@posthog/platform/app-lifecycle";
-import { APP_META_SERVICE } from "@posthog/platform/app-meta";
-import { APP_METRICS_SERVICE } from "@posthog/platform/app-metrics";
-import { BUNDLED_RESOURCES_SERVICE } from "@posthog/platform/bundled-resources";
-import { CLIPBOARD_SERVICE } from "@posthog/platform/clipboard";
-import { CONTEXT_MENU_SERVICE } from "@posthog/platform/context-menu";
-import { CRYPTO_SERVICE } from "@posthog/platform/crypto";
-import { DEEP_LINK_SERVICE } from "@posthog/platform/deep-link";
-import { DEV_HOST_ACTIONS_SERVICE } from "@posthog/platform/dev-host-actions";
-import { DIALOG_SERVICE } from "@posthog/platform/dialog";
-import { DISK_CACHE_SERVICE } from "@posthog/platform/disk-cache";
-import { FEEDBACK_CONTEXT_SERVICE } from "@posthog/platform/feedback-context";
-import { FILE_ICON_SERVICE } from "@posthog/platform/file-icon";
-import { IMAGE_PROCESSOR_SERVICE } from "@posthog/platform/image-processor";
-import { MAIN_WINDOW_SERVICE } from "@posthog/platform/main-window";
-import { NOTIFIER_SERVICE } from "@posthog/platform/notifier";
-import { POWER_MANAGER_SERVICE } from "@posthog/platform/power-manager";
-import { SCREEN_CAPTURE_SERVICE } from "@posthog/platform/screen-capture";
-import { SECURE_STORAGE_SERVICE } from "@posthog/platform/secure-storage";
-import { STORAGE_PATHS_SERVICE } from "@posthog/platform/storage-paths";
-import { UPDATER_SERVICE } from "@posthog/platform/updater";
-import { URL_LAUNCHER_SERVICE } from "@posthog/platform/url-launcher";
-import { WORKSPACE_SETTINGS_SERVICE } from "@posthog/platform/workspace-settings";
 import type { WorkspaceClient } from "@hoggium/workspace-client/client";
 import { databaseModule } from "@hoggium/workspace-server/db/db.module";
 import {
@@ -241,6 +214,33 @@ import type {
 import type { WorkspaceService } from "@hoggium/workspace-server/services/workspace/workspace";
 import { workspaceModule } from "@hoggium/workspace-server/services/workspace/workspace.module";
 import { workspaceMetadataModule } from "@hoggium/workspace-server/services/workspace-metadata/workspace-metadata.module";
+import { TypedContainer } from "@inversifyjs/strongly-typed";
+import { DEFAULT_GATEWAY_MODEL } from "@posthog/agent/gateway-models";
+import { listFilesContainingText } from "@posthog/git/queries";
+import { ANALYTICS_SERVICE } from "@posthog/platform/analytics";
+import { APP_LIFECYCLE_SERVICE } from "@posthog/platform/app-lifecycle";
+import { APP_META_SERVICE } from "@posthog/platform/app-meta";
+import { APP_METRICS_SERVICE } from "@posthog/platform/app-metrics";
+import { BUNDLED_RESOURCES_SERVICE } from "@posthog/platform/bundled-resources";
+import { CLIPBOARD_SERVICE } from "@posthog/platform/clipboard";
+import { CONTEXT_MENU_SERVICE } from "@posthog/platform/context-menu";
+import { CRYPTO_SERVICE } from "@posthog/platform/crypto";
+import { DEEP_LINK_SERVICE } from "@posthog/platform/deep-link";
+import { DEV_HOST_ACTIONS_SERVICE } from "@posthog/platform/dev-host-actions";
+import { DIALOG_SERVICE } from "@posthog/platform/dialog";
+import { DISK_CACHE_SERVICE } from "@posthog/platform/disk-cache";
+import { FEEDBACK_CONTEXT_SERVICE } from "@posthog/platform/feedback-context";
+import { FILE_ICON_SERVICE } from "@posthog/platform/file-icon";
+import { IMAGE_PROCESSOR_SERVICE } from "@posthog/platform/image-processor";
+import { MAIN_WINDOW_SERVICE } from "@posthog/platform/main-window";
+import { NOTIFIER_SERVICE } from "@posthog/platform/notifier";
+import { POWER_MANAGER_SERVICE } from "@posthog/platform/power-manager";
+import { SCREEN_CAPTURE_SERVICE } from "@posthog/platform/screen-capture";
+import { SECURE_STORAGE_SERVICE } from "@posthog/platform/secure-storage";
+import { STORAGE_PATHS_SERVICE } from "@posthog/platform/storage-paths";
+import { UPDATER_SERVICE } from "@posthog/platform/updater";
+import { URL_LAUNCHER_SERVICE } from "@posthog/platform/url-launcher";
+import { WORKSPACE_SETTINGS_SERVICE } from "@posthog/platform/workspace-settings";
 import ExternalAppsStoreImpl from "electron-store";
 import type { FileWatcherBridge } from "../index";
 import { DesktopPiRpcClientFactory } from "../platform-adapters/desktop-pi-rpc-client-factory";
@@ -820,16 +820,6 @@ container
 container.bind(LOGS_SERVICE).toDynamicValue((ctx) => {
   const ws = ctx.get<WorkspaceClient>(MAIN_WORKSPACE_CLIENT);
   return {
-    fetchS3Logs: async (logUrl: string) => {
-      try {
-        const response = await fetch(logUrl);
-        if (response.status === 404) return null;
-        if (!response.ok) return null;
-        return await response.text();
-      } catch {
-        return null;
-      }
-    },
     readLocalLogs: (taskRunId: string) =>
       ws.localLogs.read.query({ taskRunId }),
     readLocalLogsCollapsed: (taskRunId: string) =>

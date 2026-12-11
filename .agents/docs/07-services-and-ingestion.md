@@ -463,7 +463,7 @@ Also present:
 - `personhog-parity-monitor`
 - `personhog-test-harness`
 
-etcd seed: `/personhog/config/changelog` maps to topic `personhog_updates` (4 partitions).
+etcd seed: `/personhog/config/changelog` maps to topic `personhog_updates` (1 partition).
 Kafka topic `person_state` feeds the leader.
 Kafka topic `clickhouse_person_distinct_id` receives publisher output.
 

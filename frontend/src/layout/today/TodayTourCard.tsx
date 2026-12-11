@@ -1,7 +1,3 @@
-import { useActions } from 'kea'
-import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
-
-import { IconX } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -15,6 +11,10 @@ import {
     Text,
     useReducedMotion,
 } from '@hoggium/quill'
+import { useActions } from 'kea'
+import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react'
+
+import { IconX } from '@posthog/icons'
 
 import { TodayTourPoint } from './todayTourGeometry'
 import { TodayTourStep, todayTourLogic } from './todayTourLogic'
@@ -82,6 +82,7 @@ export function TodayTourCard({ step, stepIndex, stepCount, anchor, refocusNextR
                 }
             }}
         >
+            {/* nosemgrep: quill-popup-keeps-its-frame -- the card inside draws the surface, and nothing clips it */}
             <PopoverContent
                 anchor={virtualAnchor}
                 side="right"

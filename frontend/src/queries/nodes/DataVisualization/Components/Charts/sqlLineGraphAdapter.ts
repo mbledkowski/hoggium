@@ -1,4 +1,3 @@
-import { lemonToast } from '@posthog/lemon-ui'
 import {
     MAX_CATEGORY_LABEL_WIDTH,
     type AxisLinesConfig,
@@ -17,6 +16,8 @@ import {
     type XAxisConfig,
     type YAxisConfig,
 } from '@hoggium/quill-charts'
+
+import { lemonToast } from '@posthog/lemon-ui'
 
 import { chartStyleCurve } from 'lib/charts/chartStyleAdapter'
 import type { DataColorTheme } from 'lib/colors'
@@ -296,9 +297,16 @@ export function withCategoryBarColors(
 export function buildSeries(
     yData: SqlLineYSeries[],
     visualizationType: ChartDisplayType,
-    showValuesOnSeries = false
+    {
+        showValuesOnSeries,
+        showLastPointAsIncomplete,
+    }: Pick<ChartSettings, 'showValuesOnSeries' | 'showLastPointAsIncomplete'> = {}
 ): Series<SqlLineSeriesMeta>[] {
     const onlyOptedIn = !showValuesOnSeries && yData.some(optsIntoValueLabels)
+    const dashesLastPoint =
+        !!showLastPointAsIncomplete &&
+        (visualizationType === ChartDisplayType.ActionsLineGraph ||
+            visualizationType === ChartDisplayType.ActionsAreaGraph)
     return yData.map((series, index) => {
         const settings = series.settings
         const color = settings?.display?.color
@@ -326,8 +334,13 @@ export function buildSeries(
             ...(type !== 'bar' && isAreaSeries(visualizationType, settings)
                 ? { fill: { opacity: AREA_FILL_OPACITY } }
                 : {}),
+            ...lastPointStroke(type, dashesLastPoint, series.data.length),
         }
     })
+}
+
+function lastPointStroke(type: SeriesType, dashesLastPoint: boolean, pointCount: number): Pick<Series, 'stroke'> {
+    return type !== 'bar' && dashesLastPoint ? { stroke: { partial: { fromIndex: pointCount - 1 } } } : {}
 }
 
 /** Formats a chart display value (tooltip rows/total, value labels, custom axis ticks) with a

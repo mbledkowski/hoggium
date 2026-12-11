@@ -49,10 +49,7 @@
                 "releaseMode": {
                     "description": "JavaScript only: put the release in the bundle (event, the default) or in the symbol set. --release-mode and HOG_RELEASE_MODE override it.",
                     "type": "string",
-                    "enum": [
-                        "event",
-                        "symbol-set"
-                    ]
+                    "enum": ["event", "symbol-set"]
                 },
                 "sources": {
                     "description": "What `hog error-tracking inject`, `upload` and `process` scan when no path is passed.",
@@ -66,15 +63,9 @@
                                 "description": "A folder or file to scan, relative to posthog.json. It must be inside the project."
                             },
                             "kind": {
-                                "description": "The artifact type. hog detects it from the files when this is not set.",
+                                "description": "The artifact type. hog detects it from the files when this is not set. Set `jvm` on a folder of Java or Kotlin source files, which hog never detects, so it uploads source code only when asked to.",
                                 "type": "string",
-                                "enum": [
-                                    "js",
-                                    "hermes",
-                                    "proguard",
-                                    "dsym",
-                                    "elf"
-                                ]
+                                "enum": ["js", "hermes", "proguard", "dsym", "elf", "jvm"]
                             },
                             "ignore": {
                                 "description": "Glob patterns of files to skip, relative to `path`.",
@@ -89,11 +80,9 @@
                                 "minLength": 1
                             }
                         },
-                        "required": [
-                            "path"
-                        ],
+                        "required": ["path"],
                         "additionalProperties": false,
-                        "description": "A place where the build writes artifacts with symbols, such as bundles and their sourcemaps."
+                        "description": "A place where the build writes artifacts with symbols, such as bundles and their sourcemaps, or a folder of Java or Kotlin source files."
                     }
                 }
             },
@@ -154,12 +143,7 @@
                     "sdk": {
                         "description": "The SDK the module wraps. TypeScript: `none` generates only the event types; without it, `posthog-js`. Go: `posthog-go` for 1.x or `posthog-go-v2` for 2.x; without it, hog reads the posthog-go version from go.mod.",
                         "type": "string",
-                        "enum": [
-                            "posthog-js",
-                            "none",
-                            "posthog-go",
-                            "posthog-go-v2"
-                        ]
+                        "enum": ["posthog-js", "none", "posthog-go", "posthog-go-v2"]
                     },
                     "schema_hash": {
                         "description": "The hash of the event definitions the module was generated from.",
@@ -176,9 +160,7 @@
                         "maximum": 9007199254740991
                     }
                 },
-                "required": [
-                    "output_path"
-                ],
+                "required": ["output_path"],
                 "additionalProperties": false,
                 "description": "One generated SDK. `hog schema pull` writes it."
             }

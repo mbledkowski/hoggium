@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { PROSE_LANGUAGE, StepDefinition } from '../steps'
 import { getOtelRequestContextStep } from './_snippets/otel-request-context'
@@ -37,7 +40,7 @@ export const getAWSBedrockSteps = (ctx: OnboardingComponentsContext): StepDefini
                             {
                                 language: PROSE_LANGUAGE,
                                 file: 'Go',
-                                code: "There are no Go instrumentation libraries for the AWS SDK yet. Register the Hoggium span processor and set the `gen_ai.*` attributes on a span around each Bedrock call, as shown in the Go tab of the [OpenTelemetry integration](https://posthog.com/docs/ai-observability/installation/opentelemetry).",
+                                code: 'There are no Go instrumentation libraries for the AWS SDK yet. Register the Hoggium span processor and set the `gen_ai.*` attributes on a span around each Bedrock call, as shown in the Go tab of the [OpenTelemetry integration](https://posthog.com/docs/ai-observability/installation/opentelemetry).',
                             },
                         ]}
                     />

@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
-
 import { ScatterChart } from '@hoggium/quill-charts'
 import type { ScatterChartConfig, ScatterSeries } from '@hoggium/quill-charts'
+import { useMemo } from 'react'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'
@@ -31,7 +30,7 @@ const CONFIG: ScatterChartConfig<TopicQuadrantPoint> = {
     tooltip: {
         labelFormatter: (point) => point.meta?.topic ?? point.label,
         xFormatter: (value, point) =>
-            `Visibility ${formatRate(value)} of ${pluralize(point.meta?.answers ?? 0, 'answer')}`,
+            `Visibility ${formatRate(value)}, from ${pluralize(point.meta?.answers ?? 0, 'answer')}`,
         yFormatter: (value) => `Cited ${formatRate(value)}`,
     },
 }

@@ -19,3 +19,6 @@ products/agent_platform/backend/migrations/
 # legal_documents is retired: its migration history moved to posthog/retired_legal_documents so the
 # installed app keeps the historical `legal_documents` label. The files move, none is deleted.
 products/legal_documents/backend/migrations/
+# products/replay moved to products/session_replay byte-for-byte; the Django app label stays
+# `replay`, so every migration keeps its name and recorded history.
+products/replay/backend/migrations/

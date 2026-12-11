@@ -1,8 +1,7 @@
+import { Checkbox, Field, FieldLabel, Input, Separator } from '@hoggium/quill'
 import { useId } from 'react'
 
-import { Checkbox, Field, FieldLabel, Input, Separator } from '@hoggium/quill'
-
-import { BACK_BUTTON_DEFAULT_TEXT, NewSurvey } from 'scenes/surveys/constants'
+import { BACK_BUTTON_DEFAULT_TEXT, NewSurvey, SKIP_BUTTON_DEFAULT_TEXT } from 'scenes/surveys/constants'
 
 import { Survey, SurveyAppearance } from '~/types'
 
@@ -22,6 +21,7 @@ export function QuillSurveyBehaviorOptions({
     const shuffleId = useId()
     const allowGoBackId = useId()
     const backButtonTextId = useId()
+    const skipButtonTextId = useId()
 
     return (
         <div className="flex flex-col gap-3">
@@ -55,6 +55,21 @@ export function QuillSurveyBehaviorOptions({
                         disabledReason={disabledReason}
                     />
                 </Field>
+            )}
+            {survey.questions.some((question) => question.optional) && (
+                <>
+                    <Separator />
+                    <Field className="max-w-xs">
+                        <FieldLabel htmlFor={skipButtonTextId}>Skip button text</FieldLabel>
+                        <Input
+                            id={skipButtonTextId}
+                            placeholder={SKIP_BUTTON_DEFAULT_TEXT}
+                            value={survey.appearance?.skipButtonText ?? ''}
+                            onChange={(event) => onAppearanceChange({ skipButtonText: event.target.value })}
+                            disabledReason={disabledReason}
+                        />
+                    </Field>
+                </>
             )}
         </div>
     )

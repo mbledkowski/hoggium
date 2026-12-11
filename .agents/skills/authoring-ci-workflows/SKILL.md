@@ -19,6 +19,21 @@ description: >
 
 This fork runs only two workflows: `.github/workflows/docker-image-publish.yml` (build and push the Hoggium image) and `.github/workflows/sync-upstream.yml` (stage a reviewed upstream snapshot). Pull request checks are ordinary GitHub-hosted jobs.
 
+## Token scopes
+
+Declare `permissions:` in the workflow, either one top-level block or one per job (stricter).
+The repository default is read-only, so a workflow without a block works today and silently inherits whatever the default becomes next.
+`hogli lint:workflows` runs `WF015-explicit-permissions` over every workflow on an untrusted trigger (`pull_request`, `pull_request_target`, `issue_comment`, `workflow_run`).
+
+A trusted-context trigger (`pull_request_target`, `issue_comment`, `workflow_run`) runs with the base repository's token and secrets, so it must never check out the pull request head: that puts contributor code one `run:` step away from those credentials.
+Check out the base ref and read the head commit as data instead.
+`WF016-untrusted-trigger-checkout` fails closed: on a trusted trigger, a checkout's `ref:` and `repository:` may only be literals or read base-side contexts (`github.sha`, `github.ref`, `github.event.pull_request.base.*`, `github.event.repository.*`, `vars.*`).
+`env.*`, `matrix.*`, `needs.*.outputs`, `steps.*.outputs` and event payload fields are reported, because any of them can carry the head SHA.
+Local reusable workflows are followed to any depth, and a callee's `inputs.<name>` is judged by what its caller passes, or by the input's `default:`.
+A job that builds the head on purpose, behind its own approval gate, puts `# hogli-lint: allow-trusted-checkout -- <reason>` above its job key.
+
+A reusable-workflow call is exempt from `WF015` only while every job the callee runs declares its own `permissions:`, following the callee's own local calls; a bare job anywhere in that chain is reported on the caller, because at that point it inherits the default.
+
 ## Runners and actions
 
 - Use `ubuntu-24.04`. `WF011` rejects `ubuntu-latest`, `macos-latest`, `windows-latest` and their aliases in `runs-on` and in `strategy.matrix`; bump an image in its own change.

@@ -180,13 +180,11 @@ mod tests {
 
     #[test]
     fn test_open_optional_corrupt_file_disables_enrichment() {
-        let corrupt_path = std::env::temp_dir().join(format!(
-            "hoggium-corrupt-geoip-{}.mmdb",
-            std::process::id()
-        ));
+        let corrupt_path =
+            std::env::temp_dir().join(format!("hoggium-corrupt-geoip-{}.mmdb", std::process::id()));
         std::fs::write(&corrupt_path, b"not a valid mmdb").unwrap();
         let service = GeoIpClient::open_optional(corrupt_path.clone());
-        let _ = std::fs::remove_file(&corrupt_path);
+        let _unused = std::fs::remove_file(&corrupt_path);
 
         assert!(!service.is_available());
         assert!(service.get_geoip_properties("216.160.83.56").is_none());

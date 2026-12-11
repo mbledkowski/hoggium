@@ -1,7 +1,6 @@
+import { useReducedMotion } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useEffect, useLayoutEffect } from 'react'
-
-import { useReducedMotion } from '@hoggium/quill'
 
 import { TodayCursorArt } from './TodayCursorArt'
 import { enterTodayCursor, todayCursorRun, useTodayCursorRefs } from './todayCursorDriver'
@@ -26,10 +25,6 @@ function targetSelector(step: TodayTourStep): string {
 
 /** What the cursor rests on while the card shows, in order of preference. None is the middle of the page. */
 function restSelectors(step: TodayTourStep): string[] {
-    if (step.pointsAt === 'intro') {
-        // The pane header can still be loading, so the sidebar is the fallback.
-        return [`[data-attr="today-pane-intro-${step.pane}"]`, SIDEBAR]
-    }
     return step.pointsAt === 'sidebar' ? [SIDEBAR] : []
 }
 

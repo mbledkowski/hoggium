@@ -18,21 +18,14 @@ import {
 import { complete, COMPLETE_ARG, formatCompletions } from '@/core/completion'
 import { loadConfig } from '@/core/config'
 import { Context } from '@/core/context'
-import {
-    EXIT_CODES,
-    EXIT_FAILURE,
-    EXIT_SUCCESS,
-    EXIT_USAGE,
-    HogError,
-    NO_FAIL_CODES,
-} from '@/core/errors'
+import { EXIT_CODES, EXIT_FAILURE, EXIT_SUCCESS, EXIT_USAGE, HogError, NO_FAIL_CODES } from '@/core/errors'
 import { DRY_RUN_ENV, envFlag, GLOBAL_OPTIONS, networkRuntime, resolveGlobals } from '@/core/globals'
 import { Output } from '@/core/output'
 import type { Runtime } from '@/core/runtime'
 import { joinList, kebabCase } from '@/core/text'
 import { checkWorker } from '@/error-tracking/worker'
 import { ApiError } from '@/posthog/api'
-import { canStepUp, stepUpCommand, workloadScopesHint } from '@/posthog/scope-challenge'
+import { addToKeyHint, canStepUp, stepUpCommand, workloadScopesHint } from '@/posthog/scope-challenge'
 import { VERSION } from '@/version'
 
 const CODE_WIDTH = Math.max(...EXIT_CODES.map(({ code }) => String(code).length))
@@ -124,18 +117,26 @@ function helpText(command: Command): string {
         .join('\n')
 }
 
+// An access_denied failure is a request Hoggium refused that a command wrapped, keeping the status in details.
+function refusedByPostHog(error: unknown): error is HogError {
+    return error instanceof ApiError || (error instanceof HogError && error.code === 'access_denied')
+}
+
 // A 403 without a step-up challenge names the scopes the command declares, which the API client doesn't know about.
 async function withScopeHint(error: unknown, scopes: readonly string[] | undefined, ctx: Context): Promise<unknown> {
-    if (!(error instanceof ApiError) || error.status !== 403 || error.code === 'step_up_required' || !scopes?.length) {
+    if (!refusedByPostHog(error) || httpStatus(error) !== 403 || error.code === 'step_up_required' || !scopes?.length) {
         return error
     }
     const credentials = await ctx.requestedCredentials?.catch(() => undefined)
     if (credentials?.source === 'workload') {
         return error.withHint(workloadScopesHint(scopes))
     }
+    if (credentials?.key.status().kind === 'personal_api_key') {
+        return error.withHint(`${addToKeyHint(scopes)} Check that the key can access this project too.`)
+    }
     if (!canStepUp(credentials)) {
         return error.withHint(
-            `Check that the personal API key has the ${scopes.join(', ')} scope and access to this project.`
+            `Check that your credentials have the ${scopes.join(', ')} scope and access to this project.`
         )
     }
     const { scopesNotCovered } = await import('@/posthog/scopes')
@@ -467,6 +468,14 @@ function safeEnvFlag(env: Runtime['env'], names: readonly string[]): boolean {
     } catch {
         return false
     }
+}
+
+function httpStatus(error: HogError): number | undefined {
+    if (error instanceof ApiError) {
+        return error.status
+    }
+    const status = error.details?.http_status
+    return typeof status === 'number' ? status : undefined
 }
 
 export async function run(argv: readonly string[], baseRuntime: Runtime): Promise<number> {

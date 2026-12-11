@@ -58,7 +58,8 @@ printf '%s\n' "$${ELAPSED}s"
         compose = Path(__file__).resolve().parents[2] / "docker-compose.hobby.yml"
         # A default value would let an install start without keys of its own.
         references = re.findall(
-            r"(?<!\$)\$\{(OBJECT_STORAGE_(?:ACCESS_KEY_ID|SECRET_ACCESS_KEY))([^}]*)\}", compose.read_text()
+            r"(?<!\$)\$\{(OBJECT_STORAGE_(?:(?:REPLAY|CYMBAL)_)?(?:ACCESS_KEY_ID|SECRET_ACCESS_KEY))([^}]*)\}",
+            compose.read_text(),
         )
         self.assertTrue(references)
         for name, modifier in references:
@@ -68,18 +69,47 @@ printf '%s\n' "$${ELAPSED}s"
             "OBJECT_STORAGE_ACCESS_KEY_ID": "install-access-key",
             "OBJECT_STORAGE_SECRET_ACCESS_KEY": "install-secret-key",
         }
+        scoped_keys = {
+            "OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID": "replay-access-key",
+            "OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY": "replay-secret-key",
+            "OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID": "cymbal-access-key",
+            "OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY": "cymbal-secret-key",
+        }
         # Ignore a local .env, so only the values below fill in the file.
         result = subprocess.run(
             ["docker", "compose", "-f", str(compose), "--env-file", os.devnull, "config", "--format", "json"],
             text=True,
             capture_output=True,
-            env={"PATH": os.environ["PATH"], **install_keys},
+            env={"PATH": os.environ["PATH"], **install_keys, **scoped_keys},
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         services = json.loads(result.stdout)["services"]
         for service in ("web", "objectstorage"):
             environment = services[service]["environment"]
             self.assertEqual({key: environment.get(key) for key in install_keys}, install_keys)
+        self.assertEqual(
+            services["ingestion-sessionreplay"]["environment"]["SESSION_RECORDING_V2_S3_ACCESS_KEY_ID"],
+            "replay-access-key",
+        )
+        self.assertEqual(services["cymbal"]["environment"]["OBJECT_STORAGE_ACCESS_KEY_ID"], "cymbal-access-key")
+        # Django presigns URLs for its own bucket and Caddy routes only one, so they must match.
+        # Readers of what Django writes (symbol sets, the flags cache) use the same bucket.
+        # Recordings must stay outside it, or a leaked key could overwrite one through Caddy.
+        public_bucket = services["proxy"]["environment"]["OBJECT_STORAGE_PUBLIC_BUCKET"]
+        for service in (
+            "web",
+            "worker",
+            "temporal-django-worker",
+            "cymbal",
+            "cymbal-resolution",
+            "feature-flags",
+            "hypercache-server",
+        ):
+            self.assertEqual(services[service]["environment"]["OBJECT_STORAGE_BUCKET"], public_bucket, service)
+        for service in ("web", "worker", "ingestion-sessionreplay", "recording-api"):
+            self.assertNotEqual(
+                services[service]["environment"]["SESSION_RECORDING_V2_S3_BUCKET"], public_bucket, service
+            )
         # Services that extend docker-compose.base.yml also get the shared keys from .env.services,
         # unless the hobby file overrides them.
         shared = sorted(
@@ -100,6 +130,10 @@ printf '%s\n' "$${ELAPSED}s"
             "PATH": os.environ["PATH"],
             "OBJECT_STORAGE_ACCESS_KEY_ID": "install-access-key",
             "OBJECT_STORAGE_SECRET_ACCESS_KEY": "install-secret-key",
+            "OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID": "install-replay-access-key",
+            "OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY": "install-replay-secret-key",
+            "OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID": "install-cymbal-access-key",
+            "OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY": "install-cymbal-secret-key",
             "REGISTRY_URL": "registry.example.com/hoggium",
             "HOGGIUM_APP_TAG": "v1.2.3",
             "NODE_IMAGES_REGISTRY_URL": "registry.example.com/hoggium-node",
@@ -189,6 +223,10 @@ printf '%s\n' "$${ELAPSED}s"
                         "ENCRYPTION_SALT_KEYS=0123456789abcdef0123456789abcdef",
                         "OBJECT_STORAGE_ACCESS_KEY_ID=install-access-key",
                         "OBJECT_STORAGE_SECRET_ACCESS_KEY=install-secret-key",
+                        "OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID=install-replay-access-key",
+                        "OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY=install-replay-secret-key",
+                        "OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID=install-cymbal-access-key",
+                        "OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY=install-cymbal-secret-key",
                         "REGISTRY_URL=ghcr.io/mbledkowski/hoggium",
                         "HOGGIUM_APP_TAG=v1.2.3",
                         "NODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node",
@@ -224,7 +262,7 @@ printf '%s\n' "$${ELAPSED}s"
                         self.assertNotIn("build", services[name], f"{name} must not build on bare compose")
                         self.assertEqual(services[name].get("pull_policy"), "missing")
                         self.assertEqual(services[name].get("image"), "ghcr.io/mbledkowski/hoggium:v1.2.3")
-                    for name in ("plugins", "ingestion-general", "recording-api"):
+                    for name in ("plugins", "ingestion-ai", "recording-api"):
                         self.assertNotIn("build", services[name], f"{name} must not build on bare compose")
                         self.assertEqual(services[name].get("pull_policy"), "missing")
                         self.assertEqual(services[name].get("image"), "ghcr.io/mbledkowski/hoggium-node:v1.2.3")
@@ -473,6 +511,10 @@ exec "$@"
             "HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED=false\n"
             "OBJECT_STORAGE_ACCESS_KEY_ID=key123\n"
             "OBJECT_STORAGE_SECRET_ACCESS_KEY=sec123\n"
+            "OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID=replay123\n"
+            "OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY=replaysec123\n"
+            "OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID=cymbal123\n"
+            "OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY=cymbalsec123\n"
             'CADDY_HOST="example.com, http://, https://"\n'
             "CADDY_TLS_BLOCK=\n"
             "BATCH_EXPORTS_ENABLED=false\n"
@@ -665,6 +707,10 @@ exec "$@"
             "PATH": os.environ["PATH"],
             "OBJECT_STORAGE_ACCESS_KEY_ID": "key",
             "OBJECT_STORAGE_SECRET_ACCESS_KEY": "secret",
+            "OBJECT_STORAGE_REPLAY_ACCESS_KEY_ID": "replay-key",
+            "OBJECT_STORAGE_REPLAY_SECRET_ACCESS_KEY": "replay-secret",
+            "OBJECT_STORAGE_CYMBAL_ACCESS_KEY_ID": "cymbal-key",
+            "OBJECT_STORAGE_CYMBAL_SECRET_ACCESS_KEY": "cymbal-secret",
             "SANDBOX_CLAUDE_AUTH": os.devnull,
         }
         with tempfile.TemporaryDirectory() as tmp:

@@ -16,9 +16,16 @@ interface SidebarRowProps {
     action?: JSX.Element | null
     /** Keeps the action shown without a hover, for a state the row must always show, like a star. */
     actionVisible?: boolean
+    hideTitle?: boolean
     dataAttr?: string
     disabledReason?: string
     onClick?: () => void
+}
+
+function allowPlaceDrag(event: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement>): void {
+    if (event.button === 0 && event.currentTarget.closest('[data-places-drag]')) {
+        event.stopPropagation()
+    }
 }
 
 export function SidebarRowIcon({ icon }: { icon: JSX.Element }): JSX.Element {
@@ -43,12 +50,15 @@ export function SidebarRow({
     variant,
     action,
     actionVisible = false,
+    hideTitle = false,
     dataAttr,
     disabledReason,
     onClick,
 }: SidebarRowProps): JSX.Element {
     return (
         <div
+            onMouseDownCapture={allowPlaceDrag}
+            onPointerDownCapture={allowPlaceDrag}
             className={cn(
                 'SidebarRow group/row relative flex min-w-0 items-center',
                 action && 'SidebarRow--hasAction',
@@ -60,7 +70,7 @@ export function SidebarRow({
                 to={to}
                 active={active}
                 variant={variant}
-                title={label}
+                title={hideTitle ? undefined : label}
                 data-attr={dataAttr}
                 disabledReason={disabledReason}
                 // Capture-phase, so Cmd/Ctrl-clicks count too: the link's own handler returns

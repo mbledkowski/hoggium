@@ -1,9 +1,9 @@
+import { Button, DataTable, Skeleton, Text } from '@hoggium/quill'
 import type { CellContext, ColumnDef } from '@tanstack/react-table'
 import { useActions, useValues } from 'kea'
 import { createContext, useContext } from 'react'
 
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button, DataTable, Skeleton, Text } from '@hoggium/quill'
 
 import { AIEventPropertyEnumApi, AccessLevelEnumApi } from 'products/access_control/frontend/generated/api.schemas'
 
@@ -139,6 +139,7 @@ export function QuillPropertyAccessRules({
             {propertiesLoading && properties.length === 0 ? (
                 <Skeleton className="h-24 w-full" />
             ) : (
+                // oxlint-disable-next-line react-doctor/context-provider-value-from-unmemoized-local-literal
                 <PropertyRuleRowEditingContext.Provider value={rowEditing}>
                     <DataTable
                         className="rounded-md border border-border"

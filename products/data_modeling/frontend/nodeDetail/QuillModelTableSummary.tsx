@@ -1,20 +1,36 @@
-import type { ReactNode } from 'react'
-
 import { Badge, Button, Skeleton, Text } from '@hoggium/quill'
+import type { ReactNode } from 'react'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
 
+import type { DataModelingNode, DataWarehouseTable, ExternalDataSchemaWithSource, ExternalDataSource } from '~/types'
+
 import { SyncFrequencyLabelMap, SyncTypeLabelMap } from 'products/data_warehouse/frontend/utils'
 
-import type { ModelTableSummaryProps } from './ModelTableSummary'
 import { QuillModelDownstreamSummary } from './QuillModelDownstreamSummary'
 import { QuillModelErrorText } from './QuillModelErrorText'
 import { QuillModelFact } from './QuillModelFact'
 import { QuillModelFacts } from './QuillModelFacts'
 import { QuillModelSummaryCard } from './QuillModelSummaryCard'
 import { schemaStatusBadgeVariant } from './quillNodeDetailBadges'
+
+export interface ModelTableSummaryProps {
+    id: string
+    node: Pick<DataModelingNode, 'origin' | 'downstream_count'>
+    table: Pick<DataWarehouseTable, 'format'> | null
+    source: Pick<ExternalDataSource, 'id' | 'source_type' | 'access_method'> | null
+    schema: Pick<
+        ExternalDataSchemaWithSource,
+        'id' | 'status' | 'latest_error' | 'last_synced_at' | 'sync_type' | 'sync_frequency'
+    > | null
+    loading: boolean
+    error: boolean
+    accessDenied: boolean
+    onRetry: () => void
+    metadata?: ReactNode
+}
 
 function Title({ children }: { children: ReactNode }): JSX.Element {
     return (

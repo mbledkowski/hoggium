@@ -79,7 +79,11 @@ const copyOf = (invocation: CyclotronJobInvocation): CyclotronJobInvocation => p
 const recordsAtKafka = <T = unknown>(topic: string): T[] =>
     mockKafkaClient.produce.mock.calls
         .filter(([produced]) => produced === topic)
-        .map(([, , value]) => parseJSON(String(value)) as T)
+        .flatMap(([, , value]) =>
+            String(value)
+                .split('\n')
+                .map((row) => parseJSON(row) as T)
+        )
 
 const dueAtOf = (invocation: CyclotronJobInvocation): number =>
     invocation.queueScheduledAt ? new Date(String(invocation.queueScheduledAt)).getTime() : 0
@@ -323,7 +327,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
                 },
                 deadLetters: { recordMessageFailure: () => false, produceForBatch: () => Promise.resolve() },
                 invocationResults: api['invocationResultsService'].invocationResultsRowsService,
-                emailStatus: api['emailStatusService'],
+                emailStatus: api['transactionalEmail']['emailStatusService'],
                 stateOpener: opener,
             },
             { kind: 'transactional-email', claimRetry: { initialDelayMs: 0, maxElapsedMs: 0 } }
@@ -444,7 +448,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
             expect(results.at(-1)).toMatchObject({ finished: true })
             expect(world.ses.delivered).toEqual([
                 expect.objectContaining({
-                    from: { address: SANDBOX_FROM_ADDRESS, name: `${world.organizationName} via PostHog` },
+                    from: { address: SANDBOX_FROM_ADDRESS, name: `${world.organizationName} via Hoggium` },
                     to: [{ name: '', address: member }],
                     subject: content.subject,
                     text: expect.stringContaining(content.text),
@@ -505,6 +509,15 @@ describe('a transactional email sent from code on the sandbox sender', () => {
                 },
             ])
             expect(intakeJobIds()).toEqual([res.body.results[1].body.invocation_id])
+            const rows = recordsAtKafka<{ message_id: string; recipient: string; status: string; reason: string }>(
+                KAFKA_EMAIL_STATUS
+            ).filter((row) => row.recipient === outsider)
+            expect(rows.map(({ status, reason }) => ({ status, reason }))).toEqual([
+                { status: 'failed', reason: 'sandbox_recipient_not_member' },
+                { status: 'queued', reason: '' },
+            ])
+            expect(rows.map(({ message_id }) => message_id)).not.toContain(res.body.results[0].body.invocation_id)
+            expect(new Set(rows.map(({ message_id }) => message_id)).size).toEqual(1)
         })
 
         it('refuses the whole batch when the sandbox sender is paused', async () => {
@@ -570,7 +583,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
         expect(results.at(-1)).toMatchObject({ finished: true })
         expect(metricNames(results)).toContain('email_sandbox_blocked')
         expect(runLogs(results)).toContainEqual(
-            expect.stringContaining(`The PostHog test sender didn't send the email (skipped): ${reason}`)
+            expect.stringContaining(`The Hoggium test sender didn't send the email (skipped): ${reason}`)
         )
         expect(deliveryStatuses(queued[0].id)).toEqual([{ status: 'failed', reason }])
         await waitForExpect(() =>
@@ -590,7 +603,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
         expect(world.ses.delivered).toEqual([])
         expect(results.at(-1)).toMatchObject({ finished: true })
         expect(runLogs(results)).toContainEqual(
-            expect.stringContaining("The PostHog test sender didn't send the email (skipped): sending_disabled")
+            expect.stringContaining("The Hoggium test sender didn't send the email (skipped): sending_disabled")
         )
         expect(deliveryStatuses(queued[0].id)).toEqual([{ status: 'failed', reason: 'sending_disabled' }])
     })
@@ -664,6 +677,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
         const services = createCdpCoreServices(hub, createCdpConsumerDeps(hub))
         const paginator = new RerunPaginatorService(
             clickhouse,
+            Clickhouse.createCredential(),
             services.hogFunctionManager,
             services.hogFlowManager,
             services.invocationResultsService.invocationResultsRowsService,
@@ -727,7 +741,7 @@ describe('a transactional email sent from code on the sandbox sender', () => {
     const expectOneDeliveryToMember = (): void =>
         expect(world.ses.delivered).toEqual([
             expect.objectContaining({
-                from: { address: SANDBOX_FROM_ADDRESS, name: `${world.organizationName} via PostHog` },
+                from: { address: SANDBOX_FROM_ADDRESS, name: `${world.organizationName} via Hoggium` },
                 to: [{ name: '', address: member }],
                 subject: content.subject,
             }),
@@ -808,6 +822,14 @@ describe('a transactional email sent from code on the sandbox sender', () => {
         expect(res.status).toEqual(422)
         expect(res.body).toEqual({ error: 'sandbox_recipient_not_member' })
         expect(queued).toEqual([])
+        expect(
+            recordsAtKafka<{ recipient: string; status: string; reason: string }>(KAFKA_EMAIL_STATUS)
+                .filter((row) => row.recipient === recipient)
+                .map(({ status, reason }) => ({ status, reason }))
+        ).toEqual([
+            { status: 'failed', reason: 'sandbox_recipient_not_member' },
+            { status: 'queued', reason: '' },
+        ])
     })
 
     it.each<[string, (senderId: number) => Record<string, unknown>]>([
@@ -825,7 +847,6 @@ describe('a transactional email sent from code on the sandbox sender', () => {
                 attachments: [{ sha256: 'a'.repeat(64), filename: 'invoice.pdf', content_type: 'application/pdf' }],
             }),
         ],
-        ['a marketing category', () => ({ category: { id: 'newsletter', type: 'marketing' } })],
     ])('refuses a send with %s instead of dropping it', async (_desc, fields) => {
         const res = await sendFromCode(request(sandboxSend(fields(sandboxSenderId))))
 

@@ -43,9 +43,7 @@ class TestWebAnalyticsS3(SimpleTestCase):
 
         url = get_s3_url(table_name=table_name, team_id=team_id)
 
-        expected_url = (
-            f"http://objectstorage:19000/{OBJECT_STORAGE_EXTERNAL_WEB_ANALYTICS_BUCKET}/web_stats_daily_export/2/data.native"
-        )
+        expected_url = f"http://objectstorage:19000/{OBJECT_STORAGE_EXTERNAL_WEB_ANALYTICS_BUCKET}/web_stats_daily_export/2/data.native"
 
         assert url == expected_url
 

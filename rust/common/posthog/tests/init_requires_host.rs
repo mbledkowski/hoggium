@@ -16,10 +16,7 @@ async fn an_incomplete_configuration_never_constructs_a_client() {
     assert!(posthog::global_is_disabled());
 
     // Capturing through the disabled client is safe and local: no client exists to send with.
-    common_posthog::capture_exception(
-        Arc::new(std::io::Error::new(std::io::ErrorKind::Other, "boom")),
-        std::iter::empty(),
-    );
+    common_posthog::capture_exception(Arc::new(std::io::Error::other("boom")), std::iter::empty());
 
     common_posthog::init("empty-key-test", Some(""), "http://localhost:8010")
         .await

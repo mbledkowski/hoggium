@@ -1,13 +1,13 @@
-import { useValues } from 'kea'
-
 import { Spinner } from '@hoggium/quill'
+import { useValues } from 'kea'
 
 import { dataQualityChecksLogic } from 'products/data_quality/frontend/dataQualityChecksLogic'
 import { QuillMetricChecksPanel } from 'products/data_quality/frontend/QuillMetricChecksPanel'
 
 import { QuillMetricCallout } from '../components/QuillMetricCallout'
 import { dataCatalogMetricSceneLogic } from '../dataCatalogMetricSceneLogic'
-import { NEW_CHECK_NEEDS_SQL_REASON } from './MetricTestsTab'
+
+const NEW_CHECK_NEEDS_SQL_REASON = 'Tests are available for SQL metrics only'
 
 function QuillUnsupportedDefinitionTests({
     metricId,

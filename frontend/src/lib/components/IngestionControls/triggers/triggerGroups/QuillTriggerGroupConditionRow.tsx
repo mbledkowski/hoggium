@@ -1,5 +1,6 @@
-import { IconFilter } from '@posthog/icons'
 import { Badge, Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
+
+import { IconFilter } from '@posthog/icons'
 
 import { IconSubArrowRight } from 'lib/lemon-ui/icons'
 
@@ -7,7 +8,7 @@ import { ConditionRowProps, OPERATOR_DISPLAY } from './triggerGroupHelpers'
 
 const LABELS: Record<ConditionRowProps['type'], string> = {
     events: 'Event',
-    urls: 'User has visited URL matching pattern',
+    urls: 'User has visited URL or screen matching pattern',
     flag: 'Feature flag',
 }
 

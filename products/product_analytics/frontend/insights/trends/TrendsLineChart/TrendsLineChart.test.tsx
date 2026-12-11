@@ -1,9 +1,8 @@
 import '@testing-library/jest-dom'
 
+import { dimensions, dragSelection, rawDrag, setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { router } from 'kea-router'
-
-import { dimensions, dragSelection, rawDrag, setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
@@ -308,8 +307,7 @@ describe('TrendsLineChart', () => {
             })
 
             await waitFor(() => {
-                const badges = document.querySelectorAll('.AnnotationsBadge')
-                expect(badges.length).toBeGreaterThan(0)
+                expect(getChart().annotationBadges().length).toBeGreaterThan(0)
             })
         })
 
@@ -329,7 +327,7 @@ describe('TrendsLineChart', () => {
             })
 
             await screen.findByLabelText(/chart with/i)
-            expect(document.querySelectorAll('.AnnotationsBadge')).toHaveLength(0)
+            expect(getChart().annotationsOverlay()).toBeNull()
         })
     })
 

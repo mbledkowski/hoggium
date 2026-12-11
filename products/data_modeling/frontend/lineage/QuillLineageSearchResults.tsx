@@ -1,11 +1,22 @@
+import { Button, Card, Text, cn } from '@hoggium/quill'
 import { useEffect, useRef } from 'react'
 
 import { IconChevronDown } from '@posthog/icons'
-import { Button, Card, Text, cn } from '@hoggium/quill'
 
-import { searchResultCountLabel, searchResultWindow } from './lineageSearch'
-import { LineageSearchResultsProps } from './LineageSearchResults'
+import { DataModelingNode } from '~/types'
+
+import { LineageSearchMode, searchResultCountLabel, searchResultWindow } from './lineageSearch'
 import { QuillNodeTypeTag } from './QuillNodeTypeTag'
+
+interface LineageSearchResultsProps {
+    results: DataModelingNode[]
+    selectedResultId?: string
+    anchorResultId?: string
+    mode: LineageSearchMode
+    onSelect: (nodeId: string) => void
+    onPrevious: () => void
+    onNext: () => void
+}
 
 export function QuillLineageSearchResults({
     results,

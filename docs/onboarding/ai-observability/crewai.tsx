@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -14,8 +17,8 @@ export const getCrewAISteps = (ctx: OnboardingComponentsContext): StepDefinition
             content: (
                 <>
                     <Markdown>
-                        Setting up analytics starts with installing the SDK. CrewAI uses LiteLLM under the hood,
-                        and Hoggium integrates with LiteLLM via the SDK's callback system.
+                        Setting up analytics starts with installing the SDK. CrewAI uses LiteLLM under the hood, and
+                        Hoggium integrates with LiteLLM via the SDK's callback system.
                     </Markdown>
 
                     <CodeBlock
@@ -76,8 +79,8 @@ export const getCrewAISteps = (ctx: OnboardingComponentsContext): StepDefinition
 
                     <CalloutBox type="fyi" icon="IconInfo" title="How this works">
                         <Markdown>
-                            CrewAI can route LLM calls either through its own provider clients or through LiteLLM.
-                            The SDK hooks into LiteLLM's callback system, so you need `is_litellm=True` on the `LLM` you
+                            CrewAI can route LLM calls either through its own provider clients or through LiteLLM. The
+                            SDK hooks into LiteLLM's callback system, so you need `is_litellm=True` on the `LLM` you
                             pass to your agents. With it, Hoggium captures every call as an `$ai_generation` event,
                             without proxying your calls.
                         </Markdown>

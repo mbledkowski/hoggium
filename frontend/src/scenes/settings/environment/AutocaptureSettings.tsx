@@ -1,8 +1,8 @@
+import { Separator, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { SupportedWebVitalsMetrics } from 'posthog-js'
 
 import { LemonDivider, LemonSwitch } from '@posthog/lemon-ui'
-import { Separator, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -133,6 +133,7 @@ export function WebVitalsAutocaptureSettings(): JSX.Element {
             autocapture_web_vitals_opt_in: checked,
         })
     }
+    // oxlint-disable-next-line react-doctor/rendering-hoist-jsx
     const metricSwitches = (
         <>
             <WebVitalsAllowedMetricSwitch metric="CLS" />

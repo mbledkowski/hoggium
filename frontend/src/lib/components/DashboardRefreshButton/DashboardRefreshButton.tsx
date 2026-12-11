@@ -1,6 +1,5 @@
-import { IconCheck, IconChevronDown, IconRefresh, IconX } from '@posthog/icons'
-import { LemonBadge, LemonButton, LemonSwitch } from '@posthog/lemon-ui'
 import {
+    Badge,
     Button,
     ButtonGroup,
     DropdownMenu,
@@ -13,6 +12,9 @@ import {
     DropdownMenuTrigger,
 } from '@hoggium/quill'
 
+import { IconCheck, IconChevronDown, IconRefresh, IconX } from '@posthog/icons'
+import { LemonBadge, LemonButton, LemonSwitch, LemonTag } from '@posthog/lemon-ui'
+
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'
 import type { ShortcutType } from 'lib/components/Shortcuts/shortcutLogic'
 import { keyBinds } from 'lib/components/Shortcuts/shortcuts'
@@ -23,12 +25,13 @@ import { LemonMenuOverlay } from 'lib/lemon-ui/LemonMenu/LemonMenu'
 import { LemonRadio } from 'lib/lemon-ui/LemonRadio'
 import { humanFriendlyDuration } from 'lib/utils/durations'
 
-import { AUTO_REFRESH_INTERVAL_OPTIONS } from './autoRefreshIntervalOptions'
+import { AUTO_REFRESH_INTERVAL_OPTIONS, type AutoRefreshIntervalOption } from './autoRefreshIntervalOptions'
 
 export interface DashboardAutoRefresh {
     enabled: boolean
     interval: number
     onChange: (enabled: boolean, interval: number) => void
+    intervalOptions?: AutoRefreshIntervalOption[]
 }
 
 export interface DashboardRefreshButtonProps {
@@ -38,6 +41,7 @@ export interface DashboardRefreshButtonProps {
     onCancel?: () => void
     /** Disables the button and marks the results as up to date. */
     upToDateReason?: string
+    tooltip?: string
     /** Without it, the button has no auto refresh menu. */
     autoRefresh?: DashboardAutoRefresh
     dataAttr: string
@@ -51,6 +55,7 @@ export function DashboardRefreshButton({
     onRefresh,
     onCancel,
     upToDateReason,
+    tooltip,
     autoRefresh,
     dataAttr,
     shortcutName,
@@ -63,6 +68,7 @@ export function DashboardRefreshButton({
     const onClick = (): void => (cancellable ? onCancel?.() : onRefresh())
     const icon = cancellable ? <IconX /> : upToDateReason ? <IconCheck /> : <IconRefresh />
     const label = cancellable ? 'Cancel' : 'Refresh'
+    const intervalOptions = autoRefresh?.intervalOptions ?? AUTO_REFRESH_INTERVAL_OPTIONS
     const withShortcut = (button: JSX.Element): JSX.Element => (
         <Shortcut
             name={shortcutName}
@@ -90,6 +96,8 @@ export function DashboardRefreshButton({
                         tooltip={
                             cancellable ? (
                                 'Cancel refresh'
+                            ) : tooltip ? (
+                                tooltip
                             ) : lastRefresh ? (
                                 <span>
                                     <span>Last refreshed </span>
@@ -134,9 +142,15 @@ export function DashboardRefreshButton({
                                         onValueChange={(value) => autoRefresh.onChange(true, Number(value))}
                                     >
                                         <DropdownMenuLabel>Refresh interval</DropdownMenuLabel>
-                                        {AUTO_REFRESH_INTERVAL_OPTIONS.map((option) => (
-                                            <DropdownMenuRadioItem key={option.value} value={String(option.value)}>
+                                        {intervalOptions.map((option) => (
+                                            <DropdownMenuRadioItem
+                                                key={option.value}
+                                                value={String(option.value)}
+                                                tooltip={option.tooltip}
+                                                className="gap-2"
+                                            >
                                                 {option.label}
+                                                {option.tag && <Badge>{option.tag}</Badge>}
                                             </DropdownMenuRadioItem>
                                         ))}
                                     </DropdownMenuRadioGroup>
@@ -159,7 +173,7 @@ export function DashboardRefreshButton({
                     size="small"
                     data-attr={dataAttr}
                     loading={loading && !onCancel}
-                    tooltip={cancellable ? 'Cancel refresh' : undefined}
+                    tooltip={cancellable ? 'Cancel refresh' : tooltip}
                     disabledReason={upToDateReason}
                     sideAction={
                         autoRefresh
@@ -193,7 +207,21 @@ export function DashboardRefreshButton({
                                                                         label: () => (
                                                                             <LemonRadio
                                                                                 value={autoRefresh.interval}
-                                                                                options={AUTO_REFRESH_INTERVAL_OPTIONS}
+                                                                                options={intervalOptions.map(
+                                                                                    ({ tag, label, ...option }) => ({
+                                                                                        ...option,
+                                                                                        label: tag ? (
+                                                                                            <span className="flex items-center gap-2">
+                                                                                                {label}
+                                                                                                <LemonTag>
+                                                                                                    {tag}
+                                                                                                </LemonTag>
+                                                                                            </span>
+                                                                                        ) : (
+                                                                                            label
+                                                                                        ),
+                                                                                    })
+                                                                                )}
                                                                                 onChange={(value: number) =>
                                                                                     autoRefresh.onChange(true, value)
                                                                                 }

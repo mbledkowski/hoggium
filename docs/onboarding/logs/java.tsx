@@ -1,4 +1,7 @@
-import { OnboardingComponentsContext, createInstallation } from 'scenes/onboarding/shared/OnboardingDocsContentWrapper'
+import {
+    OnboardingComponentsContext,
+    createInstallation,
+} from 'scenes/settings/environment/OnboardingDocsContentWrapper'
 
 import { StepDefinition } from '../steps'
 
@@ -12,8 +15,8 @@ export const getJavaSteps = (ctx: OnboardingComponentsContext): StepDefinition[]
             content: (
                 <>
                     <Markdown>
-                        Hoggium logs use the standard OpenTelemetry SDK — no Hoggium-specific packages required. Add
-                        the OTel SDK BOM and the OTLP log exporter:
+                        Hoggium logs use the standard OpenTelemetry SDK — no Hoggium-specific packages required. Add the
+                        OTel SDK BOM and the OTLP log exporter:
                     </Markdown>
                     <CodeBlock
                         blocks={[

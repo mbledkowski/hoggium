@@ -82,6 +82,7 @@ const MULTIPLE_CHOICE_SURVEY: Survey = {
     },
     created_at: '2023-10-12T06:46:32.113745Z',
     created_by: {
+        type: 'human',
         id: 1,
         uuid: '018aa8a6-10e8-0000-dba2-0e956f7bae38',
         distinct_id: 'TGqg9Cn4jLkj9X87oXni9ZPBD6VbOxMtGV1GfJeB5LO',
@@ -365,6 +366,24 @@ describe('translation validation', () => {
         expect(payload.appearance?.backButtonText).toBe(expected)
     })
 
+    it.each([
+        ['an optional question with no skip text', true, {}, 'Skip'],
+        ['an optional question with skip text', true, { skipButtonText: 'Pass' }, 'Pass'],
+        ['no optional questions', false, { skipButtonText: 'Pass' }, undefined],
+    ] as const)(
+        'sends the effective skip button text to AI translation for %s',
+        (_name, optional, appearance, expected) => {
+            const survey = createPersistedSurvey()
+            const payload = getSurveyTranslationDraftPayload({
+                ...survey,
+                appearance,
+                questions: survey.questions.map((question) => ({ ...question, optional })),
+            } as Survey)
+
+            expect(payload.appearance?.skipButtonText).toBe(expected)
+        }
+    )
+
     it('does not validate survey root description translations', async () => {
         const survey = {
             ...createPersistedSurvey(),
@@ -485,6 +504,7 @@ describe('set response-based survey branching', () => {
         },
         created_at: '2023-10-12T06:46:32.113745Z',
         created_by: {
+            type: 'human',
             id: 1,
             uuid: '018aa8a6-10e8-0000-dba2-0e956f7bae38',
             distinct_id: 'TGqg9Cn4jLkj9X87oXni9ZPBD6VbOxMtGV1GfJeB5LO',
@@ -2567,7 +2587,9 @@ describe('surveyLogic headline', () => {
     ])(
         'asks the backend to generate a headline only when proprietary features are available (%s)',
         async (_, available) => {
-            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: available } as PreflightStatus)
+            preflightLogic.actions.loadPreflightSuccess({
+                proprietary_features_available: available,
+            } as PreflightStatus)
             const getSummaryHeadline = jest.spyOn(api.surveys, 'getSummaryHeadline').mockResolvedValue({
                 headline: 'Responses are positive',
                 responses_sampled: 3,

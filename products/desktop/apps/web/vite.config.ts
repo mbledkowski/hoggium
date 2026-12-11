@@ -15,12 +15,12 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 // init-order bugs.
 //
 // IMPORTANT: only NAMED groups are returned; everything else falls through to
-// `undefined` (Rollup's default). A catch-all `return "vendor"` would force
+// `undefined` (Rolldown's default chunking). A catch-all `return "vendor"` would force
 // DYNAMICALLY-imported deps — above all the Shiki language grammars, which are
 // already lazy per-language chunks — into one eager chunk, defeating their
 // code-splitting (it ballooned a "vendor" chunk to ~11 MB). Leaving them
 // undefined preserves their lazy chunks.
-function manualChunks(id: string): string | undefined {
+function vendorChunkName(id: string): string | undefined {
   if (!id.includes("node_modules")) return undefined;
   // Shiki grammars/themes are dynamically imported per language — never group
   // them, or they collapse into one eager chunk.
@@ -55,7 +55,10 @@ export default defineConfig(({ mode }) => {
       TanStackRouterVite({
         target: "react",
         autoCodeSplitting: true,
-        routesDirectory: path.resolve(dir, "../../packages/ui/src/router/routes"),
+        routesDirectory: path.resolve(
+          dir,
+          "../../packages/ui/src/router/routes",
+        ),
         generatedRouteTree: path.resolve(
           dir,
           "../../packages/ui/src/router/routeTree.gen.ts",
@@ -82,7 +85,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      rollupOptions: { output: { manualChunks } },
+      rolldownOptions: {
+        output: { codeSplitting: { groups: [{ name: vendorChunkName }] } },
+      },
     },
     define: {
       "import.meta.env.VITE_POSTHOG_CUSTOM_CLOUD_BUILD": JSON.stringify("true"),

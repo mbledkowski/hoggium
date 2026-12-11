@@ -1,6 +1,3 @@
-import { useValues } from 'kea'
-import { useEffect, useMemo } from 'react'
-
 import {
     type ChartTheme,
     type Series,
@@ -11,6 +8,8 @@ import {
     type ValueDomain,
     type BarsConfig,
 } from '@hoggium/quill-charts'
+import { useValues } from 'kea'
+import { useEffect, useMemo } from 'react'
 
 import { useChartTheme, useChartConfig } from 'lib/charts/hooks'
 import { useChartLegendSeriesMenu } from 'lib/components/ChartLegendSeriesMenu/useChartLegendSeriesMenu'
@@ -81,7 +80,7 @@ export function useSqlChartModel<
     const series = useMemo(
         () =>
             withCategoryBarColors(
-                ySeriesData ? buildSeries(ySeriesData, visualizationType, chartSettings.showValuesOnSeries) : [],
+                ySeriesData ? buildSeries(ySeriesData, visualizationType, chartSettings) : [],
                 xData?.data ?? [],
                 visualizationType,
                 chartSettings,

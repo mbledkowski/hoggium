@@ -1,14 +1,3 @@
-import { Fragment, useState } from 'react'
-
-import {
-    IconChevronDown,
-    IconChevronRight,
-    IconInfo,
-    IconLogomark,
-    IconPencil,
-    IconPlus,
-    IconTrash,
-} from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -35,6 +24,17 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@hoggium/quill'
+import { Fragment, useState } from 'react'
+
+import {
+    IconChevronDown,
+    IconChevronRight,
+    IconInfo,
+    IconLogomark,
+    IconPencil,
+    IconPlus,
+    IconTrash,
+} from '@posthog/icons'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -47,6 +47,7 @@ import type {
 } from 'products/customer_analytics/frontend/generated/api.schemas'
 
 import type { CustomPropertyTargetTypeFilter } from './customPropertyDefinitionsLogic'
+import { CustomPropertyDescription } from './CustomPropertyDescription'
 import { CustomPropertyModal } from './CustomPropertyModal'
 import { labelForDisplayType, type SourceSyncStatusLevel, sourceSyncStatus } from './customPropertyTypes'
 
@@ -340,7 +341,7 @@ export function QuillCustomPropertiesConfig({
                                             </TableCell>
                                             <TableCell>
                                                 {definition.description ? (
-                                                    definition.description
+                                                    <CustomPropertyDescription description={definition.description} />
                                                 ) : (
                                                     <MutedText>-</MutedText>
                                                 )}

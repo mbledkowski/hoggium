@@ -1,7 +1,6 @@
+import { INTERNAL_EXCEPTION_PROPERTY_KEYS } from '@hoggium/products-error-tracking/frontend/utils'
 import { useValues } from 'kea'
 import { useState } from 'react'
-
-import { INTERNAL_EXCEPTION_PROPERTY_KEYS } from '@hoggium/products-error-tracking/frontend/utils'
 
 import { eventPropertyFilteringLogic } from 'lib/components/EventPropertyTabs/eventPropertyFilteringLogic'
 import { HTMLElementsDisplay } from 'lib/components/HTMLElementsDisplay/HTMLElementsDisplay'
@@ -112,6 +111,12 @@ export const EventPropertyTabs = ({
         ...filterProperties(properties),
     }
 
+    const mcpProperties = isMcpEvent
+        ? Object.fromEntries(
+              Object.entries(event.properties).filter(([key]) => key.startsWith('$mcp_') || key.startsWith('mcp_'))
+          )
+        : {}
+
     const tabs: (LemonTab<EventPropertyTabKey> | null | false)[] = [
         isErrorEvent && {
             key: 'error_display',
@@ -126,7 +131,7 @@ export const EventPropertyTabs = ({
         isMcpEvent && {
             key: 'mcp',
             label: 'MCP analytics',
-            content: tabContentComponentFn({ event, properties: event.properties, tabKey: 'mcp' }),
+            content: tabContentComponentFn({ event, properties: mcpProperties, promotedKeys, tabKey: 'mcp' }),
         },
         isAIConversationEvent
             ? {

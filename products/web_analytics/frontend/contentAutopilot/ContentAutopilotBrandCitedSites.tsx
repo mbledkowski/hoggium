@@ -1,5 +1,6 @@
-import { IconExternal } from '@posthog/icons'
 import { Button } from '@hoggium/quill'
+
+import { IconExternal } from '@posthog/icons'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -121,7 +122,7 @@ export const ContentAutopilotBrandCitedSites = ({
                     title: 'Type',
                     key: 'relation',
                     tooltip:
-                        'Owned is the brand’s own site. Competitor is your site or a competitor other than this brand.',
+                        "Owned is the brand's own site. Competitor is your site or a competitor other than this brand.",
                     render: (_, site) => {
                         const tag = RELATION_TAGS[site.relation]
                         return (
