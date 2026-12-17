@@ -66,7 +66,7 @@ A static preview renames every `<link>` and `<meta>` tag of the file to an unkno
 For this reason, the API gives a script URL only when whoever wrote that artifact version had full network access.
 The server records this on the manifest entry or the living artifact version at write time, from the authenticated writer, never from the request body.
 A sandbox agent gets the network access of the run that its token belongs to.
-A person, through a session, a personal API key, or a Hoggium Desktop grant, gets full access.
+A person, through a session or a personal API key, gets full access.
 Any other OAuth application gets no access.
 An edit records full access only when its base version has it.
 An upload checks every earlier file with the same name in the run, and a finalized upload also checks the version it names in `base_artifact_id`. So a client that does not send `base_artifact_id` still cannot unlock scripts.

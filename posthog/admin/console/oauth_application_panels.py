@@ -3,29 +3,21 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
-from django.db import transaction
 from django.db.models import Model
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest
 from django.urls import reverse
 
-from posthog.admin.console.panels import Fact, Operation, OperationHandler, Owner, Panel, ReasonForm, Tone
+from posthog.admin.console.panels import Fact, Operation, Owner, Panel, ReasonForm, Tone
 from posthog.admin.console.records import RECORD_TYPES
 from posthog.admin.console.registry import console
-from posthog.admin.console.tools import Link
-from posthog.api.oauth.provisioning_review import PartnerDecisionRefused, decide_partner, partner_provisioning_status
+from posthog.api.oauth.provisioning_review import partner_provisioning_status
 from posthog.models.oauth import OAuthApplication, revoke_application_sessions
-from posthog.models.oauth_provisioning import (
-    PROVISIONING_CAPABILITIES,
-    UNLIMITED_OVERRIDE,
-    PartnerTier,
-    ProvisioningConfig,
-)
+from posthog.models.oauth_provisioning import PROVISIONING_CAPABILITIES, UNLIMITED_OVERRIDE, PartnerTier
 from posthog.models.oauth_provisioning_review import (
     CIMDProvisioningReview,
     PartnerProvisioningStatus,
     ProvisioningReviewStatus,
 )
-from posthog.settings import EE_AVAILABLE
 
 GROWTH = Owner(name="Growth", crest="growth")
 OAUTH_APPLICATIONS_TOOL_KEY = "oauth-applications"
@@ -38,10 +30,6 @@ TIER_LABELS = {
     PartnerTier.JWKS: "Authenticated client",
     PartnerTier.JWKS_ATTESTED: "Authenticated client, attested organization",
 }
-SIGNING_REQUIRED_MESSAGE = (
-    "A provisioning partner must sign its requests with a private key. "
-    "Make it a confidential client with a jwks_uri in Django admin first."
-)
 
 
 def review_page_url(review: CIMDProvisioningReview) -> str:
@@ -110,15 +98,6 @@ def _provisioning_fact(app: OAuthApplication, review: CIMDProvisioningReview | N
     return Fact(label="Provisioning", value=label, tone=tone)
 
 
-def _rate_limit_endpoints() -> list[str]:
-    # Deferred: budgets register when the provisioning view modules import, and pulling the ee views in when the
-    # console discovers its modules would slow every process that loads the admin.
-    from ee.api.agentic_provisioning import views  # noqa: F401, PLC0415
-    from ee.api.agentic_provisioning.ratelimits import registered_budgets  # noqa: PLC0415
-
-    return sorted(registered_budgets())
-
-
 def _rate_limits_summary(app: OAuthApplication) -> str:
     limits = app.provisioning.rate_limits
     if not limits:
@@ -127,133 +106,6 @@ def _rate_limits_summary(app: OAuthApplication) -> str:
         f"{_label(endpoint)}: {'unlimited' if value == UNLIMITED_OVERRIDE else f'{value}/hour'}"
         for endpoint, value in sorted(limits.items())
     )
-
-
-class DecisionForm(forms.Form):
-    reason = forms.CharField(
-        widget=forms.Textarea(attrs={"rows": 3}),
-        help_text="Goes into the audit log, and into the partner's review when it has one. The partner never sees it.",
-    )
-    partner_message = forms.CharField(
-        required=False,
-        label="Message to the partner",
-        widget=forms.Textarea(attrs={"rows": 3}),
-        help_text=(
-            "Shown to the admins of the partner's organization in Hoggium, on its review. Say what they can do next. "
-            "Leave it blank to show none."
-        ),
-    )
-
-
-class CapabilitiesForm(ReasonForm):
-    field_order = ("is_provisioning_partner", *CAPABILITIES, "reason")
-
-    is_provisioning_partner = forms.BooleanField(
-        required=False,
-        label="Provisioning partner",
-        help_text="The app can call the partner endpoints. A CIMD client becomes one by registering for provisioning.",
-    )
-
-
-for _name in CAPABILITIES:
-    CapabilitiesForm.base_fields[_name] = forms.BooleanField(
-        required=False,
-        label=_label(_name),
-        help_text=ProvisioningConfig.model_fields[_name].description or "",
-    )
-
-
-class RateLimitsForm(ReasonForm):
-    def clean(self) -> dict:
-        cleaned = super().clean() or {}
-        for name, value in list(cleaned.items()):
-            if name != "reason" and value == 0:
-                # 0 is refused rather than read as unlimited. That trap is why unlimited is -1.
-                self.add_error(name, "Enter a positive hourly limit, -1 for unlimited, or leave it blank.")
-        return cleaned
-
-
-def _rate_limits_form_class() -> type[RateLimitsForm]:
-    fields: dict[str, forms.Field] = {
-        endpoint: forms.IntegerField(
-            required=False,
-            min_value=UNLIMITED_OVERRIDE,
-            label=f"{_label(endpoint)} (per hour)",
-            help_text="Blank uses the tier's default, and -1 is unlimited. It outranks the tier, including blocked.",
-        )
-        for endpoint in _rate_limit_endpoints()
-    }
-    return type("RateLimitsForm", (RateLimitsForm,), {**fields, "field_order": (*fields, "reason")})
-
-
-class ChangesRequestedForm(DecisionForm):
-    partner_message = forms.CharField(
-        label="Message to the partner",
-        widget=forms.Textarea(attrs={"rows": 3}),
-        help_text=(
-            "Shown to the admins of the partner's organization in Hoggium and emailed to them. Say what to change or "
-            "what to tell you. They answer with a note, which brings the review back here."
-        ),
-    )
-
-
-DECISION_SUCCESS_MESSAGES = {
-    ProvisioningReviewStatus.ACCEPTED: "Provisioning is on for {name}.",
-    ProvisioningReviewStatus.DECLINED: (
-        "Declined {name} and signed out every connection it had. Its organization can ask for another review."
-    ),
-    ProvisioningReviewStatus.CHANGES_REQUESTED: "Asked {name} for changes. Its answer brings the review back here.",
-    ProvisioningReviewStatus.REJECTED: "Blocked {name} and signed out every connection it had.",
-}
-
-
-def _decision_handler(decision: ProvisioningReviewStatus) -> OperationHandler:
-    def decide(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
-        assert isinstance(obj, OAuthApplication) and form is not None
-        try:
-            decide_partner(
-                obj,
-                decision=decision,
-                reason=f"Staff: {form.cleaned_data['reason']}",
-                partner_message=form.cleaned_data["partner_message"],
-                actor=str(getattr(request.user, "email", "")),
-            )
-        except PartnerDecisionRefused as refused:
-            messages.error(request, str(refused))
-            return HttpResponse(status=400)
-        messages.success(request, DECISION_SUCCESS_MESSAGES[decision].format(name=obj.name))
-        return None
-
-    return decide
-
-
-def change_capabilities(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
-    assert isinstance(obj, OAuthApplication) and form is not None
-    is_partner = form.cleaned_data["is_provisioning_partner"]
-    capabilities: dict[str, bool] = {name: form.cleaned_data[name] for name in CAPABILITIES}
-    if not is_partner:
-        # Registration reads an active non-partner as one staff vouched for in advance, and promotes it without a review.
-        capabilities["active"] = False
-    with transaction.atomic():
-        # Checked on the locked row, so a key removed in Django admin since the page loaded is seen.
-        app = OAuthApplication.objects.select_for_update().get(pk=obj.pk)
-        provisioning = app.provisioning.model_copy(update=capabilities)
-        if app.edit_would_break_provisioning_signature(is_provisioning_partner=is_partner, provisioning=provisioning):
-            messages.error(request, SIGNING_REQUIRED_MESSAGE)
-            return HttpResponse(status=400)
-        app.is_provisioning_partner = is_partner
-        app.provisioning = provisioning
-        app.save(update_fields=["is_provisioning_partner", "_provisioning_config"])
-    messages.success(request, f"Saved the capabilities of {obj.name}.")
-    return None
-
-
-def change_rate_limits(request: HttpRequest, obj: Model, form: forms.Form | None) -> None:
-    assert isinstance(obj, OAuthApplication) and form is not None
-    obj.update_provisioning_rate_limits(
-        **{endpoint: form.cleaned_data[endpoint] for endpoint in _rate_limit_endpoints()}
-    )
-    messages.success(request, f"Saved the rate limits of {obj.name}.")
 
 
 def sign_out_connections(request: HttpRequest, obj: Model, form: forms.Form | None) -> None:
@@ -316,26 +168,6 @@ class OAuthApplicationOverviewPanel(Panel):
         ]
 
 
-DECISION_OPERATION_KEYS = ("accept", "request-changes", "decline", "block")
-
-
-def decision_operation_links(app: OAuthApplication) -> list[Link]:
-    """Links to the decisions the app's page offers right now, the first one primary."""
-    panel = OAuthApplicationProvisioningPanel()
-    decisions = [operation for operation in panel.operations(app) if operation.key in DECISION_OPERATION_KEYS]
-    return [
-        Link(
-            label=operation.label,
-            href=reverse(
-                RECORD_TYPES[panel.record].operation_url_name,
-                kwargs={"pk": app.pk, "panel_key": panel.key, "operation_key": operation.key},
-            ),
-            primary=index == 0,
-        )
-        for index, operation in enumerate(decisions)
-    ]
-
-
 @console.register_panel
 class OAuthApplicationProvisioningPanel(Panel):
     record = "oauth-application"
@@ -343,7 +175,6 @@ class OAuthApplicationProvisioningPanel(Panel):
     title = "Provisioning partner"
     owner = GROWTH
     order = 20
-    operation_keys = frozenset({*DECISION_OPERATION_KEYS, "capabilities", "rate-limits"})
 
     def facts(self, obj: Model) -> list[Fact]:
         assert isinstance(obj, OAuthApplication)
@@ -355,7 +186,7 @@ class OAuthApplicationProvisioningPanel(Panel):
             facts.append(
                 Fact(
                     label="Next step",
-                    value="Read the review, then accept, ask for changes, decline or block the partner below.",
+                    value="Read the provisioning review.",
                 )
             )
         if review is not None:
@@ -381,112 +212,3 @@ class OAuthApplicationProvisioningPanel(Panel):
                 )
             )
         return facts
-
-    def operations(self, obj: Model) -> list[Operation]:
-        assert isinstance(obj, OAuthApplication)
-        if not EE_AVAILABLE:
-            return []
-
-        config = obj.provisioning
-        operations = []
-        review = getattr(obj, "provisioning_review", None)
-        review_status = ProvisioningReviewStatus(review.status) if review is not None else None
-        if obj.is_provisioning_partner and not (config.active and not config.disabled):
-            description = f"Turns on provisioning for {obj.name}, so it can use the capabilities below."
-            if config.disabled:
-                description += " Lifts the block. Connections signed out by the block stay signed out."
-            operations.append(
-                Operation(
-                    key="accept",
-                    label="Accept partner",
-                    handler=_decision_handler(ProvisioningReviewStatus.ACCEPTED),
-                    form_class=DecisionForm,
-                    description=description,
-                )
-            )
-        # The partner reads these two decisions on its review and answers them there, so only an app with a review
-        # gets them.
-        if obj.is_provisioning_partner and review_status is not None:
-            # A blocked partner was told that nothing but staff lifts the block, so it isn't asked for changes.
-            if review_status != ProvisioningReviewStatus.CHANGES_REQUESTED and not config.disabled:
-                operations.append(
-                    Operation(
-                        key="request-changes",
-                        label="Ask for changes",
-                        handler=_decision_handler(ProvisioningReviewStatus.CHANGES_REQUESTED),
-                        form_class=ChangesRequestedForm,
-                        danger=config.active,
-                        undo_hint="Accept the partner here.",
-                        description=(
-                            f"Turns off provisioning for {obj.name} and asks its organization for changes or more "
-                            "information. Its organization admins answer from organization settings, which brings the "
-                            "review back to staff. Without a linked organization, nobody can answer."
-                        ),
-                    )
-                )
-            if review_status != ProvisioningReviewStatus.DECLINED:
-                description = (
-                    f"Turns off provisioning for {obj.name} and signs out every connection it has, without blocking "
-                    "it. Its organization admins can ask for another review from organization settings."
-                )
-                if config.disabled:
-                    description += " Lifts the block."
-                operations.append(
-                    Operation(
-                        key="decline",
-                        label="Decline partner",
-                        handler=_decision_handler(ProvisioningReviewStatus.DECLINED),
-                        form_class=DecisionForm,
-                        danger=True,
-                        undo_hint="Accept the partner here. Its users have to connect again.",
-                        description=description,
-                    )
-                )
-        if obj.is_provisioning_partner and (config.active or not config.disabled):
-            operations.append(
-                Operation(
-                    key="block",
-                    label="Block partner",
-                    handler=_decision_handler(ProvisioningReviewStatus.REJECTED),
-                    danger=True,
-                    form_class=DecisionForm,
-                    description=(
-                        f"Turns off provisioning for {obj.name} and signs out every connection it has. Neither "
-                        "registering again nor asking for another review lifts the block. Use it for abuse, and "
-                        "decline a partner that isn't ready."
-                    ),
-                    undo_hint="Accept or decline the partner here. Its users have to connect again.",
-                )
-            )
-        operations.append(
-            Operation(
-                key="capabilities",
-                label="Change capabilities",
-                handler=change_capabilities,
-                danger=True,
-                form_class=CapabilitiesForm,
-                form_initial={
-                    "is_provisioning_partner": obj.is_provisioning_partner,
-                    **{name: getattr(config, name) for name in CAPABILITIES},
-                },
-                description=(
-                    "What the partner may do once provisioning is on. Every capability is off until it is granted "
-                    "here, including for a partner that registered itself."
-                ),
-                undo_hint="Change the capabilities back here.",
-            )
-        )
-        if obj.is_provisioning_partner:
-            operations.append(
-                Operation(
-                    key="rate-limits",
-                    label="Change rate limits",
-                    handler=change_rate_limits,
-                    danger=True,
-                    form_class=_rate_limits_form_class(),
-                    form_initial={endpoint: config.rate_limits.get(endpoint) for endpoint in _rate_limit_endpoints()},
-                    description="Hourly limits per partner endpoint. Each one replaces the budget from the tier.",
-                    undo_hint="Change the limits back here.",
-                )
-            )
-        return operations

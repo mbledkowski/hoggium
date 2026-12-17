@@ -18,7 +18,6 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
 
-from django.conf import settings
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
@@ -27,7 +26,6 @@ import structlog
 from rest_framework.exceptions import PermissionDenied, Throttled
 
 from posthog.dataclasses import frozen
-from posthog.exceptions import QuotaLimitExceeded
 from posthog.models.team import Team
 from posthog.models.user import User
 from posthog.scopes.checks import scopes_not_covered
@@ -46,13 +44,6 @@ from products.tasks.backend.models import SandboxSession, Task, TaskRun
 from products.tasks.backend.temporal.client import execute_task_processing_workflow
 from products.tasks.backend.temporal.oauth import dispatched_run_scopes
 from products.tasks.backend.temporal.process_task.utils import parse_run_state
-
-if settings.EE_AVAILABLE:
-    import ee.billing.quota_limiting as quota_limiting
-else:
-    # No billing service on this installation, so there is no AI-credits quota to enforce
-    # when warming.
-    quota_limiting = None
 
 if TYPE_CHECKING:
     from posthog.temporal.oauth import PosthogMcpScopes
@@ -107,32 +98,13 @@ def _session_bucket(origin_product: str, signal_report_id: UUID | str | None) ->
     return Q(origin_product=origin_product)
 
 
-def is_team_limited(api_token: str) -> bool:
-    if quota_limiting is None:
-        return False
-    return quota_limiting.is_team_limited(
-        api_token,
-        quota_limiting.QuotaResource.AI_CREDITS,
-        quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
-    )
-
-
-def _ai_credits_checker(team: Team, user: User) -> None:
-    if is_team_limited(team.api_token):
-        raise QuotaLimitExceeded(
-            "Your organization reached its AI credit usage limit. Increase the limits in Billing settings, "
-            "or ask an org admin to do so."
-        )
-
-
 def _posthog_ai_checker(team: Team, user: User) -> None:
     if not get_posthog_ai_access_decision(user, team.organization).allowed:
         raise PermissionDenied("Warming is not enabled for this user.")
-    _ai_credits_checker(team, user)
 
 
 _CHECKERS_BY_WARM_QUOTA: dict[WarmQuota, Callable[[Team, User], None] | None] = {
-    WarmQuota.AI_CREDITS: _ai_credits_checker,
+    WarmQuota.AI_CREDITS: None,
     WarmQuota.POSTHOG_AI: _posthog_ai_checker,
     WarmQuota.NONE: None,
 }
@@ -161,7 +133,7 @@ class SandboxWarmer:
     ORIGIN_PRODUCT_QUOTA: dict[str, Callable[[Team, User], None] | None] = {
         Task.OriginProduct.POSTHOG_AI: _posthog_ai_checker,
         Task.OriginProduct.USER_CREATED: None,
-        Task.OriginProduct.SIGNAL_REPORT: _ai_credits_checker,
+        Task.OriginProduct.SIGNAL_REPORT: None,
     }
 
     ORIGIN_PRODUCT_CAPS: dict[str, WarmPoolCaps] = {

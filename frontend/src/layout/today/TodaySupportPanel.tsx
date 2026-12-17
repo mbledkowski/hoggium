@@ -47,7 +47,7 @@ const SUPPORT_MESSAGE_OVERRIDE_BODY =
 
 export function TodaySupportPanel(): JSX.Element {
     const { preflight } = useValues(preflightLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { billing, billingLoading } = useValues(billingLogic)
     useMountedLogic(liveTicketsLogic)
     const { canAccessTickets, canCreateTicket, view } = useValues(sidepanelTicketsLogic)
@@ -78,7 +78,7 @@ export function TodaySupportPanel(): JSX.Element {
                     </div>
                 ) : (
                     <>
-                        {isCloudOrDev && (
+                        {isCloudOrDev && aiChatRenderable && (
                             <section className="flex flex-col gap-2">
                                 <Heading size="sm" render={<h3 className="m-0" />}>
                                     Chat with Hoggium AI

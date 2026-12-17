@@ -14,6 +14,16 @@ export type PreflightMode = 'experimentation' | 'live'
 
 /** Shown next to a control that depends on this installation's proprietary components. */
 export const PROPRIETARY_FEATURE_UNAVAILABLE_REASON = 'This feature is unavailable on this installation'
+
+/**
+ * Whether this is a development build, as opposed to a production build of the frontend.
+ * Unavailable features render a disabled placeholder in development builds only; production
+ * builds omit them entirely. Distinct from the server's `is_debug` preflight value, which
+ * describes the backend instance, not how this bundle was compiled.
+ */
+export function isDevelopmentBuild(): boolean {
+    return process.env.NODE_ENV === 'development'
+}
 /** Shown when an MCP server is not configured for this installation. */
 export const MCP_SERVER_UNAVAILABLE_REASON = 'The MCP server is not available on this installation'
 export type PreflightCheckStatus = 'validated' | 'error' | 'warning' | 'optional'
@@ -57,6 +67,7 @@ export interface preflightLogicValues {
     preflightMode: PreflightMode | null
     proprietaryFeaturesAvailable: boolean
     proprietaryFeaturesDisabledReason: string | undefined
+    proprietaryFeaturesRenderable: boolean
     realm: Realm | null
     siteUrlMisconfigured: boolean
     socialAuthAvailable: boolean
@@ -119,6 +130,7 @@ export interface preflightLogicMeta {
         disableNavigationHooks: (preflight: PreflightStatus | null) => boolean | undefined
         proprietaryFeaturesAvailable: (preflight: PreflightStatus | null) => boolean
         proprietaryFeaturesDisabledReason: (proprietaryFeaturesAvailable: boolean) => string | undefined
+        proprietaryFeaturesRenderable: (proprietaryFeaturesAvailable: boolean) => boolean
         mcpServerAvailable: (preflight: PreflightStatus | null) => boolean
         mcpServerUnavailableReason: (mcpServerAvailable: boolean) => string | undefined
     }
@@ -403,6 +415,12 @@ export const preflightLogic = kea<preflightLogicType>([
             (s) => [s.proprietaryFeaturesAvailable],
             (available: boolean): string | undefined =>
                 available ? undefined : PROPRIETARY_FEATURE_UNAVAILABLE_REASON,
+        ],
+        // Usable vs renderable: an unavailable feature may still render (disabled, with the
+        // reason above) in a development build, but production builds omit it entirely.
+        proprietaryFeaturesRenderable: [
+            (s) => [s.proprietaryFeaturesAvailable],
+            (available: boolean): boolean => available || isDevelopmentBuild(),
         ],
         mcpServerAvailable: [
             (s) => [s.preflight],

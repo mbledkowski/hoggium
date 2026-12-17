@@ -7,6 +7,8 @@ between activity files.
 
 from typing import TYPE_CHECKING, Any
 
+from django.conf import settings
+
 from slack_sdk.errors import SlackApiError
 
 if TYPE_CHECKING:
@@ -32,9 +34,12 @@ def block_if_team_over_quota(
     ``post_denial=False`` for a turn nobody asked Hoggium for, so the refusal
     stops the run without a message in the thread.
     """
-    from products.slack_app.backend.api import post_quota_exhausted_denial
+    if not settings.EE_AVAILABLE:
+        return False
 
-    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
+    from products.slack_app.backend.api import post_quota_exhausted_denial  # noqa: PLC0415
+
+    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
 
     if not is_team_limited(
         integration.team.api_token,

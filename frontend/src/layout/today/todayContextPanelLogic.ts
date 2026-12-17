@@ -310,7 +310,11 @@ export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
             (floatingTab: SidePanelTab, enabledTabs: SidePanelTab[]): SidePanelTab =>
                 enabledTabs.includes(floatingTab) && !CANVAS_SIDE_PANEL_TABS.includes(floatingTab)
                     ? floatingTab
-                    : SidePanelTab.Max,
+                    : // The fallback Hoggium AI tab is itself not enabled where the chat backend
+                      // is absent from a production build; fall back to an enabled tab then.
+                      enabledTabs.includes(SidePanelTab.Max)
+                      ? SidePanelTab.Max
+                      : (enabledTabs[0] ?? SidePanelTab.Max),
         ],
         /**
          * Canvas tabs read their body from the docked panel's selected tab, so they only dock. The AI page has no

@@ -10145,297 +10145,20 @@ export namespace Schemas {
         evaluation_contexts: Array<string>;
     };
     /**
-     * * `cohort` - cohort
-     * * `person` - person
-     * * `group` - group
+     * Mixin for serializers to add user access control fields
      */
-    export type PropertyGroupTypeEnum = "cohort" | "person" | "group";
-    /**
-     * * `exact` - exact
-     * * `is_not` - is_not
-     * * `icontains` - icontains
-     * * `not_icontains` - not_icontains
-     * * `starts_with` - starts_with
-     * * `not_starts_with` - not_starts_with
-     * * `ends_with` - ends_with
-     * * `not_ends_with` - not_ends_with
-     * * `regex` - regex
-     * * `not_regex` - not_regex
-     * * `gt` - gt
-     * * `gte` - gte
-     * * `lt` - lt
-     * * `lte` - lte
-     */
-    export type FeatureFlagFilterPropertyGenericSchemaOperatorEnum =
-        | "exact"
-        | "is_not"
-        | "icontains"
-        | "not_icontains"
-        | "starts_with"
-        | "not_starts_with"
-        | "ends_with"
-        | "not_ends_with"
-        | "regex"
-        | "not_regex"
-        | "gt"
-        | "gte"
-        | "lt"
-        | "lte";
-    export type FeatureFlagFilterPropertyGenericSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        type?: PropertyGroupTypeEnum | undefined;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Comparison value for the property filter. Supports strings, numbers, booleans, and arrays.
-         */
-        value: unknown;
-        /**
-         * Operator used to compare the property value.
-         *
-         * * `exact` - exact
-         * * `is_not` - is_not
-         * * `icontains` - icontains
-         * * `not_icontains` - not_icontains
-         * * `starts_with` - starts_with
-         * * `not_starts_with` - not_starts_with
-         * * `ends_with` - ends_with
-         * * `not_ends_with` - not_ends_with
-         * * `regex` - regex
-         * * `not_regex` - not_regex
-         * * `gt` - gt
-         * * `gte` - gte
-         * * `lt` - lt
-         * * `lte` - lte
-         */
-        operator: FeatureFlagFilterPropertyGenericSchemaOperatorEnum;
-    };
-    export type FeatureFlagFilterPropertyExistsSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        type?: PropertyGroupTypeEnum | undefined;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Existence operator.
-         *
-         * * `is_set` - is_set
-         * * `is_not_set` - is_not_set
-         */
-        operator: ExistenceOperatorEnum;
-        value?: unknown | undefined;
-    };
-    export type FeatureFlagFilterPropertyDateSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        type?: PropertyGroupTypeEnum | undefined;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Date comparison operator.
-         *
-         * * `is_date_exact` - is_date_exact
-         * * `is_date_after` - is_date_after
-         * * `is_date_before` - is_date_before
-         */
-        operator: DateOperatorEnum;
-        /**
-         * Date value in ISO format or relative date expression.
-         */
-        value: string;
-    };
-    /**
-     * * `semver_eq` - semver_eq
-     * * `semver_neq` - semver_neq
-     * * `semver_gt` - semver_gt
-     * * `semver_gte` - semver_gte
-     * * `semver_lt` - semver_lt
-     * * `semver_lte` - semver_lte
-     * * `semver_tilde` - semver_tilde
-     * * `semver_caret` - semver_caret
-     * * `semver_wildcard` - semver_wildcard
-     */
-    export type SemverOperatorEnum =
-        | "semver_eq"
-        | "semver_neq"
-        | "semver_gt"
-        | "semver_gte"
-        | "semver_lt"
-        | "semver_lte"
-        | "semver_tilde"
-        | "semver_caret"
-        | "semver_wildcard";
-    export type FeatureFlagFilterPropertySemverSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        type?: PropertyGroupTypeEnum | undefined;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Semantic version comparison operator.
-         *
-         * * `semver_eq` - semver_eq
-         * * `semver_neq` - semver_neq
-         * * `semver_gt` - semver_gt
-         * * `semver_gte` - semver_gte
-         * * `semver_lt` - semver_lt
-         * * `semver_lte` - semver_lte
-         * * `semver_tilde` - semver_tilde
-         * * `semver_caret` - semver_caret
-         * * `semver_wildcard` - semver_wildcard
-         */
-        operator: SemverOperatorEnum;
-        /**
-         * Semantic version string.
-         */
-        value: string;
-    };
-    /**
-     * * `icontains_multi` - icontains_multi
-     * * `not_icontains_multi` - not_icontains_multi
-     */
-    export type FeatureFlagFilterPropertyMultiContainsSchemaOperatorEnum =
-        | "icontains_multi"
-        | "not_icontains_multi";
-    export type FeatureFlagFilterPropertyMultiContainsSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        type?: PropertyGroupTypeEnum | undefined;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Multi-contains operator.
-         *
-         * * `icontains_multi` - icontains_multi
-         * * `not_icontains_multi` - not_icontains_multi
-         */
-        operator: FeatureFlagFilterPropertyMultiContainsSchemaOperatorEnum;
-        /**
-         * List of strings to evaluate against.
-         */
-        value: Array<string>;
-    };
-    /**
-     * * `cohort` - cohort
-     */
-    export type FeatureFlagFilterPropertyCohortInSchemaTypeEnum = "cohort";
-    /**
-     * * `in` - in
-     * * `not_in` - not_in
-     */
-    export type FeatureFlagFilterPropertyCohortInSchemaOperatorEnum =
-        | "in"
-        | "not_in";
-    export type FeatureFlagFilterPropertyCohortInSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        /**
-         * Cohort property type required for in/not_in operators.
-         *
-         * * `cohort` - cohort
-         */
-        type: FeatureFlagFilterPropertyCohortInSchemaTypeEnum;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Membership operator for cohort properties.
-         *
-         * * `in` - in
-         * * `not_in` - not_in
-         */
-        operator: FeatureFlagFilterPropertyCohortInSchemaOperatorEnum;
-        /**
-         * Cohort comparison value (single or list, depending on usage).
-         */
-        value: unknown;
-        cohort_deleted?: boolean | undefined;
-        cohort_missing?: boolean | undefined;
-    };
-    /**
-     * * `flag` - flag
-     */
-    export type FeatureFlagFilterPropertyFlagEvaluatesSchemaTypeEnum = "flag";
-    /**
-     * * `flag_evaluates_to` - flag_evaluates_to
-     */
-    export type FeatureFlagFilterPropertyFlagEvaluatesSchemaOperatorEnum =
-        "flag_evaluates_to";
-    export type FeatureFlagFilterPropertyFlagEvaluatesSchema = {
-        /**
-         * Property key used in this feature flag condition.
-         */
-        key: string;
-        /**
-         * Flag property type required for flag dependency checks.
-         *
-         * * `flag` - flag
-         */
-        type: FeatureFlagFilterPropertyFlagEvaluatesSchemaTypeEnum;
-        cohort_name?: (string | null) | undefined;
-        group_type_index?: (number | null) | undefined;
-        /**
-         * Operator for feature flag dependency evaluation.
-         *
-         * * `flag_evaluates_to` - flag_evaluates_to
-         */
-        operator: FeatureFlagFilterPropertyFlagEvaluatesSchemaOperatorEnum;
-        /**
-         * Value to compare flag evaluation against.
-         */
-        value: unknown;
-    };
-    export type FeatureFlagFilterPropertySchema =
-        | FeatureFlagFilterPropertyGenericSchema
-        | FeatureFlagFilterPropertyExistsSchema
-        | FeatureFlagFilterPropertyDateSchema
-        | FeatureFlagFilterPropertySemverSchema
-        | FeatureFlagFilterPropertyMultiContainsSchema
-        | FeatureFlagFilterPropertyCohortInSchema
-        | FeatureFlagFilterPropertyFlagEvaluatesSchema;
-    export type FeatureFlagConditionGroupSchema = Partial<{
-        properties: Array<FeatureFlagFilterPropertySchema>;
-        rollout_percentage: number;
-        variant: string | null;
-        aggregation_group_type_index: number | null;
-        description: string | null;
-    }>;
-    /**
-     * A holdout group — a stable slice of users excluded from experiment exposure.
-     */
-    export type ExperimentHoldout = {
-        id: number;
-        /**
-         * Human-readable name for the holdout group.
-         */
-        name: string;
-        /**
-         * A holdout group — a stable slice of users excluded from experiment exposure.
-         */
-        description?: (string | null) | undefined;
-        /**
-         * A holdout group — a stable slice of users excluded from experiment exposure.
-         */
-        filters?: Array<FeatureFlagConditionGroupSchema> | undefined;
-        created_by: UserBasic & unknown;
-        created_at: string;
-        updated_at: string;
+    export type _ExperimentHoldoutView = {
         /**
          * The effective access level the user has for this object
          */
         user_access_level: string | null;
+        id: number;
+        name: string;
+        description: string | null;
+        filters: unknown;
+        created_by: UserBasic & unknown;
+        created_at: string;
+        updated_at: string;
     };
     export type ExperimentParameters = Partial<{
         minimum_detectable_effect: number | null;
@@ -11633,7 +11356,7 @@ export namespace Schemas {
          * leaner ``ExperimentBasicSerializer`` instead.
          */
         feature_flag_rule_id?: (string | null) | undefined;
-        holdout: ExperimentHoldout & unknown;
+        holdout: _ExperimentHoldoutView & unknown;
         /**
          * Full experiment representation for the detail, create, and update endpoints.
          *
@@ -12177,7 +11900,7 @@ export namespace Schemas {
          * Experiment write payload. Identical to Experiment, plus the writable `feature_flag` config input.
          */
         feature_flag_rule_id?: (string | null) | undefined;
-        holdout: ExperimentHoldout & unknown;
+        holdout: _ExperimentHoldoutView & unknown;
         /**
          * Experiment write payload. Identical to Experiment, plus the writable `feature_flag` config input.
          */
@@ -13000,6 +12723,274 @@ export namespace Schemas {
          */
         is_eligible_for_experiment: boolean;
     };
+    /**
+     * * `cohort` - cohort
+     * * `person` - person
+     * * `group` - group
+     */
+    export type PropertyGroupTypeEnum = "cohort" | "person" | "group";
+    /**
+     * * `exact` - exact
+     * * `is_not` - is_not
+     * * `icontains` - icontains
+     * * `not_icontains` - not_icontains
+     * * `starts_with` - starts_with
+     * * `not_starts_with` - not_starts_with
+     * * `ends_with` - ends_with
+     * * `not_ends_with` - not_ends_with
+     * * `regex` - regex
+     * * `not_regex` - not_regex
+     * * `gt` - gt
+     * * `gte` - gte
+     * * `lt` - lt
+     * * `lte` - lte
+     */
+    export type FeatureFlagFilterPropertyGenericSchemaOperatorEnum =
+        | "exact"
+        | "is_not"
+        | "icontains"
+        | "not_icontains"
+        | "starts_with"
+        | "not_starts_with"
+        | "ends_with"
+        | "not_ends_with"
+        | "regex"
+        | "not_regex"
+        | "gt"
+        | "gte"
+        | "lt"
+        | "lte";
+    export type FeatureFlagFilterPropertyGenericSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        type?: PropertyGroupTypeEnum | undefined;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Comparison value for the property filter. Supports strings, numbers, booleans, and arrays.
+         */
+        value: unknown;
+        /**
+         * Operator used to compare the property value.
+         *
+         * * `exact` - exact
+         * * `is_not` - is_not
+         * * `icontains` - icontains
+         * * `not_icontains` - not_icontains
+         * * `starts_with` - starts_with
+         * * `not_starts_with` - not_starts_with
+         * * `ends_with` - ends_with
+         * * `not_ends_with` - not_ends_with
+         * * `regex` - regex
+         * * `not_regex` - not_regex
+         * * `gt` - gt
+         * * `gte` - gte
+         * * `lt` - lt
+         * * `lte` - lte
+         */
+        operator: FeatureFlagFilterPropertyGenericSchemaOperatorEnum;
+    };
+    export type FeatureFlagFilterPropertyExistsSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        type?: PropertyGroupTypeEnum | undefined;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Existence operator.
+         *
+         * * `is_set` - is_set
+         * * `is_not_set` - is_not_set
+         */
+        operator: ExistenceOperatorEnum;
+        value?: unknown | undefined;
+    };
+    export type FeatureFlagFilterPropertyDateSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        type?: PropertyGroupTypeEnum | undefined;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Date comparison operator.
+         *
+         * * `is_date_exact` - is_date_exact
+         * * `is_date_after` - is_date_after
+         * * `is_date_before` - is_date_before
+         */
+        operator: DateOperatorEnum;
+        /**
+         * Date value in ISO format or relative date expression.
+         */
+        value: string;
+    };
+    /**
+     * * `semver_eq` - semver_eq
+     * * `semver_neq` - semver_neq
+     * * `semver_gt` - semver_gt
+     * * `semver_gte` - semver_gte
+     * * `semver_lt` - semver_lt
+     * * `semver_lte` - semver_lte
+     * * `semver_tilde` - semver_tilde
+     * * `semver_caret` - semver_caret
+     * * `semver_wildcard` - semver_wildcard
+     */
+    export type SemverOperatorEnum =
+        | "semver_eq"
+        | "semver_neq"
+        | "semver_gt"
+        | "semver_gte"
+        | "semver_lt"
+        | "semver_lte"
+        | "semver_tilde"
+        | "semver_caret"
+        | "semver_wildcard";
+    export type FeatureFlagFilterPropertySemverSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        type?: PropertyGroupTypeEnum | undefined;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Semantic version comparison operator.
+         *
+         * * `semver_eq` - semver_eq
+         * * `semver_neq` - semver_neq
+         * * `semver_gt` - semver_gt
+         * * `semver_gte` - semver_gte
+         * * `semver_lt` - semver_lt
+         * * `semver_lte` - semver_lte
+         * * `semver_tilde` - semver_tilde
+         * * `semver_caret` - semver_caret
+         * * `semver_wildcard` - semver_wildcard
+         */
+        operator: SemverOperatorEnum;
+        /**
+         * Semantic version string.
+         */
+        value: string;
+    };
+    /**
+     * * `icontains_multi` - icontains_multi
+     * * `not_icontains_multi` - not_icontains_multi
+     */
+    export type FeatureFlagFilterPropertyMultiContainsSchemaOperatorEnum =
+        | "icontains_multi"
+        | "not_icontains_multi";
+    export type FeatureFlagFilterPropertyMultiContainsSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        type?: PropertyGroupTypeEnum | undefined;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Multi-contains operator.
+         *
+         * * `icontains_multi` - icontains_multi
+         * * `not_icontains_multi` - not_icontains_multi
+         */
+        operator: FeatureFlagFilterPropertyMultiContainsSchemaOperatorEnum;
+        /**
+         * List of strings to evaluate against.
+         */
+        value: Array<string>;
+    };
+    /**
+     * * `cohort` - cohort
+     */
+    export type FeatureFlagFilterPropertyCohortInSchemaTypeEnum = "cohort";
+    /**
+     * * `in` - in
+     * * `not_in` - not_in
+     */
+    export type FeatureFlagFilterPropertyCohortInSchemaOperatorEnum =
+        | "in"
+        | "not_in";
+    export type FeatureFlagFilterPropertyCohortInSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        /**
+         * Cohort property type required for in/not_in operators.
+         *
+         * * `cohort` - cohort
+         */
+        type: FeatureFlagFilterPropertyCohortInSchemaTypeEnum;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Membership operator for cohort properties.
+         *
+         * * `in` - in
+         * * `not_in` - not_in
+         */
+        operator: FeatureFlagFilterPropertyCohortInSchemaOperatorEnum;
+        /**
+         * Cohort comparison value (single or list, depending on usage).
+         */
+        value: unknown;
+        cohort_deleted?: boolean | undefined;
+        cohort_missing?: boolean | undefined;
+    };
+    /**
+     * * `flag` - flag
+     */
+    export type FeatureFlagFilterPropertyFlagEvaluatesSchemaTypeEnum = "flag";
+    /**
+     * * `flag_evaluates_to` - flag_evaluates_to
+     */
+    export type FeatureFlagFilterPropertyFlagEvaluatesSchemaOperatorEnum =
+        "flag_evaluates_to";
+    export type FeatureFlagFilterPropertyFlagEvaluatesSchema = {
+        /**
+         * Property key used in this feature flag condition.
+         */
+        key: string;
+        /**
+         * Flag property type required for flag dependency checks.
+         *
+         * * `flag` - flag
+         */
+        type: FeatureFlagFilterPropertyFlagEvaluatesSchemaTypeEnum;
+        cohort_name?: (string | null) | undefined;
+        group_type_index?: (number | null) | undefined;
+        /**
+         * Operator for feature flag dependency evaluation.
+         *
+         * * `flag_evaluates_to` - flag_evaluates_to
+         */
+        operator: FeatureFlagFilterPropertyFlagEvaluatesSchemaOperatorEnum;
+        /**
+         * Value to compare flag evaluation against.
+         */
+        value: unknown;
+    };
+    export type FeatureFlagFilterPropertySchema =
+        | FeatureFlagFilterPropertyGenericSchema
+        | FeatureFlagFilterPropertyExistsSchema
+        | FeatureFlagFilterPropertyDateSchema
+        | FeatureFlagFilterPropertySemverSchema
+        | FeatureFlagFilterPropertyMultiContainsSchema
+        | FeatureFlagFilterPropertyCohortInSchema
+        | FeatureFlagFilterPropertyFlagEvaluatesSchema;
+    export type FeatureFlagConditionGroupSchema = Partial<{
+        properties: Array<FeatureFlagFilterPropertySchema>;
+        rollout_percentage: number;
+        variant: string | null;
+        aggregation_group_type_index: number | null;
+        description: string | null;
+    }>;
     export type FeatureFlagMultivariateVariantSchema = {
         /**
          * Unique key for this variant.
@@ -15841,7 +15832,7 @@ export namespace Schemas {
          */
         name: string;
         /**
-         * Full URL of the project on the other PostHog instance.
+         * Full URL of the project on the other Hoggium instance.
          */
         url: string;
     };
@@ -15919,7 +15910,7 @@ export namespace Schemas {
          */
         ip_restrictions_warning: string | null;
         /**
-         * Projects on other PostHog instances, such as another cloud region, shown in the project switcher. Set by PostHog staff.
+         * Projects on other Hoggium instances, such as another cloud region, shown in the project switcher. Set by Hoggium staff.
          */
         external_project_links: Array<OrganizationExternalProjectLink>;
     };
@@ -16352,7 +16343,7 @@ export namespace Schemas {
         preview_available?: boolean | undefined;
     };
     /**
-     * Response shape for a task creator, mirroring core ``UserBasicSerializer`` output.
+     * Response shape for a `created_by` user — mirrors core `UserBasicSerializer` output.
      */
     export type TaskUserBasicInfo = {
         id: number;
@@ -16362,15 +16353,15 @@ export namespace Schemas {
         last_name: string;
         email: string;
         /**
-         * Response shape for a task creator, mirroring core ``UserBasicSerializer`` output.
+         * Response shape for a `created_by` user — mirrors core `UserBasicSerializer` output.
          */
         is_email_verified?: (boolean | null) | undefined;
         /**
-         * Response shape for a task creator, mirroring core ``UserBasicSerializer`` output.
+         * Response shape for a `created_by` user — mirrors core `UserBasicSerializer` output.
          */
         hedgehog_config?: (Record<string, unknown> | null) | undefined;
         /**
-         * Response shape for a task creator, mirroring core ``UserBasicSerializer`` output.
+         * Response shape for a `created_by` user — mirrors core `UserBasicSerializer` output.
          */
         role_at_organization?: (string | null) | undefined;
     };
@@ -17151,7 +17142,7 @@ export namespace Schemas {
         feature_flag_key: string;
         feature_flag: ExperimentFeatureFlagInput;
         feature_flag_rule_id: string | null;
-        holdout: ExperimentHoldout & unknown;
+        holdout: _ExperimentHoldoutView & unknown;
         holdout_id: number | null;
         exposure_cohort: number | null;
         parameters: ExperimentParameters | null;
@@ -18451,7 +18442,7 @@ export namespace Schemas {
          */
         flag_calls_only_in_flag_evaluations: boolean;
         /**
-         * Host the PostHog SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted.
+         * Host the SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted.
          */
         api_host: string;
         /**

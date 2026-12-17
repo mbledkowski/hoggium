@@ -9,33 +9,6 @@
  */
 import * as zod from 'zod'
 
-/**
- * ViewSet for organization-level integrations.
- *
- * Provides access to integrations that are scoped to the entire organization
- * (vs. project-level integrations). Examples include Vercel, AWS Marketplace, etc.
- *
- * Creation is handled by the integration installation flows
- * (e.g., Vercel marketplace installation). Users can disconnect integrations
- * via the DELETE endpoint.
- */
-export const IntegrationsEnvironmentMappingPartialUpdateBody = /* @__PURE__ */ zod.object({
-    production: zod
-        .number()
-        .optional()
-        .describe('ID of the Hoggium project that receives the Vercel production environment.'),
-    preview: zod
-        .number()
-        .optional()
-        .describe('ID of the Hoggium project for the Vercel preview environment. Defaults to the production project.'),
-    development: zod
-        .number()
-        .optional()
-        .describe(
-            'ID of the Hoggium project for the Vercel development environment. Defaults to the production project.'
-        ),
-})
-
 export const roleExternalReferencesCreateBodyProviderMax = 32
 
 export const roleExternalReferencesCreateBodyProviderOrganizationIdMax = 255

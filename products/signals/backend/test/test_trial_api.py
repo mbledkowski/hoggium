@@ -1,6 +1,7 @@
 from contextlib import AbstractContextManager
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 from uuid import uuid4
 
 from posthog.test.base import APIBaseTest
@@ -61,7 +62,14 @@ class TestTrialAPI(APIBaseTest):
                 "products.signals.backend.trial.billing.TrialBilling.status",
                 return_value=TrialBillingStatus(ready=True, continuation=continuation),
             ),
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=False),
+            patch(
+                "products.signals.backend.trial.billing.quota_limiting",
+                SimpleNamespace(
+                    is_team_limited=lambda *args: False,
+                    QuotaResource=SimpleNamespace(SIGNALS_SPEND_CREDITS="signals_spend_credits"),
+                    QuotaLimitingCaches=SimpleNamespace(QUOTA_LIMITER_CACHE_KEY="quota-limiter"),
+                ),
+            ),
         ):
             response = self.client.get(self.url)
         assert response.status_code == 200, response.content
@@ -415,11 +423,13 @@ class TestTrialAPI(APIBaseTest):
                 }
             ],
         }
+        manager = Mock()
+        manager.get_billing_read_only.return_value = customer
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
             patch(
-                "ee.billing.billing_manager.BillingManager.get_billing_read_only",
-                return_value=customer,
+                "products.signals.backend.trial.billing.billing_manager",
+                SimpleNamespace(BillingManager=Mock(return_value=manager)),
             ),
         ):
             offer = self.client.get(self.url).json()

@@ -88,8 +88,6 @@ def requested_model_switch(
         strip_context_blocks,
     )
 
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-
     # The composer puts page context in front of the person's text. The context is not an
     # instruction, and its untrusted part can hold any text, so the classifier never reads it.
     text = strip_context_blocks(message)
@@ -132,7 +130,7 @@ def requested_model_switch(
             ai_product="posthog_ai",
             properties={"posthog_ai_feature": "model_override"},
             distinct_id=distinct_id,
-            privacy_mode=is_privacy_mode_enabled(team),
+            privacy_mode=False,
         ),
     )
     _remember(key, override)

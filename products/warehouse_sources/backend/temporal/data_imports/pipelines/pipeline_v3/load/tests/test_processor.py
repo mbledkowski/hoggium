@@ -630,10 +630,6 @@ class TestMarkJobCompleted:
         "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.run_completion.ExternalDataJob.objects"
     )
     @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.run_completion.finish_row_tracking",
-        new_callable=AsyncMock,
-    )
-    @patch(
         "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.cursor_promotion.ExternalDataSchema.objects"
     )
     @patch(
@@ -649,7 +645,6 @@ class TestMarkJobCompleted:
         resume_error: Exception | None,
         mock_update: MagicMock,
         mock_schema_objects: MagicMock,
-        mock_finish_row_tracking: AsyncMock,
         mock_job_objects: MagicMock,
         mock_release: MagicMock,
         mock_transaction: MagicMock,
@@ -679,7 +674,6 @@ class TestMarkJobCompleted:
         else:
             schema.promote_staged_incremental_values.assert_not_called()
         if resulting_status == "Failed":
-            mock_finish_row_tracking.assert_not_awaited()
             mock_resume.assert_not_called()
         else:
             mock_resume.assert_called_once_with("schema-1", 1, "job-1")
@@ -693,10 +687,6 @@ class TestMarkJobCompleted:
         "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.run_completion.release_v3_pipeline_lock"
     )
     @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.run_completion.finish_row_tracking",
-        new_callable=AsyncMock,
-    )
-    @patch(
         "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.cursor_promotion.ExternalDataSchema.objects"
     )
     @patch(
@@ -706,7 +696,6 @@ class TestMarkJobCompleted:
         self,
         mock_update: MagicMock,
         mock_schema_objects: MagicMock,
-        mock_finish_row_tracking: AsyncMock,
         mock_release: MagicMock,
         mock_transaction: MagicMock,
     ) -> None:
@@ -723,7 +712,6 @@ class TestMarkJobCompleted:
         with pytest.raises(RuntimeError, match="db error"):
             mark_job_completed(self._make_signal())
 
-        mock_finish_row_tracking.assert_not_awaited()
         mock_release.assert_not_called()
 
     @parameterized.expand(
@@ -741,7 +729,6 @@ class TestMarkJobCompleted:
     @patch(f"{_RUN_COMPLETION}.transaction")
     @patch(f"{_RUN_COMPLETION}.release_v3_pipeline_lock")
     @patch(f"{_RUN_COMPLETION}.ExternalDataJob.objects")
-    @patch(f"{_RUN_COMPLETION}.finish_row_tracking", new_callable=AsyncMock)
     @patch(f"{_CURSOR_PROMOTION}.ExternalDataSchema.objects")
     @patch(f"{_RUN_COMPLETION}.update_external_job_status")
     def test_deletes_webhook_files_only_when_a_webhook_job_completes(
@@ -754,7 +741,6 @@ class TestMarkJobCompleted:
         deleted_attempt: int | None,
         mock_update: MagicMock,
         _schema_objects: MagicMock,
-        _finish_row_tracking: AsyncMock,
         mock_job_objects: MagicMock,
         mock_release: MagicMock,
         _transaction: MagicMock,
@@ -1294,7 +1280,6 @@ class TestStagedCursorWaitsForTheFinalBatch:
                 f"{_TRIGGERS}.trigger_ducklake_register_data_imports",
             ):
                 stack.enter_context(patch(target))
-            stack.enter_context(patch(f"{_RUN_COMPLETION}.finish_row_tracking", new_callable=AsyncMock))
             stack.enter_context(
                 patch(
                     f"{_RUN_COMPLETION}.run_post_load_operations",

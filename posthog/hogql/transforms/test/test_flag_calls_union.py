@@ -15,7 +15,6 @@ from posthog.test.base import (
     _create_event,
     _create_flag_evaluations,
     _create_person,
-    cleanup_materialized_columns,
     flush_persons_and_events,
 )
 from unittest.mock import patch
@@ -24,13 +23,7 @@ from django.test import SimpleTestCase, override_settings
 
 from parameterized import param, parameterized
 
-from posthog.schema import (
-    HogQLQueryModifiers,
-    InCohortVia,
-    InlineCohortCalculation,
-    MaterializationMode,
-    PersonsOnEventsMode,
-)
+from posthog.schema import HogQLQueryModifiers, InCohortVia, InlineCohortCalculation, PersonsOnEventsMode
 
 from posthog.hogql import ast
 from posthog.hogql.constants import HogQLGlobalSettings
@@ -69,8 +62,6 @@ from products.data_tools.backend.models.join import DataWarehouseJoin
 from products.event_definitions.backend.models.property_definition import PropertyDefinition
 from products.feature_flags.backend.facade.enums import FlagEvaluationsMode
 from products.feature_flags.backend.models.organization_feature_flags_config import OrganizationFeatureFlagsConfig
-
-from ee.clickhouse.materialized_columns.columns import materialize
 
 MIXED = "event IN ('$pageview', '$feature_flag_called')"
 SESSION_ID = "0190a8d1-3f7a-7b00-8000-000000000001"
@@ -991,25 +982,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
                 True,
                 mode=ONLY,
             ),
-            # Mode 1 keeps a materialized property on events, so mode 2 shows which columns the union can read.
-            param(
-                "property_in_a_string_materialized_column_on_mode_2",
-                f"SELECT properties.probe FROM events WHERE {MIXED}",
-                True,
-                True,
-                mode=ONLY,
-                column_type="Nullable(String)",
-            ),
-            # Each branch reads the property from JSON, so the typed column never reaches the UNION ALL.
-            param(
-                "typed_materialized_column_on_the_native_events_schema_on_mode_2",
-                f"SELECT properties.probe FROM events WHERE {MIXED}",
-                True,
-                True,
-                mode=ONLY,
-                column_type="Nullable(Float64)",
-                new_events_schema=True,
-            ),
             # Each branch serializes the key in the SELECT and in the copied filter with functions HogQL can print.
             param(
                 "serialized_property_on_the_native_events_schema_on_mode_2",
@@ -1020,14 +992,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
                 mode=ONLY,
                 new_events_schema=True,
             ),
-            param(
-                "typed_materialized_column_with_materialization_disabled",
-                f"SELECT properties.probe FROM events WHERE {MIXED}",
-                True,
-                True,
-                column_type="Nullable(Float64)",
-                modifiers=HogQLQueryModifiers(materializationMode=MaterializationMode.DISABLED),
-            ),
         ]
     )
     def test_union_reads_the_scans_phase_1_leaves_on_events(
@@ -1037,14 +1001,10 @@ class TestReadFlagCallsWithUnion(BaseTest):
         union: bool,
         expected_union: bool,
         mode: FlagEvaluationsMode = READ,
-        column_type: str | None = None,
         new_events_schema: bool | None = None,
         modifiers: HogQLQueryModifiers | None = None,
         persons_on_events: PersonsOnEventsMode | None = None,
     ):
-        if column_type is not None:
-            self.addCleanup(cleanup_materialized_columns)
-            materialize("events", "probe", is_nullable=True, column_type=column_type)
         sql = self._sql(
             query,
             union=union,
@@ -1101,12 +1061,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
                 f"SELECT properties.a.b, properties.a___b FROM events WHERE {MIXED}",
                 "properties.a.b and properties.a___b",
             ),
-            param(
-                "property_in_a_typed_materialized_column",
-                f"SELECT properties.probe FROM events WHERE {MIXED}",
-                "probe, which events stores in a Nullable\\(Float64\\) column",
-                typed_column=True,
-            ),
         ]
     )
     def test_mode_1_reads_events_and_mode_2_raises_when_the_union_cannot_read_a_mixed_scan(
@@ -1115,11 +1069,7 @@ class TestReadFlagCallsWithUnion(BaseTest):
         query: str,
         reason: str,
         warehouse_join: bool = False,
-        typed_column: bool = False,
     ):
-        if typed_column:
-            self.addCleanup(cleanup_materialized_columns)
-            materialize("events", "probe", is_nullable=True, column_type="Nullable(Float64)")
         if warehouse_join:
             # Joined on persons, it reaches events as a join that compares `person.properties.email`, not its key.
             DataWarehouseJoin.objects.create(
@@ -1132,13 +1082,9 @@ class TestReadFlagCallsWithUnion(BaseTest):
             )
         persons_on_events = PersonsOnEventsMode.PERSON_ID_OVERRIDE_PROPERTIES_ON_EVENTS
 
-        # The native events schema reads every property from JSON, so only the legacy schema reads a typed column.
-        new_events_schema = False if typed_column else None
-        assert "UNION ALL" not in self._sql(
-            query, persons_on_events=persons_on_events, new_events_schema=new_events_schema
-        )
+        assert "UNION ALL" not in self._sql(query, persons_on_events=persons_on_events)
         with pytest.raises(QueryError, match=reason):
-            self._sql(query, mode=ONLY, persons_on_events=persons_on_events, new_events_schema=new_events_schema)
+            self._sql(query, mode=ONLY, persons_on_events=persons_on_events)
 
     @parameterized.expand(
         [
@@ -1637,47 +1583,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
 
     @parameterized.expand(
         [
-            ("outer_query_names_no_flag_calls", "SELECT count() FROM events WHERE person_id IN COHORT {cohort}"),
-            (
-                "outer_query_excludes_flag_calls",
-                "SELECT count() FROM events WHERE event != '$feature_flag_called' AND person_id IN COHORT {cohort}",
-            ),
-            (
-                "outer_query_swapped_by_phase_1",
-                "SELECT count() FROM events WHERE event = '$feature_flag_called' AND person_id IN COHORT {cohort}",
-            ),
-            (
-                "left_join_cohort",
-                "SELECT count() FROM events WHERE person_id IN COHORT {cohort}",
-                InCohortVia.LEFTJOIN,
-            ),
-        ]
-    )
-    def test_mode_2_raises_when_an_inline_cohort_reads_a_field_the_union_cannot_supply(
-        self, _name: str, outer_query: str, via: InCohortVia | None = None
-    ):
-        self.addCleanup(cleanup_materialized_columns)
-        materialize("events", "probe", is_nullable=True, column_type="Nullable(Float64)")
-        cohort = _performed_flag_call_cohort(self.team, "probe-flag")
-        cohort_query = parse_select(
-            "SELECT person_id AS id FROM events WHERE event = '$feature_flag_called' "
-            "AND properties.probe > 1 GROUP BY person_id"
-        )
-
-        with (
-            patch("posthog.hogql_queries.hogql_cohort_query.HogQLCohortQuery.get_query", return_value=cohort_query),
-            pytest.raises(QueryError, match="probe, which events stores in a Nullable"),
-        ):
-            self._sql(
-                outer_query.format(cohort=cohort.pk),
-                mode=ONLY,
-                inline_cohorts=True,
-                in_cohort_via=via,
-                new_events_schema=False,
-            )
-
-    @parameterized.expand(
-        [
             ("flag_calls_only", "SELECT count() FROM events SAMPLE 0.1 WHERE event = '$feature_flag_called'"),
             (
                 "flag_calls_only_next_to_a_join",
@@ -1760,15 +1665,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
                 None,
             ),
             (
-                "negated_person_filter_becomes_an_exclusion",
-                f"SELECT count() FROM events WHERE {MIXED} AND person.properties.mykey != 'x'",
-                PersonsOnEventsMode.DISABLED,
-                {"negatedPersonFiltersNotIn": True},
-                "notIn(events__pdi.person_id, (SELECT persons.id",
-                "ifNull(notEquals(events__pdi__person.",
-                None,
-            ),
-            (
                 "limit_caps_the_scan_before_the_left_join",
                 f"SELECT e.event, p.id FROM events AS e LEFT JOIN persons AS p ON e.person_id = p.id WHERE {E_MIXED} "
                 "LIMIT 10",
@@ -1790,10 +1686,6 @@ class TestReadFlagCallsWithUnion(BaseTest):
         not_pushed: str | None,
         union_pushed: str | None,
     ):
-        self.addCleanup(cleanup_materialized_columns)
-        materialize("events", "mykey")
-        materialize("person", "mykey")
-
         for union in (False, True):
             sql = self._sql(
                 query, union=union, persons_on_events=persons_on_events, modifiers=HogQLQueryModifiers(**modifiers)
@@ -1808,6 +1700,19 @@ class TestReadFlagCallsWithUnion(BaseTest):
                     sql.index("globalIn(raw_sessions.session_id_v7") : sql.index("AS events__session")
                 ]
                 assert UNION_EXPANSION in sessions_subquery
+
+    @parameterized.expand([("events", False), ("union", True)])
+    def test_negated_unmaterialized_person_filter_keeps_the_join(self, _name: str, union: bool) -> None:
+        sql = self._sql(
+            f"SELECT count() FROM events WHERE {MIXED} AND person.properties.mykey != 'x'",
+            union=union,
+            persons_on_events=PersonsOnEventsMode.DISABLED,
+            modifiers=HogQLQueryModifiers(negatedPersonFiltersNotIn=True),
+        )
+
+        assert (UNION_EXPANSION in sql) == union
+        assert " AS events__pdi__person ON" in sql
+        assert "where_optimization" not in sql
 
     @parameterized.expand(
         [
@@ -2221,13 +2126,13 @@ class TestFlagCallsUnionRows(ClickhouseTestMixin, APIBaseTest):
                 "negatedPersonFiltersNotIn",
             ),
             param(
-                "negated_person_filters_under_person_id_pushdown",
+                "negated_unmaterialized_person_filters_under_person_id_pushdown",
                 f"SELECT distinct_id, event FROM events WHERE {MIXED} AND person.properties.email != 'r@x.com' "
                 "ORDER BY timestamp, distinct_id",
                 PersonsOnEventsMode.PERSON_ID_OVERRIDE_PROPERTIES_JOINED,
                 "negatedPersonFiltersNotIn",
                 shared_modifiers={"personIdPushdown": True},
-                pushed_sql="where_optimization",
+                excluded_sql="where_optimization",
             ),
             (
                 "session_id_pushdown",
@@ -2252,17 +2157,16 @@ class TestFlagCallsUnionRows(ClickhouseTestMixin, APIBaseTest):
         poe: PersonsOnEventsMode,
         modifier: str,
         shared_modifiers: dict[str, Any] | None = None,
-        pushed_sql: str | None = None,
-    ):
-        self.addCleanup(cleanup_materialized_columns)
-        materialize("person", "email")
-
+        excluded_sql: str | None = None,
+    ) -> None:
         pushed = self._run(query, READ, poe, **{**(shared_modifiers or {}), modifier: True})
         flat = self._run(query, READ, poe, **{**(shared_modifiers or {}), modifier: False}).results
 
         assert len(pushed.results) >= 2
         assert sorted(map(str, pushed.results)) == sorted(map(str, flat))
-        assert pushed_sql is None or pushed_sql in (pushed.clickhouse or "")
+        if excluded_sql is not None:
+            assert pushed.clickhouse is not None
+            assert excluded_sql not in pushed.clickhouse
 
     @parameterized.expand(
         [
@@ -2404,12 +2308,7 @@ class TestFlagCallsUnionRows(ClickhouseTestMixin, APIBaseTest):
 
         assert response.results == [(7,)]
 
-    @parameterized.expand([("json",), ("materialized",)])
-    def test_keyless_flag_calls_come_from_events(self, read: str):
-        # A materialized $feature_flag column reads an empty string as missing.
-        if read == "materialized":
-            self.addCleanup(cleanup_materialized_columns)
-            materialize("events", "$feature_flag")
+    def test_keyless_flag_calls_come_from_events(self):
         response = self._run(
             f"SELECT distinct_id FROM events WHERE {MIXED} AND event = '$feature_flag_called' "
             "AND timestamp >= now() - INTERVAL 5 DAY ORDER BY distinct_id",

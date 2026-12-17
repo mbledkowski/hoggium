@@ -54,8 +54,8 @@ _SCHEDULE_LOOKUP_TIMEOUT = dt.timedelta(seconds=10)
 _STALE_CAPTURE_FLOOR = dt.timedelta(hours=2)
 _STALE_CAPTURE_INTERVALS = 3
 
-# Markers that report a lost slot or publication. A recreated slot resolves them. Billing and a
-# customer-owned slot's lag have causes of their own, so their markers stay.
+# Markers that report a lost slot or publication. A recreated slot resolves them. A
+# customer-owned slot's lag has a cause of its own, so its marker stays.
 _SLOT_LOSS_REASONS = (
     AUTO_DROPPED_LAG_REASON,
     CDCErrorCategory.SLOT_MISSING.value,
@@ -187,11 +187,10 @@ def _capture_is_stale(syncing_tables: typing.Sequence[ExternalDataSchema], now: 
 def tables_wait_for_repair(source: ExternalDataSource) -> bool:
     """Whether a broken marker holds this source's CDC table schedules paused, for Repair CDC to unpause.
 
-    A marker set with `pause=False` leaves the schedules running, so it does not count: self-managed
-    critical lag, and a billing stop that kept the slot. A lost slot found after capture stopped is
-    marked without a pause too, but still counts, because a restored schedule would recreate the slot and
-    resnapshot without a person. A table with sync off counts, because every path that lifts a marker
-    lifts it from those tables too.
+    A marker set with `pause=False` leaves the schedules running, so self-managed critical lag does
+    not count. A lost slot found after capture stopped is marked without a pause too, but still
+    counts, because a restored schedule would recreate the slot and resnapshot without a person. A
+    table with sync off counts, because every path that lifts a marker lifts it from those tables too.
     """
     return (
         ExternalDataSchema.objects.filter(
@@ -202,7 +201,6 @@ def tables_wait_for_repair(source: ExternalDataSource) -> bool:
         )
         .exclude(deleted=True)
         .exclude(sync_type_config__cdc_broken__reason=SELF_MANAGED_LAG_REASON)
-        .exclude(sync_type_config__cdc_broken__has_key="slot_kept")
         .exists()
     )
 
@@ -370,7 +368,7 @@ def _pause_schedules(source: ExternalDataSource, cdc_schemas: list[ExternalDataS
     except Exception:
         log.warning("cdc_broken_pause_schedule_failed", exc_info=True)
     # A table's schedule would otherwise keep firing against a source with no slot, and every tick
-    # would record a failed or billing-blocked job until someone repairs the source.
+    # would record a failed job until someone repairs the source.
     for schema in cdc_schemas:
         try:
             pause_external_data_schedule(str(schema.id))

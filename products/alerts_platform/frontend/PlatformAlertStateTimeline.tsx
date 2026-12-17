@@ -9,7 +9,7 @@ import { cn } from 'lib/utils/css-classes'
 import { shortTimeZone } from 'lib/utils/timezones'
 
 import {
-    BillingAlertConfigurationStateEnumApi as PlatformAlertStateApi,
+    PlatformAlertStateEnumApi as PlatformAlertStateApi,
     PlatformAlertStateIntervalApi,
 } from './generated/api.schemas'
 import { STATUS_LABELS } from './platformAlertFormat'

@@ -40,8 +40,6 @@ products/session_replay/backend/queries
 posthog/clickhouse/test
 posthog/query_scan/test/test_stub_printing.py
 posthog/temporal/ai_observability/trace_summarization/tests/test_workflow.py
-ee/clickhouse
-ee/hogai/tools/execute_sql/test
 products/ai_observability/backend/tests/logic/clustering
 products/ai_observability/backend/tests/logic/diagnostics
 products/ai_observability/backend/tests/logic/evaluations

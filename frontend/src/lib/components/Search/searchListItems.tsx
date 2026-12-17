@@ -3,8 +3,8 @@ import { router } from 'kea-router'
 import { IconClock, IconDownload, IconLeave, IconNotification, IconSupport, IconTerminal } from '@posthog/icons'
 
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
-import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
-import { getProductAccessDisabledReason } from 'lib/utils/accessControlUtils'
+import { isDevelopmentBuild, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
+import { getProductAccessDisabledReason, isProductSceneVisible } from 'lib/utils/accessControlUtils'
 import { isFileSystemImportShown, isFileSystemSearchTabShown } from 'lib/utils/fileSystemImportFlags'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { PLACEHOLDER_HREF } from 'lib/utils/navigateToHref'
@@ -329,7 +329,7 @@ export const productSearchItems = (
         category: 'tools',
         featureFlags,
         sceneViews,
-        extraItems: APP_PRODUCT_ITEMS.map((item) => withLastViewed(item, sceneViews)),
+        extraItems: APP_PRODUCT_ITEMS.filter(isProductSceneVisible).map((item) => withLastViewed(item, sceneViews)),
     })
 }
 
@@ -382,7 +382,7 @@ export const peopleSearchItems = (groupItems: FileSystemImport[], sceneViews: Sc
     )
 
 export const healthSearchItems = (sceneViews: SceneViews): SearchItem[] =>
-    HEALTH_ITEMS.map((item) => withLastViewed(item, sceneViews))
+    HEALTH_ITEMS.filter(isProductSceneVisible).map((item) => withLastViewed(item, sceneViews))
 
 export const actionSearchItems = (toggleTerminal: (() => void) | null): SearchItem[] => [
     ...(toggleTerminal ? [terminalItem(toggleTerminal)] : []),
@@ -437,6 +437,7 @@ const settingSearchTerms = (setting: SettingsSectionSummary['settings'][number])
 // Overview and the restricted state it renders first.
 const isSectionShown = (section: SettingsSectionSummary, gates: SettingsGates): boolean =>
     !section.hideFromNavigation &&
+    (!section.proprietaryOnly || gates.proprietaryFeaturesAvailable || isDevelopmentBuild()) &&
     gates.isFlagEnabled(section.flag) &&
     (section.id !== 'organization-integrations' || gates.hasOrganizationIntegrations) &&
     (section.id !== 'organization-billing' || !!gates.billingEntryUrl)

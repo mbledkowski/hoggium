@@ -23,32 +23,8 @@ Before starting, verify the SDK paths are accessible. Run `ls` on each path:
 
 If any path is empty or doesn't exist, ask the user: "I need the path to [SDK repo] on your machine. Where is it located?"
 
-Once you have all paths, ask the user if they'd like to save them for future sessions by adding to `.claude/settings.local.json`:
-
-```json
-{
-  "env": {
-    "POSTHOG_JS_PATH": "/path/to/posthog-js",
-    "POSTHOG_IOS_PATH": "/path/to/posthog-ios",
-    "POSTHOG_ANDROID_PATH": "/path/to/posthog-android",
-    "POSTHOG_FLUTTER_PATH": "/path/to/posthog-flutter"
-  },
-  "permissions": {
-    "allow": [
-      "Read(/path/to/posthog-js/**)",
-      "Read(/path/to/posthog-ios/**)",
-      "Read(/path/to/posthog-android/**)",
-      "Read(/path/to/posthog-flutter/**)",
-      "Grep(/path/to/posthog-js/**)",
-      "Grep(/path/to/posthog-ios/**)",
-      "Grep(/path/to/posthog-android/**)",
-      "Grep(/path/to/posthog-flutter/**)"
-    ]
-  }
-}
-```
-
-**Note:** The `Read` and `Grep` permissions grant Claude access to these external SDK repositories without prompting each time.
+To reuse these paths across sessions, set the variables in your shell environment or in personal harness settings outside the repository.
+Grant read access to the SDK checkouts in the harness if it requires approval.
 
 ## Using SDK Paths in Commands
 

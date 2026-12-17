@@ -69,7 +69,7 @@ const SupportMessageOverride = (): JSX.Element | null => {
 // Table shown to free users on Help panel, instead of email button
 export function SidePanelSupport(): JSX.Element {
     const { preflight } = useValues(preflightLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     useValues(userLogic)
     const { openSidePanel, closeSidePanel } = useActions(sidePanelStateLogic)
     const { billing, billingLoading } = useValues(billingLogic)
@@ -77,7 +77,7 @@ export function SidePanelSupport(): JSX.Element {
     const { canAccessTickets, canCreateTicket, myTicketsUrl } = useValues(sidepanelTicketsLogic)
 
     const isCloudOrDev = preflight?.cloud || process.env.NODE_ENV === 'development'
-    const showMaxAI = isCloudOrDev
+    const showMaxAI = isCloudOrDev && aiChatRenderable
     const isBillingLoaded = !billingLoading && billing !== undefined
     const showTickets = isCloudOrDev && canAccessTickets
 

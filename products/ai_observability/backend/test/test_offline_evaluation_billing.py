@@ -1,11 +1,9 @@
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from itertools import batched
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import time_machine
-from unittest.mock import patch
 
 from django.db import DatabaseError, connection
 from django.test import TestCase
@@ -22,8 +20,6 @@ from posthog.utils import DayRange
 
 from products.ai_observability.backend.models.offline_evaluations import OfflineEvaluationUsageLedger
 from products.ai_observability.backend.offline_evaluation_billing import get_offline_evaluation_usage
-
-from ee.billing.quota_limiting import _aggregate_quota_usage, _iter_quota_organizations, update_all_orgs_billing_quotas
 
 
 @time_machine.travel("2026-10-31T12:00:00Z", tick=False)
@@ -106,42 +102,7 @@ class TestOfflineEvaluationBilling(TestCase):
         self.assertEqual(usage, {})
         reports = {report.organization_id: report for report in iter_org_reports(defaultdict(dict), self.ctx, {})}
         self.assertNotIn(str(self.organization.id), reports)
-        self.assertEqual(list(_iter_quota_organizations([], usage)), [])
-        quotas = _aggregate_quota_usage([], defaultdict(dict), offline_usage=usage)
-        self.assertEqual(quotas.usage, {})
         self.assertEqual(OfflineEvaluationUsageLedger.objects.unscoped().get().quantity, 30)
-
-    @parameterized.expand([(1,), (2,)])
-    def test_offline_quota_organizations_survive_closed_server_cursors(self, batch_size: int) -> None:
-        historical_organizations = [self.organization, Organization.objects.create(), Organization.objects.create()]
-        for organization in historical_organizations:
-            self.team.organization = organization
-            self.team.save(update_fields=["organization"])
-            self.record(self.team, 10)
-        self.team.organization = self.other_organization
-        self.team.save(update_fields=["organization"])
-        self.record(self.team, 7)
-        usage = get_offline_evaluation_usage(self.period.start, self.period.end)
-
-        organizations: list[tuple[UUID, list[int]]] = []
-        with (
-            patch.dict(connection.settings_dict, DISABLE_SERVER_SIDE_CURSORS=False),
-            patch("ee.billing.quota_limiting.QUOTA_ORGANIZATION_BATCH_SIZE", batch_size),
-        ):
-            for batch in batched(
-                _iter_quota_organizations([self.team, self.other_team], usage), batch_size, strict=False
-            ):
-                with connection.cursor() as cursor:
-                    cursor.execute("CLOSE ALL")
-                organizations.extend((organization.id, [team.id for team in teams]) for organization, teams in batch)
-
-        self.assertEqual(
-            organizations,
-            [
-                (self.other_organization.id, [self.team.id, self.other_team.id]),
-                *[(organization.id, []) for organization in sorted(historical_organizations, key=lambda org: org.id)],
-            ],
-        )
 
     def test_grouped_query_cost_does_not_grow_with_upload_count(self) -> None:
         for _ in range(20):
@@ -206,8 +167,8 @@ class TestOfflineEvaluationBilling(TestCase):
         self.assertEqual(get_offline_evaluation_usage(self.period.start, self.period.end), {})
         self.assertEqual(OfflineEvaluationUsageLedger.objects.unscoped().get().quantity, 30)
 
-    @parameterized.expand([("celery",), ("temporal",), ("analytics",), ("quota",)])
-    def test_ledger_failure_prevents_incomplete_reports_and_quota_updates(self, path: str) -> None:
+    @parameterized.expand([("celery",), ("temporal",), ("analytics",)])
+    def test_ledger_failure_prevents_incomplete_reports(self, path: str) -> None:
         self.organization.usage = {"llm_events": {"usage": 50, "todays_usage": 30, "limit": 100}}
         self.organization.save(update_fields=["usage"])
 
@@ -226,9 +187,7 @@ class TestOfflineEvaluationBilling(TestCase):
                 _get_all_org_reports(period=self.period)
             elif path == "temporal":
                 list(iter_org_reports(defaultdict(dict), self.ctx, {}))
-            elif path == "analytics":
-                _get_all_ai_observability_reports(period=self.period)
             else:
-                update_all_orgs_billing_quotas()
+                _get_all_ai_observability_reports(period=self.period)
         self.organization.refresh_from_db()
         self.assertEqual(self.organization.usage["llm_events"], {"usage": 50, "todays_usage": 30, "limit": 100})

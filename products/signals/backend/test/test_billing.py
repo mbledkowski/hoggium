@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import time_machine
@@ -12,7 +12,6 @@ from django.utils import timezone
 from parameterized import parameterized
 
 from posthog.models import Organization, Team
-from posthog.models.organization import OrganizationUsageInfo
 from posthog.tasks.usage_report import get_teams_with_signals_spend_credits_used_in_period
 
 from products.signals.backend.artefact_schemas import TASK_RUN_TYPE_IMPLEMENTATION, TASK_RUN_TYPE_RESEARCH
@@ -35,6 +34,7 @@ from products.signals.backend.models import (
     SignalScoutRun,
     SignalSpend,
 )
+from products.signals.backend.quota import self_driving_limit_name
 from products.signals.backend.scout_harness.lazy_seed import HARNESS_SEEDED_BY, _compute_row_hash
 from products.signals.backend.spend import (
     complete_signal_pipeline,
@@ -48,16 +48,6 @@ from products.signals.backend.spend_billing import (
     scout_skill_spend_exempt,
 )
 from products.skills.backend.models.skills import LLMSkill
-
-from ee.billing.quota_limiting import (
-    QuotaLimitingCaches,
-    QuotaResource,
-    list_limited_team_attributes,
-    org_quota_limited_until,
-    self_driving_quota_resource,
-    set_org_usage_summary,
-    update_all_orgs_billing_quotas,
-)
 
 if TYPE_CHECKING:
     from products.tasks.backend.models import (
@@ -661,13 +651,7 @@ class TestSpendBasedBilling(BaseTest):
         assert dict(get_signals_spend_billing_credits_by_team(_at(10), _at(10))) == {}
 
     @parameterized.expand([(kind,) for kind in SignalSpend.Kind.values])
-    def test_quota_refresh_counts_running_and_settled_spend_once_before_daily_reporting(self, kind: str) -> None:
-        self.organization.usage = {
-            "signals_spend_credits": {"usage": 90, "todays_usage": 0, "limit": 100, "billing_start_date": "2026-06-10"},
-            "period": ["2026-06-01T00:00:00Z", "2026-07-01T00:00:00Z"],
-        }
-        self.organization.customer_trust_scores = {}
-        self.organization.save()
+    def test_running_and_settled_spend_count_separately_before_daily_reporting(self, kind: str) -> None:
         signal_id = str(uuid4())
         with time_machine.travel(_at(9), tick=False):
             report = _make_report(self.team)
@@ -696,15 +680,8 @@ class TestSpendBasedBilling(BaseTest):
                 if finalized:
                     spend.finalized_at = _at(10)
                     spend.save(update_fields=["finalized_at"])
-                update_all_orgs_billing_quotas()
-                self.organization.refresh_from_db()
-                assert self.organization.usage is not None
-                assert self.organization.usage["signals_spend_credits"]["usage"] == 90
-                assert self.organization.usage["signals_spend_credits"]["todays_usage"] == 20
-                assert self.team.api_token in list_limited_team_attributes(
-                    QuotaResource.SIGNALS_SPEND_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
-                )
                 assert self._day(10) == ({self.team.id: 20} if finalized else {})
+                assert dict(get_signals_spend_quota_credits_by_team(_at(10, 0), _at(11, 0))) == {self.team.id: 20}
         mark_report_billing_exempt(report, SignalReport.BillingExemptReason.POSTHOG_SYSTEM)
         assert self._day(10) == {self.team.id: 20}
         with time_machine.travel(_at(11), tick=False):
@@ -909,34 +886,6 @@ class TestSpendBasedBilling(BaseTest):
         assert self._day(10) == {self.team.id: 10}
         assert self._day(11) == {}
 
-    @parameterized.expand(
-        [
-            (None, QuotaResource.SIGNALS_CREDITS),
-            ("2026-06-20", QuotaResource.SIGNALS_CREDITS),
-            ("2026-06-10", QuotaResource.SIGNALS_SPEND_CREDITS),
-        ]
-    )
-    @time_machine.travel(_at(11), tick=False)
-    def test_billing_response_selects_active_meter(self, cutoff: str | None, expected: QuotaResource) -> None:
-        self.organization.usage = {"signals_spend_credits": {"billing_start_date": "2026-06-10", "limit": 20}}
-        spend_usage: dict[str, int | str] = {"usage": 25, "limit": 20}
-        if cutoff:
-            spend_usage["billing_start_date"] = cutoff
-        set_org_usage_summary(
-            self.organization,
-            cast(
-                OrganizationUsageInfo,
-                {
-                    "signals_spend_credits": spend_usage,
-                    "signals_credits": {"usage": 4500, "limit": 3000},
-                    "period": [_at(1, 0).isoformat(), _at(30, 0).isoformat()],
-                },
-            ),
-        )
-        assert self_driving_quota_resource(self.organization) == expected
-        for resource in (QuotaResource.SIGNALS_CREDITS, QuotaResource.SIGNALS_SPEND_CREDITS):
-            assert bool(org_quota_limited_until(self.organization, resource, [])) == (resource == expected)
-
     def test_distinct_meters_use_billing_cutoff_and_run_age(self) -> None:
         self.organization.usage = {"signals_spend_credits": {"billing_start_date": "2026-06-10", "limit": 1000}}
         self.organization.save(update_fields=["usage"])
@@ -968,12 +917,9 @@ class TestSpendBasedBilling(BaseTest):
 
     @parameterized.expand([("missing", {}), ("default_plan", {"usage": 0, "limit": 0})])
     def test_unenrolled_org_reports_only_legacy_usage(self, _name: str, spend_usage: dict) -> None:
-        set_org_usage_summary(
-            self.organization,
-            cast(OrganizationUsageInfo, {"signals_spend_credits": spend_usage, "events": {"usage": 12, "limit": 100}}),
-        )
+        self.organization.usage = {"signals_spend_credits": spend_usage, "events": {"usage": 12, "limit": 100}}
         self.organization.save(update_fields=["usage"])
-        assert self_driving_quota_resource(self.organization) == QuotaResource.SIGNALS_CREDITS
+        assert self_driving_limit_name(self.team) == "pull request limit"
         assert self.organization.usage is not None
         assert self.organization.usage["events"]["usage"] == 12
         with time_machine.travel(_at(10), tick=False):

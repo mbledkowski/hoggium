@@ -8,11 +8,11 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import posthog from 'lib/posthog-typed'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { HogQLQueryResponse, NodeKind } from '~/queries/schema/schema-general'
 
 import type { FeatureFlagsSet } from '../../../../frontend/src/lib/logic/featureFlagLogic'

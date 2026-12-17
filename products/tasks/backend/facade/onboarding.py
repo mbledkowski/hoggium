@@ -75,12 +75,8 @@ def _started_session_id(team_id: int, user_id: int) -> UUID | None:
 
 
 def company_domain_from(email: str) -> str | None:
-    if not settings.EE_AVAILABLE:
-        return None
-    from ee.billing.salesforce_enrichment.constants import PERSONAL_EMAIL_DOMAINS  # noqa: PLC0415
-
     domain = email_domain(email.strip().lower())
-    if not domain or domain in PERSONAL_EMAIL_DOMAINS:
+    if not domain or domain in {"gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com"}:
         return None
     return normalize_target(domain)
 

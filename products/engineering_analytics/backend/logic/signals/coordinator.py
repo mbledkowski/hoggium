@@ -12,11 +12,11 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 import structlog
-import posthoganalytics
 from temporalio import activity, workflow
 from temporalio.common import RetryPolicy
 
 from posthog.models.team import Team
+from posthog.ph_client import feature_enabled_or_false
 from posthog.sync import database_sync_to_async
 from posthog.temporal.common.base import PostHogWorkflow
 
@@ -56,15 +56,13 @@ def _rollout_flag_enabled(team: Team, user: "User") -> bool:
     # synthetic distinct_id.
     org_id = str(team.organization_id)
     project_id = str(team.id)
-    return bool(
-        posthoganalytics.feature_enabled(
-            ENGINEERING_ANALYTICS_FEATURE_FLAG,
-            user.distinct_id or str(user.uuid),
-            groups={"organization": org_id, "project": project_id},
-            group_properties={"organization": {"id": org_id}, "project": {"id": project_id}},
-            only_evaluate_locally=False,
-            send_feature_flag_events=False,
-        )
+    return feature_enabled_or_false(
+        ENGINEERING_ANALYTICS_FEATURE_FLAG,
+        user.distinct_id or str(user.uuid),
+        groups={"organization": org_id, "project": project_id},
+        group_properties={"organization": {"id": org_id}, "project": {"id": project_id}},
+        only_evaluate_locally=False,
+        send_feature_flag_events=False,
     )
 
 

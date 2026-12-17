@@ -11,8 +11,7 @@ description: >
   sync must never replace.
   Points to the linters (`hogli lint:workflows`, actionlint) that enforce the
   mechanical rules.
-  Not for debugging red CI (use debugging-ci-failures) or wiring a new secret
-  end to end (use managing-github-actions-secrets).
+  Not for debugging red CI (use debugging-ci-failures).
 ---
 
 # Authoring CI workflows

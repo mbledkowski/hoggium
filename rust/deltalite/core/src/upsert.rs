@@ -197,7 +197,7 @@ pub enum PruneStrategy {
 }
 
 impl PruneStrategy {
-    /// Static label for metrics; never allocate for metric labels (rust/CLAUDE.md).
+    /// Static label for metrics; never allocate for metric labels (rust/AGENTS.md).
     pub fn as_str(&self) -> &'static str {
         match self {
             PruneStrategy::None => "none",
@@ -869,7 +869,7 @@ pub async fn upsert_cached_with_state(
     let strategy = opts.prune_strategy.as_str();
     let result = upsert_with_relax(table, source_batches, source_schema, opts, relax_cache).await;
 
-    // Static label values only -- no per-call allocation (rust/CLAUDE.md).
+    // Static label values only -- no per-call allocation (rust/AGENTS.md).
     histogram!("deltalite_upsert_duration_seconds").record(started.elapsed().as_secs_f64());
     match &result {
         Ok((stats, _)) => {

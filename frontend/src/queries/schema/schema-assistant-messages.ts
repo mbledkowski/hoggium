@@ -452,7 +452,6 @@ export type ApprovalCardUIStatus = ApprovalDecisionStatus | 'approving' | 'rejec
 
 export type AssistantTool =
     | 'search_session_recordings'
-    | 'create_ai_trace_parser'
     | 'fix_hogql_query'
     | 'create_hog_transformation_function'
     | 'create_hog_function_filters'
@@ -496,7 +495,6 @@ export type AssistantTool =
     | 'finalize_plan'
     | 'call_mcp_server'
     | 'search_llm_traces'
-    | 'run_hog_eval_test'
     | 'list_llm_skills'
     | 'get_llm_skill'
     | 'get_llm_skill_file'

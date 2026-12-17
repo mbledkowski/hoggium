@@ -79,7 +79,7 @@ struct EndpointState {
     in_flight: Arc<AtomicUsize>,
     /// Pre-formatted address used as the `endpoint` metric label. Built once
     /// when the endpoint is added so the routing path clones an `Arc` instead
-    /// of allocating a fresh `String` per selection (see `rust/CLAUDE.md`).
+    /// of allocating a fresh `String` per selection (see `rust/AGENTS.md`).
     endpoint_label: Arc<str>,
     // Endpoints that DNS no longer reports are marked draining. The mux is
     // closed so in-flight waiters reroute, and the endpoint is evicted once

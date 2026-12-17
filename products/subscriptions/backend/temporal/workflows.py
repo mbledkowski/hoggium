@@ -3,11 +3,9 @@ import uuid
 import asyncio
 import datetime as dt
 import itertools
-from collections.abc import Callable, Coroutine
+from collections.abc import Coroutine
 from enum import StrEnum
 from typing import Any
-
-from django.conf import settings
 
 import temporalio.common
 import temporalio.workflow
@@ -69,7 +67,6 @@ from products.subscriptions.backend.temporal.types import (
     DueSubscription,
     ExportAssetPreparationStatus,
     FetchDueSubscriptionsActivityInputs,
-    GenerateAIReportInputs,
     NoExportableInsightsErrorDetails,
     RecipientResult,
     ScheduleAllSubscriptionsWorkflowInputs,
@@ -78,21 +75,12 @@ from products.subscriptions.backend.temporal.types import (
     UpdateDeliveryRecordInputs,
 )
 
-# The AI report pipeline runs on ee.hogai, so its workflow and activity are registered only with the
-# enterprise package. Standard insight/dashboard deliveries never need it.
-AI_REPORTS_AVAILABLE = settings.EE_AVAILABLE
-if AI_REPORTS_AVAILABLE:
-    from products.subscriptions.backend.temporal.ai_subscription.activities import (  # noqa: PLC0415
-        generate_ai_subscription_report,
-    )
-
 
 class SubscriptionFailureStage(StrEnum):
     DELIVERY_RECORD = "delivery_record"
     VALIDATION = "validation"
     ASSET_PREPARATION = "asset_preparation"
     ASSET_GENERATION = "asset_generation"
-    REPORT_GENERATION = "report_generation"
     DELIVERY = "delivery"
     RECORD_UPDATE = "record_update"
     SCHEDULE_UPDATE = "schedule_update"
@@ -103,7 +91,6 @@ _FAILURE_STAGE_COMPONENT: dict[SubscriptionFailureStage, str] = {
     SubscriptionFailureStage.VALIDATION: "subscription_validation",
     SubscriptionFailureStage.ASSET_PREPARATION: "export_preparation",
     SubscriptionFailureStage.ASSET_GENERATION: SLO_FAILURE_COMPONENT_EXPORT_WORKER,
-    SubscriptionFailureStage.REPORT_GENERATION: "ai_report_generation",
     SubscriptionFailureStage.DELIVERY: "subscription_delivery",
     SubscriptionFailureStage.RECORD_UPDATE: "delivery_record",
     SubscriptionFailureStage.SCHEDULE_UPDATE: "subscription_schedule",
@@ -302,27 +289,16 @@ class ScheduleAllSubscriptionsWorkflow(PostHogWorkflow):
                     },
                 ),
             )
-            if sub.resource_type == AI_PROMPT_RESOURCE_TYPE and not AI_REPORTS_AVAILABLE:
-                # A row left behind by an instance that lost the enterprise package: nothing can
-                # deliver it, and starting its child would only fail the schedule run.
+            if sub.resource_type == AI_PROMPT_RESOURCE_TYPE:
                 temporalio.workflow.logger.info(
                     "process_subscription.ai_report_unavailable",
                     extra={"subscription_id": sub.subscription_id},
                 )
                 continue
-            # AI-prompt subs run a dedicated workflow; distinct child-ID prefixes keep the
-            # overlapping-duplicate guarantee per type.
-            workflow: Callable[..., Coroutine[Any, Any, None]]
-            if sub.resource_type == AI_PROMPT_RESOURCE_TYPE:
-                workflow = ProcessAISubscriptionWorkflow.run
-                child_id = f"process-ai-subscription-{sub.subscription_id}"
-            else:
-                workflow = ProcessSubscriptionWorkflow.run
-                child_id = f"process-subscription-{sub.subscription_id}"
             task = temporalio.workflow.execute_child_workflow(
-                workflow,
+                ProcessSubscriptionWorkflow.run,
                 tracked,
-                id=child_id,
+                id=f"process-subscription-{sub.subscription_id}",
                 parent_close_policy=temporalio.workflow.ParentClosePolicy.ABANDON,
                 execution_timeout=dt.timedelta(hours=2),
             )
@@ -700,220 +676,6 @@ class ProcessSubscriptionWorkflow(PostHogWorkflow):
             raise caught_error
 
 
-@temporalio.workflow.defn(name="process-ai-subscription")
-class ProcessAISubscriptionWorkflow(PostHogWorkflow):
-    """Scheduled delivery for AI-prompt subs: create-record -> validate -> generate (LLM) -> deliver.
-
-    The lifecycle scaffolding mirrors ProcessSubscriptionWorkflow (only the middle phase
-    differs); keep the two in sync. Not a shared base — Temporal workflow classes can't
-    share run-method control flow without sandbox-determinism risk.
-    """
-
-    @staticmethod
-    def parse_inputs(inputs: list[str]) -> TrackedSubscriptionInputs:
-        loaded = json.loads(inputs[0])
-        return TrackedSubscriptionInputs(**loaded)
-
-    @temporalio.workflow.run
-    async def run(self, inputs: TrackedSubscriptionInputs) -> None:
-        delivery_id: uuid.UUID | None = None
-        final_status = DeliveryStatus.SKIPPED
-        delivery_recipient_results: list[dict] = []
-        caught_error: BaseException | None = None
-        failure_stage = SubscriptionFailureStage.DELIVERY_RECORD
-        # Set when a delivered-but-degraded report should record a reason without an exception
-        # (every generated query failed). Falls through to update_delivery_record's error column.
-        generation_error: dict | None = None
-
-        try:
-            delivery_id = await temporalio.workflow.execute_activity(
-                create_delivery_record,
-                CreateDeliveryRecordInputs(
-                    subscription_id=inputs.subscription_id,
-                    team_id=inputs.team_id,
-                    trigger_type=inputs.trigger_type,
-                    scheduled_at=inputs.scheduled_at,
-                    temporal_workflow_id=temporalio.workflow.info().workflow_id,
-                    idempotency_key=str(temporalio.workflow.uuid4()),
-                ),
-                start_to_close_timeout=dt.timedelta(minutes=2),
-                retry_policy=SUBSCRIPTION_RECORD_LIFECYCLE_RETRY_POLICY,
-            )
-
-            # Up-front validation: already-disabled (idempotency redispatch) or a
-            # permanently broken target (e.g. unsupported target_type) auto-disables and
-            # short-circuits before any LLM cost.
-            failure_stage = SubscriptionFailureStage.VALIDATION
-            abort_info = await temporalio.workflow.execute_activity(
-                validate_subscription_for_delivery,
-                inputs.subscription_id,
-                start_to_close_timeout=dt.timedelta(minutes=1),
-                retry_policy=SUBSCRIPTION_VALIDATE_RETRY_POLICY,
-            )
-            if abort_info is not None:
-                # Just-disabled → FAILED with reason. Already-disabled (no failed_recipient)
-                # → SKIPPED default (idempotency redispatch). Matches ProcessSubscriptionWorkflow.
-                if abort_info.failed_recipient is not None:
-                    delivery_recipient_results = _to_recipient_dicts([abort_info.failed_recipient])
-                    final_status = DeliveryStatus.FAILED
-                return
-
-            # Phase 1: generate the report. Consent is gated inside, before any LLM cost.
-            # The markdown is persisted onto the delivery row (read back by delivery),
-            # never returned on the wire — it can exceed Temporal's ~2 MiB payload cap.
-            failure_stage = SubscriptionFailureStage.REPORT_GENERATION
-            generate_result = await temporalio.workflow.execute_activity(
-                generate_ai_subscription_report,
-                GenerateAIReportInputs(subscription_id=inputs.subscription_id, delivery_id=delivery_id),
-                start_to_close_timeout=dt.timedelta(minutes=10),
-                retry_policy=temporalio.common.RetryPolicy(
-                    initial_interval=dt.timedelta(seconds=30),
-                    maximum_interval=dt.timedelta(minutes=5),
-                    maximum_attempts=3,
-                ),
-            )
-            if inputs.slo:
-                inputs.slo.completion_properties["target_type"] = generate_result.target_type
-            if generate_result.aborted:
-                # Consent revoked or prompt invalid — generation already auto-disabled.
-                delivery_recipient_results = _to_recipient_dicts(generate_result.recipient_results)
-                final_status = DeliveryStatus.FAILED
-                return
-
-            if generate_result.skipped:
-                # Over AI-credit budget — generation rescheduled the sub past the credit reset and
-                # notified the owner. SKIPPED (not FAILED): the sub isn't broken, it resumes when
-                # credits reset; advance_next_delivery_date (finally) recomputes from the reschedule.
-                final_status = DeliveryStatus.SKIPPED
-                return
-
-            # Phase 2: ship the persisted report.
-            delivery_activity = (
-                deliver_subscription_v2
-                if temporalio.workflow.patched("subscription-delivery-campaign-v2")
-                else deliver_subscription
-            )
-            failure_stage = SubscriptionFailureStage.DELIVERY
-            deliver_result = await temporalio.workflow.execute_activity(
-                delivery_activity,
-                DeliverSubscriptionInputs(
-                    subscription_id=inputs.subscription_id,
-                    exported_asset_ids=[],
-                    total_insight_count=0,
-                    previous_target_value=inputs.previous_target_value,
-                    previous_value=(
-                        inputs.previous_target_value
-                        if inputs.previous_target_value is not None
-                        else inputs.previous_value
-                    ),
-                    invite_message=inputs.invite_message,
-                    delivery_id=delivery_id,
-                ),
-                start_to_close_timeout=SUBSCRIPTION_DELIVER_ATTEMPT_TIMEOUT,
-                retry_policy=SUBSCRIPTION_DELIVER_RETRY_POLICY,
-            )
-            delivery_recipient_results = _to_recipient_dicts(deliver_result.recipient_results)
-
-            # A report whose every generated query failed computed no metrics, so it records FAILED with
-            # the failure detail the delivery history surfaces on hover (see delivered_status). The report
-            # email already went out above (with the leading failure notice), so FAILED here means "empty
-            # report", not "not delivered" — recipient_results can still show successful sends. Partial
-            # failures stay COMPLETED; their per-query diagnostics live in content_snapshot for the viewer.
-            final_status, generation_error = generate_result.delivered_status()
-
-        except Exception as e:
-            # Preserve recipient outcomes carried in non-retryable delivery errors so the
-            # delivery history isn't empty on failure (matches ProcessSubscriptionWorkflow).
-            if isinstance(e, ActivityError) and isinstance(e.cause, ApplicationError):
-                details = e.cause.details
-                if details and isinstance(details[0], dict):
-                    recipient_results = details[0].get("recipient_results")
-                    if isinstance(recipient_results, list):
-                        delivery_recipient_results = recipient_results
-            _record_subscription_failure(inputs.slo, failure_stage, e)
-            caught_error = e
-            final_status = DeliveryStatus.FAILED
-
-        finally:
-            if delivery_id is not None:
-                try:
-                    await temporalio.workflow.execute_activity(
-                        update_delivery_record,
-                        UpdateDeliveryRecordInputs(
-                            delivery_id=delivery_id,
-                            status=final_status,
-                            recipient_results=delivery_recipient_results or None,
-                            error={"message": str(caught_error)[:500], "type": type(caught_error).__name__}
-                            if caught_error
-                            else generation_error,
-                            finished=True,
-                        ),
-                        start_to_close_timeout=dt.timedelta(minutes=2),
-                        retry_policy=SUBSCRIPTION_RECORD_LIFECYCLE_RETRY_POLICY,
-                    )
-                except Exception as update_error:
-                    temporalio.workflow.logger.exception(
-                        "update_delivery_record failed (delivery history is best-effort when a prior error exists)"
-                    )
-                    if caught_error is None:
-                        _record_subscription_failure(inputs.slo, SubscriptionFailureStage.RECORD_UPDATE, update_error)
-                        raise
-
-            if (
-                delivery_id is not None
-                and temporalio.workflow.patched("subscription-delivery-failure-notification-2026-08")
-                and caught_error is not None
-                and inputs.trigger_type == SubscriptionTriggerType.SCHEDULED
-            ):
-                try:
-                    await temporalio.workflow.execute_activity(
-                        notify_subscription_delivery_failure,
-                        args=[inputs.subscription_id, str(delivery_id)],
-                        start_to_close_timeout=dt.timedelta(minutes=2),
-                        retry_policy=SUBSCRIPTION_RECORD_LIFECYCLE_RETRY_POLICY,
-                    )
-                except Exception:
-                    temporalio.workflow.logger.exception(
-                        "process_ai_subscription.failure_notification_failed",
-                        extra={"subscription_id": inputs.subscription_id},
-                    )
-
-            # Advance schedule for scheduled deliveries even on failure — the activity
-            # no-ops when the subscription is disabled, so a just-auto-disabled sub
-            # doesn't get a misleading future delivery date.
-            if inputs.trigger_type == SubscriptionTriggerType.SCHEDULED:
-                try:
-                    await temporalio.workflow.execute_activity(
-                        advance_next_delivery_date,
-                        inputs.subscription_id,
-                        start_to_close_timeout=dt.timedelta(minutes=2),
-                        retry_policy=SUBSCRIPTION_RECORD_LIFECYCLE_RETRY_POLICY,
-                    )
-                except Exception as schedule_error:
-                    temporalio.workflow.logger.exception(
-                        "advance_next_delivery_date failed (schedule update is best-effort when a prior error exists)"
-                    )
-                    if caught_error is None:
-                        _record_subscription_failure(
-                            inputs.slo, SubscriptionFailureStage.SCHEDULE_UPDATE, schedule_error
-                        )
-                        raise
-
-            # Auto-disable aborts (consent revoked / prompt invalid) return normally rather
-            # than raising, so they record delivery status FAILED but keep the SLO outcome
-            # SUCCESS — a user-config terminal state is not a platform failure (matches the
-            # non-AI auto-disable convention). Genuine errors set caught_error and re-raise
-            # below; SloInterceptor maps the exception to a FAILURE outcome, same as
-            # ProcessSubscriptionWorkflow, so we don't set the outcome here.
-            if inputs.slo:
-                inputs.slo.completion_properties.setdefault("resource_type", AI_PROMPT_RESOURCE_TYPE)
-
-        # Re-raise after cleanup completes — Temporal blocks activity scheduling in the
-        # finally block while an exception is propagating.
-        if caught_error:
-            raise caught_error
-
-
 @temporalio.workflow.defn(name="handle-subscription-value-change")
 class HandleSubscriptionValueChangeWorkflow(PostHogWorkflow):
     @staticmethod
@@ -952,21 +714,12 @@ class HandleSubscriptionValueChangeWorkflow(PostHogWorkflow):
                 },
             ),
         )
-        # Route AI-prompt subs (test delivery / target change) to the AI workflow, same
-        # as the scheduler fan-out.
-        if inputs.resource_type == AI_PROMPT_RESOURCE_TYPE and not AI_REPORTS_AVAILABLE:
-            raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
-        child_workflow: Callable[..., Coroutine[Any, Any, None]]
         if inputs.resource_type == AI_PROMPT_RESOURCE_TYPE:
-            child_workflow = ProcessAISubscriptionWorkflow.run
-            child_id = f"process-ai-subscription-{inputs.trigger_type}-{inputs.subscription_id}"
-        else:
-            child_workflow = ProcessSubscriptionWorkflow.run
-            child_id = f"process-subscription-{inputs.trigger_type}-{inputs.subscription_id}"
+            raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
         await temporalio.workflow.execute_child_workflow(
-            child_workflow,
+            ProcessSubscriptionWorkflow.run,
             tracked,
-            id=child_id,
+            id=f"process-subscription-{inputs.trigger_type}-{inputs.subscription_id}",
             parent_close_policy=temporalio.workflow.ParentClosePolicy.ABANDON,
             execution_timeout=dt.timedelta(hours=2),
         )

@@ -2671,7 +2671,7 @@
   },
   {
     "pattern": "PostHogCrawler",
-    "name": "Hoggium Crawler",
+    "name": "PostHog Crawler",
     "category": "ai_crawler",
     "traffic_type": "AI Agent"
   },

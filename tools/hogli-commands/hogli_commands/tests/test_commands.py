@@ -254,7 +254,6 @@ class TestClassifyCommand:
             ("start:backend", [], "run-stack"),
             ("up", ["-d"], "run-stack"),
             ("docker:services:up", [], "run-stack"),
-            ("metabase:query", [], "other"),
             (None, [], "other"),
         ],
     )

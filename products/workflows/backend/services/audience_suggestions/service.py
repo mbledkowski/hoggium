@@ -1,21 +1,16 @@
 import uuid
-import threading
 import dataclasses
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from typing import Any
 
 from django.core.cache import cache
 
 import structlog
 
-from posthog.cloud_utils import is_cloud
 from posthog.errors import CH_TRANSIENT_ERRORS, InternalCHQueryError
 from posthog.exceptions import ClickHouseQueryMemoryLimitExceeded, ClickHouseQueryTimeOut
 from posthog.hogql_queries.utils.caller_context import map_in_caller_context
 from posthog.models import Team, User
-from posthog.ph_client import get_client
-from posthog.utils import get_instance_region
 
 from products.workflows.backend.facade.contracts import (
     AudienceSuggestion,
@@ -31,7 +26,6 @@ from products.workflows.backend.services.audience_suggestions.audience import (
 from products.workflows.backend.services.audience_suggestions.planner import AudienceIdea, suggest_audiences
 from products.workflows.backend.services.data_suggestions.builder import clean_copy
 from products.workflows.backend.services.data_suggestions.event_volume import weekly_counts
-from products.workflows.backend.services.data_suggestions.llm import is_privacy_mode_enabled
 from products.workflows.backend.services.data_suggestions.ranking import MIN_WEEKLY_COUNT, guess_stage
 
 logger = structlog.get_logger(__name__)
@@ -99,8 +93,7 @@ def run_audience_suggestions(*, team_id: int, user_id: int, lock_token: str) -> 
             return
         previous = _read_cache(team_id)
         try:
-            with _analytics_client() as analytics_client:
-                result = _suggest(team=team, user=user, lock_token=lock_token, analytics_client=analytics_client)
+            result = _suggest(team=team, user=user, lock_token=lock_token)
         except _COUNT_ERRORS:
             logger.warning("workflows.audience_suggestions.query_failed", team_id=team_id, exc_info=True)
             result = _UNAVAILABLE
@@ -128,7 +121,7 @@ def get_audience_suggestion(*, team: Team, suggestion_id: str) -> AudienceSugges
     return match
 
 
-def _suggest(*, team: Team, user: User, lock_token: str, analytics_client: Any) -> AudienceSuggestionsResult:
+def _suggest(*, team: Team, user: User, lock_token: str) -> AudienceSuggestionsResult:
     project_counts, activity = map_in_caller_context(
         lambda count: count(), [lambda: weekly_counts(team), lambda: _activity_counts_or_empty(team, user)]
     )
@@ -136,7 +129,7 @@ def _suggest(*, team: Team, user: User, lock_token: str, analytics_client: Any) 
     events = prompt_events(counts)
     if not events:
         return AudienceSuggestionsResult(status="ready", suggestions=())
-    ideas = suggest_audiences(team=team, user=user, events=events, analytics_client=analytics_client)
+    ideas = suggest_audiences(team=team, user=user, events=events)
     if not ideas:
         return _UNAVAILABLE
     drafts = [draft for idea in ideas if (draft := _draft(idea, counts)) is not None][:_MAX_IDEAS]
@@ -230,20 +223,7 @@ def _pick(suggestions: list[AudienceSuggestion]) -> tuple[AudienceSuggestion, ..
 def _unavailable_reason(team: Team) -> AudienceSuggestionsResult | None:
     if team.organization.is_ai_data_processing_approved is not True:
         return AudienceSuggestionsResult(status="ai_not_approved", suggestions=())
-    if is_privacy_mode_enabled(team):
-        return _UNAVAILABLE
     return None
-
-
-@contextmanager
-def _analytics_client() -> Iterator[Any]:
-    # Traces go to the deployment's own region, and a Celery task cannot rely on a background flush.
-    client = get_client(get_instance_region() or "US") if is_cloud() else None
-    try:
-        yield client
-    finally:
-        if client is not None:
-            threading.Thread(target=client.shutdown, daemon=True).start()
 
 
 def _cache_key(team_id: int) -> str:

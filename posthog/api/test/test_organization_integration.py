@@ -1,13 +1,7 @@
 from posthog.test.base import APIBaseTest
-from unittest.mock import patch
 
-from django.test import override_settings
-
-import responses
-from parameterized import parameterized
 from rest_framework import status
 
-from posthog.api.organization_integration import BillingDeauthorizationError
 from posthog.models.integration import Integration
 from posthog.models.organization import OrganizationMembership
 from posthog.models.organization_integration import OrganizationIntegration
@@ -137,77 +131,6 @@ class TestOrganizationIntegrationViewSet(APIBaseTest):
         self.assertFalse(OrganizationIntegration.objects.filter(id=self.integration_vercel.id).exists())
         self.assertFalse(Integration.objects.filter(id=team_integration.id).exists())
 
-    @parameterized.expand(
-        [
-            (
-                "open_invoices",
-                status.HTTP_409_CONFLICT,
-                "Cannot uninstall billing provider: 1 unpaid invoice must be resolved first.",
-                False,
-            ),
-            ("billing_failure", status.HTTP_502_BAD_GATEWAY, BillingDeauthorizationError.default_detail, True),
-        ]
-    )
-    def test_delete_org_integration_kept_when_billing_deauthorization_fails(
-        self, error_kind, expected_status, expected_detail, expect_captured
-    ):
-        from ee.billing.billing_manager import BillingServiceOpenInvoicesError
-
-        billing_error = (
-            BillingServiceOpenInvoicesError(expected_detail)
-            if error_kind == "open_invoices"
-            else RuntimeError("Billing service returned 500")
-        )
-
-        self.organization_membership.level = OrganizationMembership.Level.ADMIN
-        self.organization_membership.save()
-
-        # Marketplace installs omit type=connectable; that is what routes through delete_installation.
-        self.assertNotEqual(self.integration_vercel.config.get("type"), "connectable")
-
-        team_integration = Integration.objects.create(
-            team=self.team,
-            kind=Integration.IntegrationKind.VERCEL,
-            integration_id=str(self.team.id),
-            config={"type": "connectable"},
-        )
-
-        url = f"/api/organizations/{self.organization.id}/integrations/{self.integration_vercel.id}/"
-        with (
-            self.is_cloud(True),
-            patch(
-                "ee.vercel.integration.VercelIntegration.delete_installation",
-                side_effect=billing_error,
-            ) as mock_delete_installation,
-            patch("posthog.api.organization_integration.capture_exception") as mock_capture,
-        ):
-            response = self.client.delete(url)
-
-        self.assertEqual(response.status_code, expected_status)
-        self.assertEqual(response.json()["detail"], expected_detail)
-        mock_delete_installation.assert_called_once_with(self.integration_vercel.integration_id)
-        self.assertEqual(mock_capture.called, expect_captured)
-        # The local integration must survive so the UI disconnect can't sidestep the billing guard.
-        self.assertTrue(OrganizationIntegration.objects.filter(id=self.integration_vercel.id).exists())
-        self.assertTrue(Integration.objects.filter(id=team_integration.id).exists())
-
-    def test_delete_org_integration_skips_billing_off_cloud(self):
-        self.organization_membership.level = OrganizationMembership.Level.ADMIN
-        self.organization_membership.save()
-
-        url = f"/api/organizations/{self.organization.id}/integrations/{self.integration_vercel.id}/"
-        with (
-            self.is_cloud(False),
-            patch(
-                "ee.vercel.integration.VercelIntegration.delete_installation",
-                side_effect=RuntimeError("Billing service unreachable"),
-            ),
-        ):
-            response = self.client.delete(url)
-
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(OrganizationIntegration.objects.filter(id=self.integration_vercel.id).exists())
-
     def test_delete_organization_integration_unauthorized(self):
         self.client.logout()
 
@@ -250,27 +173,3 @@ class TestOrganizationIntegrationViewSet(APIBaseTest):
         response = self.client.patch(url, data)
 
         self.assertIn(response.status_code, (status.HTTP_403_FORBIDDEN, status.HTTP_405_METHOD_NOT_ALLOWED))
-
-    @override_settings(VERCEL_CLIENT_INTEGRATION_ID="client_id", VERCEL_CLIENT_INTEGRATION_SECRET="client_secret")
-    @responses.activate
-    def test_environment_mapping_is_unchanged_when_vercel_refuses_a_token(self):
-        self.organization_membership.level = OrganizationMembership.Level.ADMIN
-        self.organization_membership.save()
-        self.integration_vercel.config = {"type": "connectable", "environment_mapping": {"production": self.team.pk}}
-        self.integration_vercel.save()
-        responses.add(
-            responses.POST,
-            "https://api.vercel.com/v2/oauth/access_token",
-            status=400,
-            json={"error": {"code": "invalid_client", "message": "Integration disabled"}},
-        )
-
-        response = self.client.patch(
-            f"/api/organizations/{self.organization.id}/integrations/{self.integration_vercel.id}/environment-mapping/",
-            {"production": self.team.pk, "preview": self.team.pk},
-        )
-
-        assert response.status_code == status.HTTP_502_BAD_GATEWAY
-        self.integration_vercel.refresh_from_db()
-        assert self.integration_vercel.config["environment_mapping"] == {"production": self.team.pk}
-        assert not Integration.objects.filter(team=self.team, kind=Integration.IntegrationKind.VERCEL).exists()

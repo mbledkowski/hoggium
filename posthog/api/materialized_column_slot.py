@@ -15,30 +15,18 @@ from posthog.models import MaterializedColumnSlot, MaterializedColumnSlotState, 
 from posthog.models.activity_logging.activity_log import Change, Detail, log_activity
 from posthog.models.materialized_column_slots import MAX_SLOTS_PER_TEAM
 from posthog.permissions import IsStaffUserOrImpersonating
-from posthog.settings import EE_AVAILABLE
 
 from products.event_definitions.backend.models import PropertyDefinition
-
-if EE_AVAILABLE:
-    from ee.clickhouse.materialized_columns.columns import get_materialized_columns
 
 logger = structlog.get_logger(__name__)
 
 
 def get_auto_materialized_property_names() -> set[str]:
     """Get set of property names that are already auto-materialized by Hoggium."""
-    if not EE_AVAILABLE:
-        return set()
-
-    try:
-        materialized_columns = get_materialized_columns("events")
-        return {col.details.property_name for col in materialized_columns.values()}
-    except Exception as e:
-        logger.warning("Failed to get auto-materialized columns", error=str(e))
-        return set()
+    return set()
 
 
-class PropertyDefinitionSerializer(serializers.ModelSerializer):
+class MaterializedSlotPropertyDefinitionSerializer(serializers.ModelSerializer):
     class Meta:
         model = PropertyDefinition
         fields = ["id", "name", "property_type", "type"]
@@ -46,7 +34,9 @@ class PropertyDefinitionSerializer(serializers.ModelSerializer):
 
 
 class MaterializedColumnSlotSerializer(serializers.ModelSerializer):
-    property_definition_details = PropertyDefinitionSerializer(source="property_definition", read_only=True)
+    property_definition_details = MaterializedSlotPropertyDefinitionSerializer(
+        source="property_definition", read_only=True
+    )
 
     class Meta:
         model = MaterializedColumnSlot
@@ -129,7 +119,7 @@ class MaterializedColumnSlotViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSe
             and prop.name not in auto_materialized_property_names
         ]
 
-        return response.Response(PropertyDefinitionSerializer(filtered_properties, many=True).data)
+        return response.Response(MaterializedSlotPropertyDefinitionSerializer(filtered_properties, many=True).data)
 
     @action(methods=["GET"], detail=False)
     def auto_materialized(self, request, **kwargs):
@@ -138,34 +128,7 @@ class MaterializedColumnSlotViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSe
         These are managed by Hoggium's automatic materialization system and cannot be modified here.
         Uses the same cached function that HogQL uses for query rewriting.
         """
-        if not EE_AVAILABLE:
-            return response.Response([])
-
-        try:
-            # Get all auto-materialized columns using the cached function
-            # This is the same cache that HogQL uses (15 minute TTL with background refresh)
-            materialized_columns = get_materialized_columns("events")
-
-            # Only show properties column materialized columns (exclude person_properties)
-            results = []
-            for column in materialized_columns.values():
-                if column.details.table_column == "properties":
-                    results.append(
-                        {
-                            "column_name": column.name,
-                            "property_name": column.details.property_name,
-                            "table_column": column.details.table_column,
-                            "is_disabled": column.details.is_disabled,
-                            "is_nullable": column.is_nullable,
-                        }
-                    )
-
-            return response.Response(results)
-        except Exception as e:
-            logger.exception("Failed to get auto-materialized columns", error=str(e))
-            return response.Response(
-                {"error": "An internal error has occurred."}, status=http_status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        return response.Response([])
 
     def _validate_property_for_materialization(
         self,

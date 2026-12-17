@@ -1,6 +1,4 @@
-# Taken from: https://depot.dev/docs/container-builds/how-to-guides/optimal-dockerfiles/rust-dockerfile
 FROM rust:1.91-bookworm AS base
-# Note - sccache pinned due to problem with depot builds. See https://posthog.slack.com/archives/C0457KENW2E/p1768558484810999?thread_ts=1768497407.301109&cid=C0457KENW2E
 RUN cargo install --locked cargo-chef sccache@0.12.0
 ENV RUSTC_WRAPPER=sccache SCCACHE_LOG=debug SCCACHE_DIR=/sccache
 
@@ -125,19 +123,3 @@ USER nobody
 COPY --from=deploy-requirements /schema-requirements.json /app/schema-requirements.json
 COPY --from=builder /app/target/release/$BIN /usr/local/bin
 ENTRYPOINT ["/bin/sh", "-c", "/usr/local/bin/$BIN"]
-
-# Opt-in stage for jumphost images (see bin/rust-jumphost) — not used by
-# request-path services, which keep building the smaller `runtime` stage.
-FROM runtime AS runtime-jumphost
-
-USER root
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends redis-tools awscli && \
-    rm -rf /var/lib/apt/lists/*
-USER nobody
-
-# Keep the file's final stage equivalent to `runtime` so builds without an
-# explicit `--target` (e.g. canary-flags-enable.yml, ad-hoc `docker build`)
-# keep producing the minimal image instead of silently inheriting the larger
-# jumphost layer.
-FROM runtime AS default

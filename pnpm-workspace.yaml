@@ -30,7 +30,6 @@ packages:
     - services/credentials-service
     - services/oauth-proxy
     - services/mcp
-    - services/stripe-app
     - tools/*
     - '!tools/hedgebox-dummy'
     - rust/common/hogvm/node

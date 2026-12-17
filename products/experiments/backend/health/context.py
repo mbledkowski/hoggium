@@ -1,7 +1,7 @@
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from functools import reduce
 from operator import or_
@@ -30,7 +30,6 @@ from posthog.hogql.property import operator_is_negative
 
 from posthog.cloud_utils import is_cloud
 from posthog.dataclasses import frozen
-from posthog.exceptions_capture import capture_exception
 from posthog.models.activity_logging.activity_log import ActivityLog
 from posthog.models.team.team import Team
 
@@ -1084,36 +1083,8 @@ def _flag_called_after_end(experiment: Experiment) -> bool | None:
     return None if _flag_calls_unrecorded(experiment) else False
 
 
-# The exposure query reads the limits for its cache key, before it looks up a cached answer, so the default Redis timeout
-# would let a stalled Redis delay every exposure answer, cached ones included.
-_BILLING_LIMIT_READ_TIMEOUT_SECONDS = 0.25
-
-
 def load_billing_limits(team: Team) -> BillingLimits | None:
-    # Deferred because ee is optional, and the billing module imports the usage report stack. A build without ee has
-    # no billing limits.
-    try:
-        from ee.billing.quota_limiting import QuotaResource, get_team_limited_until  # noqa: PLC0415
-    except ImportError:
-        return BillingLimits(events_ends_at=None, feature_flags_ends_at=None)
-    events, feature_flags = QuotaResource.EVENTS.value, QuotaResource.FEATURE_FLAG_REQUESTS.value
-    try:
-        limited_until = get_team_limited_until(
-            team.api_token, (events, feature_flags), timeout_seconds=_BILLING_LIMIT_READ_TIMEOUT_SECONDS
-        )
-    except Exception as error:
-        # The exposure query reads the limits for its cache key, so a Redis error here would fail the exposure answer
-        # for a read that only explains a finding.
-        capture_exception(error)
-        return None
-    return BillingLimits(
-        events_ends_at=_limit_end(limited_until.get(events)),
-        feature_flags_ends_at=_limit_end(limited_until.get(feature_flags)),
-    )
-
-
-def _limit_end(score: float | None) -> datetime | None:
-    return None if score is None else datetime.fromtimestamp(score, tz=UTC)
+    return BillingLimits(events_ends_at=None, feature_flags_ends_at=None)
 
 
 def _other_experiments_on_flag(experiment: Experiment) -> tuple[ExperimentOnFlag, ...]:

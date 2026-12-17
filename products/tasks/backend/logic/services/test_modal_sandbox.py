@@ -354,7 +354,6 @@ class TestSelfDrivingWorkloadMapping:
         [
             (Task.OriginProduct.SIGNAL_REPORT, SandboxWorkload.SELF_DRIVING),
             (Task.OriginProduct.SIGNALS_SCOUT, SandboxWorkload.SELF_DRIVING),
-            (Task.OriginProduct.REVIEW_HOG, SandboxWorkload.SELF_DRIVING),
             (Task.OriginProduct.USER_CREATED, SandboxWorkload.DEFAULT),
             (Task.OriginProduct.SLACK, SandboxWorkload.DEFAULT),
             (Task.OriginProduct.LOOP, SandboxWorkload.DEFAULT),
@@ -378,7 +377,6 @@ class TestFullHistoryOriginProducts:
         [
             (Task.OriginProduct.SIGNAL_REPORT, True),
             (Task.OriginProduct.SIGNALS_SCOUT, True),
-            (Task.OriginProduct.REVIEW_HOG, False),
             (Task.OriginProduct.ERROR_TRACKING, False),
             (Task.OriginProduct.USER_CREATED, False),
             (None, False),

@@ -165,7 +165,7 @@ def redact_sensitive_url_segments(message: dict[str, Any]) -> dict[str, Any]:
     return message if redacted is properties else {**message, "properties": redacted}
 
 
-def _persisted_on_self_hosted(key: str) -> bool:
+def is_persisted_on_self_hosted(key: str) -> bool:
     # A self-hosted install has no flag service to evaluate against, so the operator turns flags on
     # with PERSISTED_FEATURE_FLAGS. The frontend already treats those keys as on, and the backend
     # must agree, or the UI calls endpoints that its flag check rejects.
@@ -183,7 +183,7 @@ def feature_enabled_or_false(
     disable_geoip: bool | None = None,
     device_id: str | None = None,
 ) -> bool:
-    if _persisted_on_self_hosted(key):
+    if is_persisted_on_self_hosted(key):
         return True
     return (
         posthoganalytics.feature_enabled(
@@ -216,7 +216,7 @@ def get_feature_flag_or_none(
     Local evaluation cannot read stored person properties, so a flag with person-property
     conditions needs `person_properties` passed here, or those conditions fall through and the
     result diverges from what /flags gives the browser for the same person."""
-    if _persisted_on_self_hosted(key):
+    if is_persisted_on_self_hosted(key):
         return True
     try:
         # The library annotates the return as Optional[FeatureFlag], but at runtime a plain

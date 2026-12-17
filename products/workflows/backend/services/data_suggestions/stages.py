@@ -56,6 +56,7 @@ def classify_event_stages(*, team_id: int, event_names: Sequence[str]) -> dict[s
             distinct_id=team_distinct_id(team_id),
             properties={"ai_feature": "data_suggestion_stages"},
             timeout=_TIMEOUT_SECONDS,
+            privacy_mode=True,
         )
     except SystemOneNotConfigured as error:
         raise StageClassificationFailed() from error

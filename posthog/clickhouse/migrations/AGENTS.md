@@ -1,68 +1,40 @@
-PostHog ClickHouse setup
+# ClickHouse migrations
 
-# Cluster setup
+## Cluster setup
 
-## Environments
+Three environments run the same roles and schema and differ only in size: development, US production, EU production. A migration targets a role in `NodeRole`, never a count.
 
-There are 3 environments: Development, US Production, and EU Production. All three run the same
-roles and the same schema, and differ only in size, so a migration targets a role in `NodeRole` and
-never a count.
+Clusters per environment:
 
-## Clusters
+- `posthog` (main, `NodeRole.DATA`) - sharded, multiple replicas per shard. Holds sharded tables and `Distributed` read tables the app queries.
+- Satellites - `ai_events`, `aux`, `batch_exports`, `endpoints`, `logs`, `metrics`, `sessions`, `ops`. Each is one shard with multiple replicas and owns one product area. `aux` holds general product pre-aggregates.
+- Ingestion nodes - `ingestion-events`, `ingestion-medium`, `ingestion-small`, `ingestion-apm`, `ingestion-metrics`. Stateless, one shard per node, no replicas.
 
-Every environment runs one main cluster plus the same satellites and ingestion nodes.
+Shard/replica counts change over time. Never depend on them; read `system.clusters` when you need the shape.
 
-- Main cluster (`posthog`) — sharded, several shards, multiple replicas per shard. Holds the
-  sharded tables and the `Distributed` read tables the app queries, including those in front of
-  satellite tables.
-- Satellites — `ai_events`, `aux`, `batch_exports`, `endpoints`, `logs`, `metrics`, `sessions`, `ops`. Each is
-  a single shard with multiple replicas, and owns the tables for one product area, including rollups
-  of that data. `aux` holds general product pre-aggregates (see "Satellite storage with a main-cluster
-  read table" below).
-- Ingestion nodes — `ingestion-events`, `ingestion-medium`, `ingestion-small`, `ingestion-apm`, `ingestion-metrics`.
-  Stateless, one shard per node, no replicas. See Ingestion nodes below.
+### Verify against live clusters
 
-Shard and replica counts differ per environment and change over time, so nothing in a migration may
-depend on them. Read `system.clusters` when you need the current shape.
+The repo can trail the clusters. Before choosing `node_roles` for a new table, use the ClickHouse MCP to check dev, prod-us and prod-eu: where comparable tables live, which satellite tables the main cluster reads through `Distributed` tables, and that the new table names are unused. See the [Housekeeper MCP runbook](https://runbooks.posthog.com/services/clickhouse/concepts/housekeeper-mcp).
 
-## Verify against the live clusters
+When precedents disagree, follow the newest migration for that table family and confirm it matches all three environments. A layout only some environments still run is mid-migration, not a pattern to copy. State the chosen cluster and the migration/check behind it in the PR description.
 
-The repo can trail the clusters: older migrations, the HCL `local` layers and shared helpers may
-describe a layout that some environments have already moved away from. Before choosing `node_roles`
-for a new table, use the ClickHouse MCP to check each of dev, prod-us and prod-eu: where comparable
-tables live, which satellite tables the main cluster reads through `Distributed` tables, and that the
-new table names are unused. See the [Housekeeper MCP runbook](https://runbooks.posthog.com/services/clickhouse/concepts/housekeeper-mcp) for setup and usage.
+### Ingestion nodes
 
-When precedents disagree, follow the newest migration for that table family and confirm it matches
-all three environments. A layout that only some environments still run is mid-migration, not a
-pattern to copy. State the chosen cluster, and the migration or check behind it, in the PR description.
+Ingestion nodes ingest Kafka data into a ClickHouse shard:
 
-## Ingestion nodes
+1. Create a writable `Distributed` table.
+2. Create a Kafka-engine table.
+3. Create a materialized view that reads Kafka and writes to the writable table.
 
-It ingests data from Kafka to a proper ClickHouse shard.
-Ingestion nodes are part of the extended ClickHouse cluster
+For a non-sharded destination, pick one node for the `Distributed` table.
 
-The way this is done:
+`NodeRole.INGESTION_METRICS` runs the same pattern for metrics: Kafka -> `Null` input table -> materialized views -> writable `Distributed` tables -> metrics4 storage tables on the `metrics` cluster (`NodeRole.METRICS`). In cloud, a metrics4 change targets those two roles. Migrations 0376 and 0379 removed metrics4 from `ingestion-apm` and `logs` in cloud; local stacks still run it there, so a metrics4 change also targets `INGESTION_APM` and `LOGS`.
 
-1. Create a writeable table, this is a Distributed engine table
-2. Create a table with the Kafka engine
-3. Create a materialized view that reads from Kafka and writes to the writetable table
+## Local setup parity
 
-If a destination table is non-sharded, we pick only one node as data for the Distributed table.
+No table may exist only in cloud. Every migration-created table must exist in local dev.
 
-The `ingestion-metrics` nodes (`NodeRole.INGESTION_METRICS`) run the same pattern for metrics: a Kafka
-table feeds a `Null` input table, materialized views fan it out to writable `Distributed` tables, and
-those write into the metrics4 storage tables on the `metrics` cluster (`NodeRole.METRICS`). In cloud,
-a metrics4 change targets those two roles. Migrations 0376 and 0379 removed metrics4 from the
-`ingestion-apm` and `logs` nodes in cloud. The local stacks still run it there, so a metrics4 change
-also targets `INGESTION_APM` and `LOGS`.
-
-# Local setup parity
-
-No table should exist only in the cloud. Every table created via migration must also exist
-in a local dev environment.
-
-Some migrations are cloud-guarded and skipped in local/hobby dev:
+Cloud-only migrations are guarded:
 
 ```python
 from posthog.run_mode import run_mode
@@ -70,189 +42,77 @@ from posthog.run_mode import run_mode
 operations = [...] if run_mode().is_deployed_cloud else []
 ```
 
-Spell the gate with `posthog.run_mode`, never a raw `settings.CLOUD_DEPLOYMENT` comparison.
-A semgrep rule blocks the latter. Resolve the mode inside the call rather than into a
-module-level constant, so `test_migrations.py` can re-import the module under a patched
-`posthog.settings.CLOUD_DEPLOYMENT`.
+Use `posthog.run_mode`, never a raw `settings.CLOUD_DEPLOYMENT` comparison (semgrep blocks it). Resolve the mode inside the call, not in a module constant, so `test_migrations.py` can re-import under a patched `posthog.settings.CLOUD_DEPLOYMENT`.
 
-If you create a new table inside such a guard, also add its SQL function to
-`posthog/clickhouse/schema.py` in the appropriate tuple so the table is created locally:
+If a guarded migration creates a table, also add its SQL function to `posthog/clickhouse/schema.py`:
 
-| Table type             | Tuple in `schema.py`               |
+| Table type             | Tuple                              |
 | ---------------------- | ---------------------------------- |
-| MergeTree / base table | `CREATE_MERGETREE_TABLE_QUERIES`   |
+| MergeTree / base       | `CREATE_MERGETREE_TABLE_QUERIES`   |
 | Distributed / writable | `CREATE_DISTRIBUTED_TABLE_QUERIES` |
 | Kafka consumer         | `CREATE_KAFKA_TABLE_QUERIES`       |
 | Materialized view      | `CREATE_MV_TABLE_QUERIES`          |
 | Non-materialized view  | `CREATE_VIEW_QUERIES`              |
 | Dictionary             | `CREATE_DICTIONARY_QUERIES`        |
 
-The only exception is tables whose definition intentionally differs per environment and is
-not tracked in the repo (e.g. the no-go zone `events_json_ws_mv` table above).
+Only exception: tables whose definition intentionally differs per environment and is not tracked in the repo (for example `events_json_ws_mv`).
 
-# Migration basics
+## Migration basics
 
-## run_sql_with_exceptions function
+### `run_sql_with_exceptions`
 
-All migrations use `run_sql_with_exceptions(sql, node_roles=[], sharded=False, is_alter_on_replicated_table=False)`:
-
-Parameters:
-
-- `sql`: SQL string to execute (can be a function call returning SQL)
-- `node_roles`: List of NodeRole values (default: `[NodeRole.DATA]` if not specified)
-  - `[NodeRole.DATA]`: Data/worker nodes
-  - `[NodeRole.INGESTION_SMALL]`: Ingestion layer nodes
-  - `[NodeRole.ALL]`: Rarely used, all nodes
-- `sharded`: Set to `True` when operating on sharded tables (ensures one operation per shard)
-- `is_alter_on_replicated_table`: Set to `True` for ALTER on replicated tables (runs on one host per shard)
-
-## Table engines
-
-### MergeTree engines (from table_engines.py)
-
-All MergeTree engines accept:
-
-- `table`: Table name (required)
-- `replication_scheme`: Enum value (default: `ReplicationScheme.REPLICATED`)
-  - `ReplicationScheme.NOT_SHARDED`: Single node, no replication
-  - `ReplicationScheme.SHARDED`: Sharded + replicated
-  - `ReplicationScheme.REPLICATED`: Replicated but not sharded (noshard in ZK path)
-
-Available engines:
-
-- `MergeTreeEngine(table, replication_scheme=...)`
-- `ReplacingMergeTree(table, replication_scheme=..., ver=...)`: For deduplication
-- `ReplacingMergeTreeDeleted(table, replication_scheme=..., ver=..., is_deleted=...)`: With deletion tracking
-- `CollapsingMergeTree(table, replication_scheme=..., ver=...)`: For collapsing rows
-- `AggregatingMergeTree(table, replication_scheme=...)`: For aggregated data
-
-Example:
+All migrations use:
 
 ```python
-engine=AggregatingMergeTree(
-    "sharded_events",
-    replication_scheme=ReplicationScheme.SHARDED
-)
+run_sql_with_exceptions(sql, node_roles=[], sharded=False, is_alter_on_replicated_table=False)
 ```
 
-### Distributed engine
+- `sql`: SQL string or a function returning SQL.
+- `node_roles`: defaults to `[NodeRole.DATA]`. Common values: `[NodeRole.DATA]`, `[NodeRole.INGESTION_SMALL]` (default ingestion role; pick small/medium/events per the clickhouse-migrations skill), `[NodeRole.INGESTION_METRICS]`, `[NodeRole.METRICS]`, `[NodeRole.AUX]`, `[NodeRole.ALL]` (rare).
+- `sharded=True`: one operation per shard, for sharded tables.
+- `is_alter_on_replicated_table=True`: run on one host per shard for `ALTER` on replicated tables.
+
+### Table engines
+
+From `posthog/clickhouse/table_engines.py` (all take `table`, `replication_scheme=ReplicationScheme.REPLICATED`):
+
+- `MergeTreeEngine`, `AggregatingMergeTree`, `CollapsingMergeTree(table, ver=...)`, `ReplacingMergeTree(table, ver=...)`, `ReplacingMergeTreeDeleted(table, ver=..., is_deleted=...)`.
+- `ReplicationScheme`: `NOT_SHARDED`, `SHARDED`, `REPLICATED` (noshard path in ZooKeeper).
 
 `Distributed(data_table, sharding_key=None, cluster=None)`:
 
-- `data_table`: Name of underlying sharded/local table (required)
-- `sharding_key`: Expression like `"sipHash64(person_id)"` (optional, omit for non-sharded)
-- `cluster`: Override cluster (default: `settings.CLICKHOUSE_CLUSTER`)
-  - Use `cluster=settings.CLICKHOUSE_SINGLE_SHARD_CLUSTER` for non-sharded tables to point to single shard
+- Sharded read/write: set `sharding_key` (for example `"sipHash64(person_id)"`), default cluster.
+- Non-sharded: omit `sharding_key`; for ingestion writable tables use `cluster=settings.CLICKHOUSE_SINGLE_SHARD_CLUSTER`.
 
-Examples:
-
-```python
-# Sharded distributed table
-engine=Distributed(
-    data_table="sharded_events",
-    sharding_key="sipHash64(person_id)",
-    cluster=CLICKHOUSE_CLUSTER
-)
-
-# Non-sharded distributed table (for ingestion layer)
-engine=Distributed(
-    data_table="person_distinct_id2",
-    cluster=settings.CLICKHOUSE_SINGLE_SHARD_CLUSTER
-)
-```
-
-# General rules
+## General rules
 
 > [!CAUTION]
-> Do not use `ON CLUSTER` clause, it causes issues and is incompatible with our migration setup.
+> Do not use `ON CLUSTER`; it is incompatible with the migration setup.
 
 > [!CAUTION]
-> Never write a `DROP COLUMN` migration on your own. `DROP COLUMN` can get stuck in ClickHouse
-> and block releases. Column removal follows a two-step process:
->
-> 1. The ClickHouse team drops the column directly on the cluster.
-> 2. You write a migration with the matching `DROP COLUMN` to keep the codebase schema in sync.
->
-> Do not initiate step 2 without confirmation that step 1 has been completed.
+> Never write a `DROP COLUMN` migration on your own. A column drop can block releases. Step 1: ClickHouse team drops the column on the cluster. Step 2: add a matching `DROP COLUMN` migration only after step 1 is confirmed.
 
 > [!INFO]
-> Always use `IF EXISTS` / `IF NOT EXISTS` guards. For `ALTER TABLE` the guard goes on the
-> operation, **not** on the table — `ALTER TABLE IF EXISTS ...` is a ClickHouse syntax error.
->
-> `CREATE TABLE IF NOT EXISTS my_table ...`
->
-> `ALTER TABLE my_table ADD COLUMN IF NOT EXISTS my_col ...`
->
-> `ALTER TABLE my_table MODIFY COLUMN IF EXISTS my_col ...`
->
-> `ALTER TABLE my_table DROP COLUMN IF EXISTS my_col`
+> Use `IF EXISTS` / `IF NOT EXISTS`. For `ALTER TABLE`, put the guard on the operation, not the table (`ALTER TABLE IF EXISTS ...` is invalid). Examples: `CREATE TABLE IF NOT EXISTS t ...`, `ALTER TABLE t ADD COLUMN IF NOT EXISTS c ...`, `ALTER TABLE t MODIFY COLUMN IF EXISTS c ...`, `ALTER TABLE t DROP COLUMN IF EXISTS c ...`.
 
 > [!INFO]
-> Do not write `CODEC(ZSTD(1))` on a column. The server config already compresses every
-> column with ZSTD, so a per-column ZSTD codec buys nothing and just makes the column list
-> longer.
->
-> Declare a CODEC only where it beats that default, and check the `ORDER BY` before you do.
-> The delta family (`Delta`, `DoubleDelta`) pays off on a column that is near-sorted **in
-> storage order**, so it wants a leading `ORDER BY` prefix. A timestamp that the sort key
-> only buckets (`toDate(timestamp)`), or that is absent from the key entirely, lands on disk
-> in effectively random order — `DoubleDelta` then widens its encoding to fit the largest
-> jump and strips structure ZSTD would have used, so it loses on both counts. `T64` and
-> `Gorilla` do not care about ordering and are the better reach when the sort key is against
-> you. Pair whatever you pick with ZSTD as the second stage, `CODEC(DoubleDelta, ZSTD(1))`,
-> since the specialization replaces the default compression rather than layering on top of it.
->
-> A CODEC belongs on the storage table only. Distributed and Kafka engine tables store
-> nothing, but ClickHouse still keeps a declared CODEC in `SHOW CREATE TABLE`, so one there
-> is inert metadata that drifts from the sharded table it fronts. In the declarative HCL
-> schema this means a CODEC-free `abstract` column list, with the codecs added back on the
-> sharded instance via `patch_column` — see `posthog/clickhouse/hcl/README.md`.
+> Do not write `CODEC(ZSTD(1))` on a column; the server already compresses with ZSTD. Declare a codec only when it beats the default, and check `ORDER BY` first. Delta codecs (`Delta`, `DoubleDelta`) help only when the column is near-sorted in storage order (a leading `ORDER BY` prefix). A timestamp bucketed as `toDate(timestamp)` or absent from the key is not sorted on disk, so `DoubleDelta` can lose to default ZSTD; `T64`/`Gorilla` do not depend on order. Pair a chosen codec with ZSTD as the second stage, for example `CODEC(DoubleDelta, ZSTD(1))`. Put codecs on the storage table only; `Distributed` and Kafka tables store nothing and keep declared codecs as inert metadata. In HCL, keep the abstract column codec-free and add codecs on the sharded instance with `patch_column` (see `posthog/clickhouse/hcl/README.md`).
 
 > [!CAUTION]
-> Never drop or recreate `kafka_events_json_ws` or `events_json_ws_mv`. These tables are a
-> no-go zone. The MV definition differs between US prod, EU prod, and dev (dozens of
-> environment-specific `mat_*` materialized columns) and those differences are **not reflected
-> in the repo**. Dropping and recreating from repo SQL would destroy the environment-specific
-> schema and break event ingestion. Any change must go through the ClickHouse team.
+> Never drop or recreate `kafka_events_json_ws` or `events_json_ws_mv`. The MV definition differs per environment and is not fully tracked in the repo; dropping/recreating from repo SQL breaks ingestion. Route any change through the ClickHouse team.
 
 > [!INFO]
-> A PR containing a ClickHouse migration must be migration-only. Do not mix it with feature code,
-> API changes, model changes, or frontend changes. Migration-related files are:
->
-> - The migration file itself (`posthog/clickhouse/migrations/0NNN_*.py`)
-> - SQL definition files the migration depends on (e.g. `posthog/clickhouse/sql/*.py`)
-> - Tests that directly exercise the migration or the SQL definitions it touches
->
-> If application code needs the new schema, ship the migration PR first and merge it before
-> the application-code PR.
+> A PR with a ClickHouse migration must be migration-only. Allowed with it: the migration file (`posthog/clickhouse/migrations/0NNN_*.py`), SQL definition files it depends on, and tests that directly exercise that migration/SQL. If app code needs the new schema, merge the migration PR first.
 
-# CREATE / DROP patterns
+## Patterns
 
-## Replicated, non-sharded tables
+### Replicated, non-sharded table (main cluster)
 
-Engine: `ReplacingMergeTree(table, replication_scheme=ReplicationScheme.REPLICATED)` (or other MergeTree variant)
+Use `ReplicationScheme.REPLICATED`. Run on `[NodeRole.DATA]`. Reserve for small tables the main cluster needs locally (joins, dictionary sources). Product rollups/pre-aggregates belong on a satellite.
 
-Migration:
+### Satellite storage with a main-cluster read table
 
-```python
-run_sql_with_exceptions(
-    TABLE_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
-
-A non-sharded table on `DATA` keeps a full copy on every main-cluster node, and every write and
-partition swap replicates to all of them. Reserve it for small tables the main cluster needs locally
-(joins, dictionary sources). A product rollup or pre-aggregate belongs on a satellite instead; see
-the next section.
-
-## Satellite storage with a main-cluster read table
-
-Pre-aggregates and rollups are stored on a satellite and read through a `Distributed` table on the
-main cluster, unless the app already connects to that satellite directly. A rollup of a satellite's own data stays on that satellite; general product
-pre-aggregates go to `AUX`. Confirm the satellite with the live check above. Create the `Distributed`
-table on the storage satellite too, for ad-hoc reads there. The storage table needs a different name
-from the read table, since both exist on that satellite. With `AUX` as the storage satellite:
+Store pre-aggregates/rollups on a satellite and read through a `Distributed` table on main, unless the app already connects to that satellite directly. A rollup of satellite-owned data stays on that satellite; general product pre-aggregates go to `AUX`. Confirm the satellite with the live check. Create the `Distributed` table on the storage satellite too for ad-hoc reads. The storage table needs a different name from the read table because both exist on that satellite.
 
 ```python
 operations = [
@@ -262,91 +122,25 @@ operations = [
 ]
 ```
 
-The read table uses `Distributed(data_table=..., cluster=<the storage satellite's cluster setting>)`.
-Find a current example of this layout with the live check, and its HCL layers with `hclexp locate`.
-Inserts can go through the `Distributed` table on `DATA`, which forwards them to the satellite.
-Operations that must run where the storage table lives (partition swaps, `ALTER`s, recreating a
-staging table) go to a host of that satellite through `ClickhouseCluster` with its `NodeRole`.
+The read table uses `Distributed(data_table=..., cluster=<storage satellite cluster setting>)`. Inserts can go through the `DATA` `Distributed` table. Operations that must run where storage lives (partition swaps, `ALTER`s, staging-table recreate) target that satellite via `ClickhouseCluster` with its `NodeRole`.
 
-## Replicated, sharded tables
+### Replicated, sharded table
 
-Engine: `AggregatingMergeTree(table, replication_scheme=ReplicationScheme.SHARDED)` (or other MergeTree variant)
+Use `ReplicationScheme.SHARDED`. Create on `[NodeRole.DATA]` with `run_sql_with_exceptions(SHARDED_TABLE_SQL(), node_roles=[NodeRole.DATA])`.
 
-Migration:
+### Distributed read table
 
-```python
-run_sql_with_exceptions(
-    SHARDED_TABLE_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
+`Distributed(data_table, sharding_key=...)` on `[NodeRole.DATA]`.
 
-The table is created only on data nodes because sharding only applies to worker nodes.
+### Distributed writable table
 
-## Distributed tables (read path)
+Main-cluster (legacy): `[NodeRole.DATA]`. Ingestion layer (recommended): ingestion role, and for non-sharded tables set `cluster=settings.CLICKHOUSE_SINGLE_SHARD_CLUSTER`.
 
-Engine: `Distributed(data_table, sharding_key=...)`
+### Kafka table and materialized view
 
-Migration:
+Main cluster (legacy): `[NodeRole.DATA]`. Ingestion layer (recommended): ingestion role (pick small/medium/events via the clickhouse-migrations skill).
 
-```python
-run_sql_with_exceptions(
-    DISTRIBUTED_TABLE_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
-
-Created on data nodes so queries can be executed from them.
-
-## Distributed tables (write path / writable)
-
-Engine: `Distributed(data_table, sharding_key=...)`
-
-For main cluster ingestion (legacy):
-
-```python
-run_sql_with_exceptions(
-    WRITABLE_TABLE_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
-
-For ingestion layer (new pattern):
-
-```python
-run_sql_with_exceptions(
-    WRITABLE_TABLE_SQL(),
-    node_roles=[NodeRole.INGESTION_SMALL]
-)
-```
-
-## Kafka tables
-
-For main cluster (legacy/being deprecated):
-
-```python
-run_sql_with_exceptions(
-    KAFKA_TABLE_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
-
-For ingestion layer (recommended):
-
-```python
-run_sql_with_exceptions(
-    KAFKA_TABLE_SQL(),
-    node_roles=[NodeRole.INGESTION_SMALL]
-)
-```
-
-`INGESTION_SMALL` is only the default.
-Choose small, medium or events with the node role guide in `.agents/skills/clickhouse-migrations/SKILL.md`.
-
-### Required settings
-
-`kafka_engine()` returns the ENGINE clause only, so each table appends its own `SETTINGS`.
-Start from this baseline and record a reason next to anything you change:
+`kafka_engine()` returns only the ENGINE clause; each table appends its own `SETTINGS`. Baseline:
 
 ```sql
 SETTINGS kafka_skip_broken_messages = 100,
@@ -357,176 +151,41 @@ SETTINGS kafka_skip_broken_messages = 100,
          kafka_max_block_size = 100000
 ```
 
-- `kafka_skip_broken_messages` defaults to 0, where one malformed message raises on every retry of
-  the block and the consumer never advances past it. Set it on every table. Skipped rows are
-  counted in `KafkaRowsRejected` and discarded.
-- `kafka_poll_timeout_ms` defaults to under a second. WarpStream does not support
-  `fetch.min.bytes`, so a short timeout buys many small fetches instead of a few large ones.
-- `kafka_thread_per_consumer` serializes flushes when off, and changes nothing unless
-  `kafka_num_consumers` is above 1.
-- `kafka_flush_interval_ms` matches the default of 7500. Set it so the table shows its flush interval.
-- Leave `kafka_max_wait_ms` alone, it is a user-profile setting.
+- `kafka_skip_broken_messages` must be set (default 0 blocks the consumer on one bad message). Skipped rows count in `KafkaRowsRejected`.
+- `kafka_poll_timeout_ms` stays high; WarpStream does not support `fetch.min.bytes`.
+- `kafka_thread_per_consumer` matters only when `kafka_num_consumers > 1`.
+- Set `kafka_flush_interval_ms` explicitly (matches default 7500) so the table shows its flush interval.
+- Leave `kafka_max_wait_ms` alone (user-profile setting).
 
-### Sizing
+Sizing: `kafka_max_block_size` is rows per insert (default ~1M; we reduce it). Start at 100000; lower for wide/fan-out rows; keep above ~1000. `kafka_num_consumers` is per node; total across the role must not exceed topic partitions and each consumer uses a `background_message_broker_schedule_pool_size` slot. Check live pool size with Housekeeper. Resolve with `kafka_num_consumers()` (returns 1 outside deployed cloud).
 
-`kafka_max_block_size` is the row count of one insert into the target table, defaulting to about a
-million rows, so every value we set is a reduction. Larger blocks make larger parts and fewer
-merges, but each one holds memory until it flushes and its rows are invisible until then. Start at
-100000, go lower for wide rows or a view that fans one message into several targets, and stay above
-about 1000 to avoid trading tiny parts for merge pressure.
+Changing a Kafka table/MV: columns/settings are fixed at creation, so drop and recreate Kafka table + MV together (0307; no `SYNC`, neither replicated). For MV SELECT-only change use `ALTER TABLE <mv> MODIFY QUERY` (0298, 0199, 0208). Never applies to `kafka_events_json_ws` / `events_json_ws_mv`. With no MV attached, offsets do not advance (lag, not loss) if `kafka_group_name` stays the same. Existing rows keep old shape; derived-column changes need backfill or a sentinel (0307).
 
-`kafka_num_consumers` is per node. Nodes of a role share the topic's partitions and a consumer with
-no partition still holds a thread, so the total across the role must not exceed the partition count
-— a role on many nodes reaches that ceiling at 1. Each consumer also takes a slot in
-`background_message_broker_schedule_pool_size`, a server-level pool shared by every Kafka
-table on the node. Check its live size with Housekeeper. Resolve the count through `kafka_num_consumers()` in
-`posthog/clickhouse/kafka_engine.py`, which returns 1 outside deployed cloud.
-
-### Changing a Kafka table or its materialized view
-
-Columns and settings are fixed at creation, so drop and recreate the table together with its MV, as
-migration 0307 does. Neither is replicated, so no `SYNC`. `ALTER TABLE <mv> MODIFY QUERY` covers a
-change to an MV's SELECT alone (0298, 0199, 0208). This does not apply to `kafka_events_json_ws` or
-`events_json_ws_mv`, which are never dropped or recreated — see the no-go zone caution above.
-
-With no MV attached nothing drives consumption and no offsets advance, so the cost is lag, not
-loss, provided the recreated table keeps the same `kafka_group_name`. Rows already written keep the
-old shape, so a change to how a column is derived needs a backfill or a sentinel marking pre-change
-rows, the way 0307 coalesces to `''` and 0.
-
-### The repo is not the source of truth for these settings
-
-`posthog/clickhouse/kafka_engine.py` says so in its first line, and the same table can carry
-different settings per deployment. Read the live values before changing one:
+Repo is not source of truth for Kafka settings. Read live values before changing:
 
 ```sql
 SELECT name, engine_full FROM clusterAllReplicas('all', system.tables) WHERE engine = 'Kafka'
 ```
 
-## Materialized views
+### Non-materialized view / dictionary
 
-For main cluster (legacy):
+Views and dictionaries run on `[NodeRole.DATA]`.
 
-```python
-run_sql_with_exceptions(
-    MV_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
+## Recreating tables
 
-For ingestion layer (recommended):
+If a replicated table is dropped and recreated in the same migration, use `DROP TABLE IF EXISTS ... SYNC` so the drop completes before CREATE (replicated metadata lives in ZooKeeper). `SYNC` is not needed for non-replicated objects (Kafka engine, Distributed engine, materialized view).
 
-```python
-run_sql_with_exceptions(
-    MV_SQL(),
-    node_roles=[NodeRole.INGESTION_SMALL]
-)
-```
+## ALTER operations
 
-## Views (non-materialized)
+- Non-sharded replicated table: run on `[NodeRole.DATA]` with `is_alter_on_replicated_table=True` (runs on one host; replication propagates).
+- Sharded table: run on `[NodeRole.DATA]` with `sharded=True` (once per shard).
+- Distributed table: run on `[NodeRole.DATA]`.
 
-```python
-run_sql_with_exceptions(
-    VIEW_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
+## Ingestion layer pattern (recommended)
 
-## Dictionaries
-
-```python
-run_sql_with_exceptions(
-    DICTIONARY_SQL(),
-    node_roles=[NodeRole.DATA]
-)
-```
-
-# Recreating tables
-
-If a replicated table is to be deleted and created again in the same migration, use `DROP TABLE IF EXISTS ... SYNC`:
-
-```sql
-DROP TABLE IF EXISTS my_table SYNC
-```
-
-The `SYNC` modifier ensures the drop completes before the subsequent CREATE runs - this is necessary becasue replicated table keeps
-some metadata in ZooKeeper.
-
-SYNC is not necessary for non-replicated objects: Kafka table engine, Distributed table engine or MATERIALIZED VIEW.
-
-# ALTER operations
-
-## Non-sharded replicated tables
-
-```python
-run_sql_with_exceptions(
-    "ALTER TABLE my_table ADD COLUMN IF NOT EXISTS ...",
-    node_roles=[NodeRole.DATA],
-    is_alter_on_replicated_table=True
-)
-```
-
-The `is_alter_on_replicated_table=True` flag ensures the ALTER runs on one host only (replication propagates it).
-
-## Sharded tables
-
-```python
-run_sql_with_exceptions(
-    "ALTER TABLE sharded_my_table ADD COLUMN IF NOT EXISTS ...",
-    node_roles=[NodeRole.DATA],
-    sharded=True
-)
-```
-
-The `sharded=True` flag ensures the ALTER runs once per shard.
-
-## Distributed tables
-
-```python
-run_sql_with_exceptions(
-    "ALTER TABLE distributed_my_table ADD COLUMN IF NOT EXISTS ...",
-    node_roles=[NodeRole.DATA]
-)
-```
-
-Runs on data nodes because distributed tables exist on data nodes.
-
-# Ingestion layer pattern
-
-The recommended pattern for new tables uses dedicated ingestion nodes. This separates ingestion load from query load.
-
-Complete pattern:
-
-1. Create data table on the main cluster (DATA nodes)
-2. Create writable distributed table on ingestion nodes with `CLICKHOUSE_SINGLE_SHARD_CLUSTER` for non-sharded tables
-3. Create a Kafka table on ingestion nodes
-4. Create a materialized view on ingestion nodes
-
-Example for non-sharded table:
-
-```python
-operations = [
-    # 1. Data table on main cluster
-    run_sql_with_exceptions(
-        DATA_TABLE_SQL(),
-        node_roles=[NodeRole.DATA]
-    ),
-    # 2. Writable distributed table on ingestion layer
-    run_sql_with_exceptions(
-        WRITABLE_TABLE_SQL(),  # Uses cluster=settings.CLICKHOUSE_SINGLE_SHARD_CLUSTER
-        node_roles=[NodeRole.INGESTION_SMALL]
-    ),
-    # 3. Kafka table on ingestion layer
-    run_sql_with_exceptions(
-        KAFKA_TABLE_SQL(),
-        node_roles=[NodeRole.INGESTION_SMALL]
-    ),
-    # 4. Materialized view on ingestion layer
-    run_sql_with_exceptions(
-        MV_SQL(),
-        node_roles=[NodeRole.INGESTION_SMALL]
-    ),
-]
-```
+1. Data table on main cluster (`DATA`).
+2. Writable `Distributed` table on ingestion nodes (`CLICKHOUSE_SINGLE_SHARD_CLUSTER` for non-sharded).
+3. Kafka table on ingestion nodes.
+4. Materialized view on ingestion nodes.
 
 See migration 0153 for a complete example.

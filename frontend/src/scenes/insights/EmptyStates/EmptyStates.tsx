@@ -41,7 +41,6 @@ import { GraphSeriesAddedSource, eventUsageLogic } from 'lib/utils/eventUsageLog
 import { getDefaultEventLabel, getDefaultEventName } from 'lib/utils/getAppContext'
 import { holidaysMatcher, isChristmas } from 'lib/utils/holidays'
 import { humanFriendlyNumber, humanizeBytes } from 'lib/utils/numbers'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { renderDetailWithLinks } from 'lib/utils/renderDetailWithLinks'
 import { insightLogic, insightOverridesPresent } from 'scenes/insights/insightLogic'
 import { SavedInsightFilters } from 'scenes/saved-insights/savedInsightsLogic'
@@ -50,6 +49,7 @@ import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { isFunnelsDataWarehouseNode } from '~/queries/schema/node-guards'
 import { setLatestVersionsOnQuery } from '~/queries/schema/query-versions'
 import { EventsNode, Node, NodeKind, QueryStatus } from '~/queries/schema/schema-general'
@@ -648,7 +648,7 @@ export function InsightValidationError({
     placement?: DashboardPlacement | 'SavedInsightGrid'
 }): JSX.Element {
     const quillSurface = useQuillSurface()
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const aiDisabledReason = aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON
     const debugWithAI = (): void => void openAiPrompt(MEMORY_LIMIT_AI_PROMPT)
     // Everything that reaches this panel is a validation status, so the kind stays invalid_query
@@ -698,7 +698,7 @@ export function InsightValidationError({
                 onClick fires when consent was already given (popover hidden); onApprove fires after
                 the consent flow completes — same pattern as InsightAIAnalysis. */
                 !shouldExcludeActions &&
-                (isMemoryLimitError && !cta ? (
+                (isMemoryLimitError && !cta && aiChatRenderable ? (
                     <>
                         <AIConsentPopoverWrapper onApprove={debugWithAI}>
                             {quillSurface ? (

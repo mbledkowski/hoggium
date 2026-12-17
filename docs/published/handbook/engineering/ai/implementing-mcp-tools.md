@@ -452,15 +452,6 @@ codes and public request fields, replaces upstream messages with controlled text
 and masks unrecognized failures. The shared MCP client handles these errors without
 a billing-specific tool wrapper.
 
-The billing usage/spend tools accept `usage_types` as an array of strings.
-Their field description lists the accepted identifiers from `ee/billing/billing_types.py`, through the generated API schema.
-The MCP client JSON-encodes the array for the HTTP API.
-When both dates are omitted, the shared billing request serializer defaults usage/spend reads to the last 30 complete UTC days, ending yesterday.
-Explicit date ranges are unchanged; a start date without an end date still ends today.
-This also applies to the organization usage/spend time-series endpoints and CSV exports.
-The billing overview, usage, and spend tools do not need a rollout flag.
-API scopes and billing access checks still apply.
-
 The project-scoped `inbox-usage-get` tool reads `GET /api/projects/:team_id/signals/usage/?month=YYYY-MM` with `signal_usage:read`.
 Its sources include signal processing, research, and downstream implementation attributed to each report's current triggering signal; its scouts include execution costs even when no report is produced.
 Those breakdowns are additive and retain missing attribution in a null-source bucket.
@@ -582,7 +573,7 @@ Product teams own their definitions and control which operations are exposed as 
    `--product` discovers endpoints by their **`x-product`** attribution —
    it matches endpoints whose product attribution equals the product name.
    ViewSets in `products/<name>/backend/` are auto-attributed via the module path.
-   ViewSets elsewhere (e.g. `posthog/api/`, `ee/`) need
+   ViewSets elsewhere (e.g. `posthog/api/`) need
    `@extend_schema(extensions={"x-product": "<product>"})`.
    There is deliberately no URL-based matching — paths are a lossy signal of
    ownership and used to pull endpoints into the wrong product's tool list.
@@ -932,7 +923,7 @@ Viewsets mounted at root URLs (no `team_id`/`project_id` in the path) set
 `param_derived_from_user_current_team` and are excluded from the OpenAPI schema by default,
 which means they are invisible to frontend type generation and MCP tool scaffolding.
 If your viewset is one of these and you want to expose it,
-set `force_include_in_api_docs = True` on the class. See `ee/api/billing.py` for an example.
+set `force_include_in_api_docs = True` on the class.
 This flag only controls schema inclusion.
 Runtime access still comes from the viewset's `scope_object`,
 `scope_object_read_actions`, `scope_object_write_actions`,

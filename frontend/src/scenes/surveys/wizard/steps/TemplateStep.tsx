@@ -100,7 +100,7 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
     const { selectTemplate, setTemplateMode } = useActions(surveyWizardLogic)
     const { handleMaxSurveyCreated } = useActions(surveysLogic)
     const { featureFlags } = useValues(featureFlagLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const hostedEditorEnabled = !!featureFlags[FEATURE_FLAGS.SURVEYS_HOSTED_EDITOR]
     const [showOthers, setShowOthers] = useState(false)
     const [prompt, setPrompt] = useState('')
@@ -194,58 +194,62 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
                 </div>
             )}
 
-            <div className="flex items-center gap-4">
-                <div className="flex-1 border-t border-border" />
-                <span className="text-xs text-tertiary uppercase tracking-wide">
-                    or tell Hoggium AI what you want to learn
-                </span>
-                <div className="flex-1 border-t border-border" />
-            </div>
-
-            <div className="rounded-xl border-2 border-[var(--color-ai)]">
-                <label
-                    htmlFor="wizard-ai-prompt"
-                    className="flex flex-col cursor-text"
-                    onClick={() => textAreaRef.current?.focus()}
-                >
-                    <LemonTextArea
-                        id="wizard-ai-prompt"
-                        ref={textAreaRef}
-                        value={prompt}
-                        onChange={setPrompt}
-                        onPressEnter={handleAiSubmit}
-                        disabled={!aiChatBackendAvailable}
-                        placeholder="e.g., Create an NPS survey for users who completed onboarding"
-                        minRows={2}
-                        maxRows={5}
-                        className="!border-none !bg-transparent !shadow-none !rounded-none px-4 pt-4 pb-2 resize-none text-sm"
-                        hideFocus
-                        data-attr="wizard-ai-prompt-input"
-                    />
-                    <div className="flex items-center justify-between px-4 pb-3">
-                        <div className="flex items-center gap-1.5 text-xs text-tertiary">
-                            <IconSparkles className="text-ai size-3.5" />
-                            <span>Hoggium AI</span>
-                        </div>
-                        <LemonButton
-                            type="primary"
-                            size="small"
-                            icon={<IconArrowRight />}
-                            onClick={handleAiSubmit}
-                            disabledReason={
-                                !aiChatBackendAvailable
-                                    ? AI_CHAT_UNAVAILABLE_REASON
-                                    : !prompt.trim()
-                                      ? 'Describe the survey you want'
-                                      : undefined
-                            }
-                            data-attr="wizard-ai-prompt-submit"
-                        >
-                            Create with AI
-                        </LemonButton>
+            {aiChatRenderable && (
+                <>
+                    <div className="flex items-center gap-4">
+                        <div className="flex-1 border-t border-border" />
+                        <span className="text-xs text-tertiary uppercase tracking-wide">
+                            or tell Hoggium AI what you want to learn
+                        </span>
+                        <div className="flex-1 border-t border-border" />
                     </div>
-                </label>
-            </div>
+
+                    <div className="rounded-xl border-2 border-[var(--color-ai)]">
+                        <label
+                            htmlFor="wizard-ai-prompt"
+                            className="flex flex-col cursor-text"
+                            onClick={() => textAreaRef.current?.focus()}
+                        >
+                            <LemonTextArea
+                                id="wizard-ai-prompt"
+                                ref={textAreaRef}
+                                value={prompt}
+                                onChange={setPrompt}
+                                onPressEnter={handleAiSubmit}
+                                disabled={!aiChatBackendAvailable}
+                                placeholder="e.g., Create an NPS survey for users who completed onboarding"
+                                minRows={2}
+                                maxRows={5}
+                                className="!border-none !bg-transparent !shadow-none !rounded-none px-4 pt-4 pb-2 resize-none text-sm"
+                                hideFocus
+                                data-attr="wizard-ai-prompt-input"
+                            />
+                            <div className="flex items-center justify-between px-4 pb-3">
+                                <div className="flex items-center gap-1.5 text-xs text-tertiary">
+                                    <IconSparkles className="text-ai size-3.5" />
+                                    <span>Hoggium AI</span>
+                                </div>
+                                <LemonButton
+                                    type="primary"
+                                    size="small"
+                                    icon={<IconArrowRight />}
+                                    onClick={handleAiSubmit}
+                                    disabledReason={
+                                        !aiChatBackendAvailable
+                                            ? AI_CHAT_UNAVAILABLE_REASON
+                                            : !prompt.trim()
+                                              ? 'Describe the survey you want'
+                                              : undefined
+                                    }
+                                    data-attr="wizard-ai-prompt-submit"
+                                >
+                                    Create with AI
+                                </LemonButton>
+                            </div>
+                        </label>
+                    </div>
+                </>
+            )}
 
             <p className="text-center text-xs text-muted">
                 Need more control?{' '}

@@ -468,11 +468,9 @@ select = [
 ".github/**" = ["PLC0415"]
 "bin/**" = ["PLC0415"]
 "common/**" = ["PLC0415"]
-"ee/**" = ["PLC0415"]
 "manage.py" = ["PLC0415"]
 "posthog/**" = ["PLC0415"]
 "scripts/**" = ["PLC0415"]
-"services/stripe-mock/**" = ["PLC0415"]
 "tools/**" = ["PLC0415"]
 
 [tool.ruff.lint.flake8-tidy-imports]
@@ -552,8 +550,6 @@ warn_unreachable = true
 strict_equality = true
 ignore_missing_imports = true
 exclude_gitignore = true
-# conftest.py: the root pytest bootstrap collides with services/stripe-mock/tests/conftest.py
-# (both resolve to top-level module "conftest")
 # rust/deltalite/python: pytest suite for the maturin-built extension; nothing Django
 # imports it and it has its own CI (ci-deltalite-python.yml).
 # packages/owners-yaml: a standalone distribution that must build and run with no Django. This config

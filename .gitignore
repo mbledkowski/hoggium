@@ -201,10 +201,7 @@ data/seaweedfs/
 !.env.services
 !.env.local.example
 
-# Ignore Agent OS (Claude Code) files
-.claude/agents/agent-os
-.claude/commands/agent-os
-
+# Ignore Agent OS files
 agent-os/
 # MCP build files
 services/mcp/public/ui-apps

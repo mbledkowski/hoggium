@@ -75,7 +75,7 @@ def _normalize_github_endpoint(url: str | None) -> str:
     The leading-slash, ``{placeholder}`` style matches the curated endpoint strings the installation
     integration passes (e.g. ``/repos/{owner}/{repo}`` in github_integration_base), so the ``endpoint``
     label reads consistently whether it's hand-written or derived from a URL. Without this, callers
-    that pass no explicit endpoint (Visual review, warehouse) would emit a unique label per commit
+    that pass no explicit endpoint (for example, warehouse) would emit a unique label per commit
     SHA / branch / file path and blow up Prometheus cardinality — the thing this layer prevents."""
     if not url:
         return "unknown"

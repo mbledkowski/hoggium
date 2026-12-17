@@ -27,7 +27,7 @@ const ROW_CLASS = 'text-base text-foreground no-underline'
 
 export function TodayPhoneMoreSheet(): JSX.Element {
     const { isHelpMenuOpen } = useValues(helpMenuLogic)
-    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
     const { setHelpMenuOpen } = useActions(helpMenuLogic)
     const { healthSeverity, healthText, helpSeverity, helpLabel } = useValues(todayRailStatusLogic)
     const { switchAvailable, switchLabel } = useValues(navSwitchLogic)
@@ -92,26 +92,28 @@ export function TodayPhoneMoreSheet(): JSX.Element {
                     <TodayPhoneTabsEditor />
                 </TodaySheetSub>
                 <ItemSeparator className="my-1" />
-                <ItemMenuItem
-                    className={ROW_CLASS}
-                    disabled={!!proprietaryFeaturesDisabledReason}
-                    aria-disabled={proprietaryFeaturesDisabledReason ? true : undefined}
-                    title={proprietaryFeaturesDisabledReason}
-                    onClick={() => {
-                        close()
-                        if (!supportOpen && !proprietaryFeaturesDisabledReason) {
-                            togglePanelTab(SidePanelTab.Support)
-                        }
-                    }}
-                    data-attr="more-menu-support-button"
-                >
-                    <ItemContent>
-                        <ItemTitle>Support</ItemTitle>
-                        <ItemDescription>
-                            {proprietaryFeaturesDisabledReason ? undefined : <TodaySupportTicketsSummary />}
-                        </ItemDescription>
-                    </ItemContent>
-                </ItemMenuItem>
+                {proprietaryFeaturesRenderable && (
+                    <ItemMenuItem
+                        className={ROW_CLASS}
+                        disabled={!!proprietaryFeaturesDisabledReason}
+                        aria-disabled={proprietaryFeaturesDisabledReason ? true : undefined}
+                        title={proprietaryFeaturesDisabledReason}
+                        onClick={() => {
+                            close()
+                            if (!supportOpen && !proprietaryFeaturesDisabledReason) {
+                                togglePanelTab(SidePanelTab.Support)
+                            }
+                        }}
+                        data-attr="more-menu-support-button"
+                    >
+                        <ItemContent>
+                            <ItemTitle>Support</ItemTitle>
+                            <ItemDescription>
+                                {proprietaryFeaturesDisabledReason ? undefined : <TodaySupportTicketsSummary />}
+                            </ItemDescription>
+                        </ItemContent>
+                    </ItemMenuItem>
+                )}
                 <ItemMenuItem
                     className={ROW_CLASS}
                     render={<LinkPrimitive to={urls.health()} />}

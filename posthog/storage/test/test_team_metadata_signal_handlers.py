@@ -130,13 +130,11 @@ class TestRetiredTokenTeamMetadataClear(BaseTest):
             )
         ]
     )
-    @patch("posthog.tasks.integrations.push_vercel_secrets.delay")
     def test_retiring_token_clears_its_team_metadata_cache_in_redis_and_s3(
         self,
         _name: str,
         retire_token: Callable[[Team, User], None],
         retiring_process_flags_redis_url: str,
-        _mock_push_vercel: Mock,
     ) -> None:
         update_team_metadata_cache(self.team)
         api_token = self.team.api_token
@@ -161,8 +159,7 @@ class TestRetiredTokenTeamMetadataClear(BaseTest):
         assert object_storage.read(cache_key, missing_ok=True) is None
         spy_apply_async.assert_any_call(args=[api_token], countdown=RETIRED_TOKEN_RECLEAR_DELAY_SECONDS)
 
-    @patch("posthog.tasks.integrations.push_vercel_secrets.delay")
-    def test_token_reset_drops_the_cached_psak_auth_entry(self, _mock_push_vercel: Mock) -> None:
+    def test_token_reset_drops_the_cached_psak_auth_entry(self) -> None:
         psak = ProjectSecretAPIKey.objects.create(
             team=self.team,
             label="Cached PSAK",
@@ -179,10 +176,7 @@ class TestRetiredTokenTeamMetadataClear(BaseTest):
         assert not token_auth_cache.redis.exists(auth_key)
 
     @patch("posthog.tasks.team_metadata.clear_team_metadata_cache_for_token_task.delay")
-    @patch("posthog.tasks.integrations.push_vercel_secrets.delay")
-    def test_rolled_back_token_reset_does_not_enqueue_the_clear(
-        self, _mock_push_vercel: Mock, mock_clear: Mock
-    ) -> None:
+    def test_rolled_back_token_reset_does_not_enqueue_the_clear(self, mock_clear: Mock) -> None:
         with self.captureOnCommitCallbacks(execute=True), self.assertRaises(RuntimeError):
             with transaction.atomic():
                 self.team.reset_token_and_save(user=self.user, is_impersonated_session=False)
@@ -192,9 +186,8 @@ class TestRetiredTokenTeamMetadataClear(BaseTest):
 
     @patch("posthog.tasks.team_access_cache_tasks.invalidate_team_tokens_task.apply_async")
     @patch("posthog.tasks.team_metadata.clear_team_metadata_cache_for_token_task.delay")
-    @patch("posthog.tasks.integrations.push_vercel_secrets.delay")
     def test_failed_auth_drop_on_token_reset_retries_and_still_enqueues_the_clear(
-        self, _mock_push_vercel: Mock, mock_clear: Mock, mock_auth_retry: Mock
+        self, mock_clear: Mock, mock_auth_retry: Mock
     ) -> None:
         old_token = self.team.api_token
 

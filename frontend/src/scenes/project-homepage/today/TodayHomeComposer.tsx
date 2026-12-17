@@ -10,11 +10,14 @@ import { TODAY_HOME_PANEL_ID, todayHomeComposerLogic } from './todayHomeComposer
 import { todayLogic } from './todayLogic'
 import { TodayStarterSuggestions } from './TodayStarterSuggestions'
 
-export function TodayHomeComposer(): JSX.Element {
+export function TodayHomeComposer(): JSX.Element | null {
     const { isNewProject } = useValues(todayLogic)
     const { prefillRequest } = useValues(todayHomeComposerLogic)
     const { homeTaskStarted } = useActions(todayHomeComposerLogic)
-    const { isTaskRunnerAvailable, aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { isTaskRunnerAvailable, aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    if (!aiChatRenderable) {
+        return null
+    }
     const unavailable = !aiChatBackendAvailable
     const disabledReason = unavailable
         ? AI_CHAT_UNAVAILABLE_REASON

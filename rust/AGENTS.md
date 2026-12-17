@@ -11,7 +11,7 @@ When emitting metrics via the `metrics` crate (`histogram!`, `counter!`, `gauge!
 
 ## personhog
 
-- **A change to the publish outbox contract between `personhog-identity` and `personhog-publisher` lands in the publisher first, in its own PR, and in identity in a later PR.** The two are separate deployments with no ordering between them. The contract (the outbox row shapes, the `lifecycle_op_person.moved` entries, the pointer cursor, the GC guard) is listed under "Publish outbox contract" in [personhog-identity/README.md](personhog-identity/README.md). Read it before you change `rust/personhog-identity/src/publish/`, the outbox writers in `src/lifecycle/` and `src/storage/`, or a persons migration that touches the outbox or `lifecycle_op_person`.
+- **A change to the publish outbox contract lands in the publisher deployment first, in its own PR, and in `personhog-identity` in a later PR.** The two are separate deployments with no ordering between them. The contract (outbox row shapes, `lifecycle_op_person.moved` entries, pointer cursor, GC guard) is listed under "Publish outbox contract" in [personhog-identity/README.md](personhog-identity/README.md). Read it before changing `rust/personhog-identity/src/publish/`, outbox writers in `src/lifecycle/` and `src/storage/`, or a persons migration that touches the outbox or `lifecycle_op_person`.
 
 ## Container images
 

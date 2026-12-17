@@ -57,7 +57,7 @@ export function MaxTool({
     className,
     position = 'top-right',
 }: MaxToolProps): JSX.Element {
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { definition, isMaxOpen, openMax } = useMaxTool({
         identifier,
         context,
@@ -65,7 +65,7 @@ export function MaxTool({
         introOverride,
         callback,
         suggestions,
-        active,
+        active: active && aiChatRenderable,
         initialMaxPrompt,
         onMaxOpen,
     })
@@ -73,7 +73,7 @@ export function MaxTool({
     // The button shows while the tool table loads, and the children keep their tree position so they never remount.
     const content = (
         <>
-            {openMax && (
+            {openMax && aiChatRenderable && (
                 <Tooltip
                     title={
                         aiChatBackendAvailable

@@ -292,6 +292,10 @@ export const registerSceneUnavailableReason = (resolver: (sceneKey: string) => s
     sceneUnavailableReason = resolver
 }
 
+export function isProductSceneVisible(item: { sceneKey?: string }): boolean {
+    return process.env.NODE_ENV === 'development' || !item.sceneKey || !sceneUnavailableReason(item.sceneKey)
+}
+
 /**
  * Disabled reason for a product navigation item (sidebar product list, search product results)
  * when the user's effective access to the product's resource is "none".

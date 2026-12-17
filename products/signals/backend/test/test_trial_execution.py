@@ -4,8 +4,6 @@ from uuid import uuid4
 from posthog.test.base import BaseTest
 from unittest.mock import AsyncMock, patch
 
-from django.conf import settings
-
 from asgiref.sync import async_to_sync, sync_to_async
 from parameterized import parameterized
 
@@ -39,7 +37,6 @@ from products.signals.backend.usage import trial_usage
 from products.tasks.backend.facade import api as tasks_facade
 from products.tasks.backend.facade.billing import get_task_run_token_usage, process_pending_gateway_usage
 from products.tasks.backend.facade.contracts import CreatedTaskDTO
-from products.tasks.backend.facade.testing import run_task_tool
 from products.tasks.backend.models import Task, TaskRun
 
 
@@ -468,52 +465,8 @@ class TestTrialExecution(BaseTest):
 
     @parameterized.expand(
         [
-            (status,)
-            for status in (SignalReport.Status.CANDIDATE, SignalReport.Status.IN_PROGRESS, SignalReport.Status.READY)
-        ]
-    )
-    def test_manual_tool_run_does_not_inherit_an_exhausted_report_grant(self, status: str) -> None:
-        if not settings.EE_AVAILABLE:
-            self.skipTest("Hoggium AI task tool requires Enterprise code")
-        grant = self.claim()
-        report = SignalReport.objects.create(team=self.team, triggering_signal_id=uuid4())
-        prepare_report_pass(team=self.team, report_id=str(report.id), operation_key="accepted")
-        report.refresh_from_db()
-        report.status = status
-        report.save(update_fields=["status"])
-        task = Task.objects.create(
-            team=self.team,
-            title="Manual implementation",
-            origin_product="signal_report",
-            signal_report=report,
-            created_by=self.user,
-        )
-        record_report_task(
-            team_id=self.team.id, report_id=str(report.id), task_id=str(task.id), relationship="implementation"
-        )
-        record_llm_spend(
-            "exhaust",
-            team_id=self.team.id,
-            signal_id=str(uuid4()),
-            stage="research",
-            token_cost_microusd=10_000_001,
-            trial_grant_id=str(grant.id),
-        )
-        with (
-            patch("products.signals.backend.trial.billing.paid_trial_continuation_authorized", return_value=False),
-            patch(
-                "products.tasks.backend.max_tools.execute_task_processing_workflow_async", new_callable=AsyncMock
-            ) as dispatch,
-        ):
-            with self.assertRaisesMessage(TrialRefused, "cost_limit"):
-                async_to_sync(run_task_tool)(team=self.team, user=self.user, task_id=str(task.id))
-        dispatch.assert_not_called()
-        assert task.runs.count() == 0
-
-    @parameterized.expand(
-        [
             (entrypoint, limited, claimed)
-            for entrypoint in ("facade", "tool", "canvas", "bootstrap")
+            for entrypoint in ("facade", "canvas", "bootstrap")
             for limited in (True, False)
             for claimed in (True, False)
         ]
@@ -521,8 +474,6 @@ class TestTrialExecution(BaseTest):
     def test_manual_run_without_active_trial_obeys_self_driving_quota(
         self, entrypoint: str, limited: bool, claimed: bool
     ) -> None:
-        if entrypoint == "tool" and not settings.EE_AVAILABLE:
-            self.skipTest("Hoggium AI task tool requires Enterprise code")
         if claimed:
             self.claim()
         self.flag_mock.return_value = False
@@ -544,9 +495,6 @@ class TestTrialExecution(BaseTest):
                 "products.tasks.backend.logic.services.compute_quota.get_compute_quota_denial_reason", return_value=None
             ),
             patch("products.tasks.backend.temporal.client.execute_task_processing_workflow"),
-            patch("products.tasks.backend.max_tools.execute_task_processing_workflow_async", new_callable=AsyncMock)
-            if entrypoint == "tool"
-            else nullcontext(),
         ):
             with self.assertRaises(QuotaLimitExceeded) if limited else nullcontext():
                 if entrypoint == "canvas":
@@ -556,8 +504,6 @@ class TestTrialExecution(BaseTest):
                         )
                         == "new_run"
                     )
-                elif entrypoint == "tool":
-                    async_to_sync(run_task_tool)(team=self.team, user=self.user, task_id=str(task.id))
                 elif entrypoint == "bootstrap":
                     created = tasks_facade.bootstrap_task_run(
                         task.id,

@@ -398,12 +398,6 @@ BATCH_EXPORTS_TASK_QUEUE = _set_temporal_task_queue("batch-exports-task-queue")
 DATA_MODELING_TASK_QUEUE = _set_temporal_task_queue("data-modeling-task-queue")
 SYNC_BATCH_EXPORTS_TASK_QUEUE = _set_temporal_task_queue("no-sandbox-python-django")
 GENERAL_PURPOSE_TASK_QUEUE = _set_temporal_task_queue("general-purpose-task-queue")
-# Defaults to the general-purpose fleet so dispatch always has a live worker; set the env to
-# "signup-enrichment-task-queue" to route unauthenticated signup enrichment to a dedicated,
-# separately-scalable worker once one is deployed.
-SIGNUP_ENRICHMENT_TASK_QUEUE = _set_temporal_task_queue(
-    os.getenv("SIGNUP_ENRICHMENT_TASK_QUEUE", "general-purpose-task-queue")
-)
 # Defaults to the general-purpose fleet so dispatch always has a live worker. Routing canvas
 # builds to a dedicated, separately-scalable worker takes two steps in order: deploy a worker
 # fleet polling "canvas-build-task-queue" (a charts change), then set this env on the
@@ -456,9 +450,6 @@ TASKS_WORKFLOW_DISPATCH_OUTBOX_ENABLED: bool = get_from_env(
 )
 STAMPHOG_TASK_QUEUE = _set_temporal_task_queue("stamphog-task-queue")
 TEST_TASK_QUEUE = _set_temporal_task_queue("test-task-queue")
-BILLING_TASK_QUEUE = _set_temporal_task_queue("billing-task-queue")
-# A dedicated worker deployment polls this queue, so aggregation does not share a process with quota limiting.
-USAGE_REPORT_AGGREGATION_TASK_QUEUE = _set_temporal_task_queue("billing-task-queue-usage-report-aggregation")
 VIDEO_EXPORT_TASK_QUEUE = _set_temporal_task_queue("video-export-task-queue")
 ANALYTICS_PLATFORM_TASK_QUEUE = _set_temporal_task_queue("analytics-platform-task-queue")
 # Keep the smoke fleets separate in local development as well as deployed environments.
@@ -508,14 +499,6 @@ ALERTS_PLATFORM_INSIGHT_MAX_INFLIGHT_CHART_RENDERS: int = get_from_env(
 if ALERTS_PLATFORM_INSIGHT_MAX_INFLIGHT_CHART_RENDERS <= 0:
     raise ImproperlyConfigured(
         "ALERTS_PLATFORM_INSIGHT_MAX_INFLIGHT_CHART_RENDERS must be a positive integer, or no platform insight chart renders"
-    )
-# Billing batch keys the platform starts per tick, across every team. A key is one team's due alerts
-# and makes one billing service call, so this bounds the platform's load on that service. With a tick
-# a minute, 60 times this must cover the keys due per hour, or hourly alerts fall behind their cadence.
-ALERTS_PLATFORM_BILLING_KEYS_PER_TICK: int = get_from_env("ALERTS_PLATFORM_BILLING_KEYS_PER_TICK", 5, type_cast=int)
-if ALERTS_PLATFORM_BILLING_KEYS_PER_TICK <= 0:
-    raise ImproperlyConfigured(
-        "ALERTS_PLATFORM_BILLING_KEYS_PER_TICK must be a positive integer, or no platform billing check starts"
     )
 # The platform's parallel logs batches allowed to run at once, across every team. A batch runs its
 # cohort queries one after another, so this bounds the parallel run's concurrent logs queries.

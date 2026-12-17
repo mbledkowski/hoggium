@@ -18,8 +18,6 @@ from posthog.api.organization_domain import OrganizationDomainSerializer, Organi
 from posthog.models import Organization, OrganizationDomain, OrganizationMembership, Team
 from posthog.models.scim_request_log import SCIMRequestLog
 
-from ee.api.test.base import APILicensedTest
-
 
 class FakeAnswer:
     def __init__(self, answer):
@@ -569,7 +567,7 @@ class TestOrganizationDomainsAPI(APIBaseTest):
     # those fields at all, so writes to them are silently dropped rather than persisted.
 
 
-class TestSCIMRequestLogsAPI(APILicensedTest):
+class TestSCIMRequestLogsAPI(APIBaseTest):
     def setUp(self):
         super().setUp()
         self.organization_membership.level = OrganizationMembership.Level.ADMIN

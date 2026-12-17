@@ -138,7 +138,8 @@ function ThemeMenu(): JSX.Element {
 export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Element {
     const { user } = useValues(userLogic)
     const { currentOrganization } = useValues(organizationLogic)
-    const { isCloudOrDev, preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { isCloudOrDev, preflight, proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } =
+        useValues(preflightLogic)
     const { featureFlags } = useValues(featureFlagLogic)
     const { billing, billingEntryUrl } = useValues(billingLogic)
     const { showInviteModal } = useActions(inviteLogic)
@@ -182,7 +183,7 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                             </div>
                         </Link>
                     </DropdownMenuItem>
-                    {isCloudOrDev && billingEntryUrl ? (
+                    {isCloudOrDev && proprietaryFeaturesRenderable && billingEntryUrl ? (
                         <DropdownMenuItem asChild>
                             {proprietaryFeaturesDisabledReason ? (
                                 <ButtonPrimitive

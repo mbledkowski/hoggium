@@ -92,7 +92,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="hedgehog@posthog.com"))
         team = cast(Team, user.team)
         organization = cast(Organization, user.organization)
 
@@ -200,7 +200,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="hedgehog@posthog.com"))
 
         self.assertEqual(
             response.json(),
@@ -253,7 +253,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="hedgehog@posthog.com"))
 
         self.assertEqual(
             response.json(),
@@ -554,36 +554,6 @@ class TestSignupAPI(APIBaseTest):
                 },
             )
 
-    @pytest.mark.ee
-    def test_signup_allowed_on_self_hosted_with_env_var(self):
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                key="key_123",
-                plan="enterprise",
-                valid_until=datetime(2038, 1, 19, 3, 14, 7),
-            )
-
-            Organization.objects.create(name="name")
-            User.objects.create(first_name="name", email="email@posthog.com")
-            count = Organization.objects.count()
-            with self.is_cloud(False):
-                with self.settings(MULTI_ORG_ENABLED=True):
-                    response = self.client.post(
-                        "/api/signup/",
-                        {
-                            "first_name": "Jane",
-                            "email": "hedgehog4@posthog.com",
-                            "password": VALID_TEST_PASSWORD,
-                        },
-                    )
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(response.json()["email"], "hedgehog4@posthog.com")
-            self.assertEqual(Organization.objects.count(), count + 1)
-
     @pytest.mark.skip_on_multitenancy
     @patch("posthoganalytics.capture")
     def test_signup_minimum_attrs(self, mock_capture):
@@ -598,7 +568,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk").get())
+        user = cast(User, User.objects.get(email="hedgehog2@posthog.com"))
         organization = cast(Organization, user.organization)
         self.assertEqual(
             response.json(),
@@ -862,7 +832,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user: User = User.objects.order_by("-pk").get()
+        user: User = User.objects.get(email="hedgehog75@posthog.com")
 
         self.assertEqual(
             response.json(),
@@ -889,75 +859,6 @@ class TestSignupAPI(APIBaseTest):
         self.assertEqual(dashboard.description, "An overview of how people use your app.")
         self.assertEqual(Dashboard.objects.filter(team=user.team).count(), 1)
 
-    @mock.patch("social_core.backends.base.BaseAuth.request")
-    @pytest.mark.ee
-    def test_api_can_use_social_login_to_create_organization_if_enabled(self, mock_request):
-        Organization.objects.create(name="Test org")
-
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                key="key_123",
-                plan="enterprise",
-                valid_until=datetime(2038, 1, 19, 3, 14, 7),
-            )
-
-            with self.settings(
-                SOCIAL_AUTH_GITLAB_KEY="gitlab_123",
-                SOCIAL_AUTH_GITLAB_SECRET="gitlab_secret",
-            ):
-                response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
-            self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-
-            url = reverse("social:complete", kwargs={"backend": "gitlab"})
-            url += f"?code=2&state={response.client.session['gitlab_state']}"
-            mock_request.return_value.json.return_value = MOCK_GITLAB_SSO_RESPONSE
-
-            with self.settings(MULTI_ORG_ENABLED=True):
-                response = self.client.get(url, follow=True)
-            self.assertEqual(response.status_code, status.HTTP_200_OK)  # because `follow=True`
-            self.assertRedirects(
-                response,
-                "/organization/confirm-creation?organization_name=&first_name=John%20Doe&email=testemail%40posthog.com",
-            )  # page where user will create a new org
-
-    @mock.patch("social_core.backends.base.BaseAuth.request")
-    @pytest.mark.ee
-    @pytest.mark.skip_on_multitenancy
-    def test_api_cannot_use_social_login_to_create_organization_if_disabled(self, mock_request):
-        Organization.objects.create(name="Test org")
-        # Even with a valid license, because `MULTI_ORG_ENABLED` is not enabled, no new organizations will be allowed.
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                key="key_123",
-                plan="enterprise",
-                valid_until=datetime(2038, 1, 19, 3, 14, 7),
-            )
-
-            with self.settings(
-                SOCIAL_AUTH_GITLAB_KEY="gitlab_123",
-                SOCIAL_AUTH_GITLAB_SECRET="gitlab_secret",
-            ):
-                response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
-            self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-
-            url = reverse("social:complete", kwargs={"backend": "gitlab"})
-            url += f"?code=2&state={response.client.session['gitlab_state']}"
-            mock_request.return_value.json.return_value = MOCK_GITLAB_SSO_RESPONSE
-
-            response = self.client.get(url, follow=True)
-            self.assertEqual(response.status_code, status.HTTP_200_OK)  # because `follow=True`
-            self.assertRedirects(
-                response, "/login?error_code=no_new_organizations"
-            )  # show the user an error; operation not permitted
-
     @parameterized.expand(
         [
             (
@@ -981,7 +882,6 @@ class TestSignupAPI(APIBaseTest):
         ]
     )
     @mock.patch("social_core.backends.base.BaseAuth.request")
-    @pytest.mark.ee
     def test_api_social_login_to_create_organization(
         self,
         _name: str,
@@ -1046,8 +946,8 @@ class TestSignupAPI(APIBaseTest):
         expected_level = (
             OrganizationMembership.Level.ADMIN if newer_member_invite else OrganizationMembership.Level.MEMBER
         )
-        # Make sure Google Auth is valid for this test instance
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        # Make sure GitLab Auth is valid for this test instance
+        mock_sso_providers.return_value = {"gitlab": True}
 
         new_org = Organization.objects.create(name="Hogflix Movies")
         OrganizationDomain.objects.create(
@@ -1078,16 +978,17 @@ class TestSignupAPI(APIBaseTest):
                 invite.save()
 
         user_count = User.objects.count()
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
         mock_request.return_value.json.return_value = {
             "email_verified": True,
             "access_token": "123",
+            "id": 123,
+            "username": asserted_email.split("@")[0],
             "email": asserted_email,
-            "sub": "123",
         }
 
         response = self.client.get(url, follow=True)
@@ -1095,7 +996,7 @@ class TestSignupAPI(APIBaseTest):
         self.assertRedirects(response, "/")
 
         self.assertEqual(User.objects.count(), user_count + 1)
-        user = cast(User, User.objects.last())
+        user = cast(User, User.objects.get(email__iexact="jane@hogflix.posthog.com"))
         self.assertEqual(user.email, "jane@hogflix.posthog.com")
         self.assertFalse(user.is_staff)  # Not first user in the instance
         self.assertEqual(user.organization, new_org)
@@ -1135,10 +1036,62 @@ class TestSignupAPI(APIBaseTest):
             # Check that the user was still created and added to the organization
             self.assertEqual(user.organization, new_org)
 
+    def _setup_jit_domain_for_email(self, email: str) -> Organization:
+        org = Organization.objects.create(name="Test org")
+        OrganizationDomain.objects.create(
+            domain=email.split("@")[1],
+            verified_at=timezone.now(),
+            jit_provisioning_enabled=True,
+            organization=org,
+        )
+        Team.objects.create(organization=org, name="Test Project")
+        return org
+
+    def _complete_sso_for_email(self, mock_request, mock_sso_providers, email: str):
+        mock_sso_providers.return_value = {"gitlab": True}
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
+        mock_request.return_value.json.return_value = {
+            "access_token": "123",
+            "id": 123,
+            "username": email.split("@")[0],
+            "email": email,
+            "email_verified": True,
+        }
+        return self.client.get(url, follow=True)
+
+    def _org_enforcing_verified_domain(self) -> Organization:
+        org = Organization.objects.create(name="Enforced org", enforce_verified_domains=True)
+        OrganizationDomain.objects.create(
+            domain="hogflix.posthog.com",
+            verified_at=timezone.now(),
+            organization=org,
+        )
+        Team.objects.create(organization=org, name="Enforced project")
+        return org
+
+    def _complete_sso_with_invite_id(self, mock_request, invite_id: str, email: str):
+        begin = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
+        self.assertEqual(begin.status_code, status.HTTP_302_FOUND)
+        state = self.client.session["gitlab_state"]
+        session = self.client.session
+        session["invite_id"] = invite_id
+        session.save()
+        url = reverse("social:complete", kwargs={"backend": "gitlab"}) + f"?code=2&state={state}"
+        mock_request.return_value.json.return_value = {
+            "access_token": "123",
+            "id": 123,
+            "username": email.split("@")[0],
+            "email": email,
+            "email_verified": True,
+        }
+        return self.client.get(url, follow=True)
+
     @patch("posthoganalytics.capture")
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_social_signup_with_allowed_domain_on_self_hosted(self, mock_sso_providers, mock_request, mock_capture):
         self.run_test_for_allowed_domain(mock_sso_providers, mock_request, mock_capture)
 
@@ -1152,7 +1105,6 @@ class TestSignupAPI(APIBaseTest):
     @patch("posthoganalytics.capture")
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_social_signup_with_allowed_domain_uses_invite(
         self, asserted_email, newer_member_invite, mock_sso_providers, mock_request, mock_capture
     ):
@@ -1167,14 +1119,13 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_social_signup_with_allowed_domain_on_cloud_reverse(self, mock_sso_providers, mock_request):
         with self.is_cloud(True):
             # user already exists
             User.objects.create(email="jane@hogflix.posthog.com", distinct_id=str(uuid.uuid4()))
 
-            # Make sure Google Auth is valid for this test instance
-            mock_sso_providers.return_value = {"google-oauth2": True}
+            # Make sure GitLab Auth is valid for this test instance
+            mock_sso_providers.return_value = {"gitlab": True}
 
             new_org = Organization.objects.create(name="Hogflix Movies")
             OrganizationDomain.objects.create(
@@ -1185,16 +1136,17 @@ class TestSignupAPI(APIBaseTest):
             )
             new_project = Team.objects.create(organization=new_org, name="My First Project")
             user_count = User.objects.count()
-            response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+            response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
             self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-            url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-            url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+            url = reverse("social:complete", kwargs={"backend": "gitlab"})
+            url += f"?code=2&state={response.client.session['gitlab_state']}"
             mock_request.return_value.json.return_value = {
                 "email_verified": True,
                 "access_token": "123",
+                "id": 123,
+                "username": "jane",
                 "email": "jane@hogflix.posthog.com",
-                "sub": "123",
             }
 
             response = self.client.get(url, follow=True)
@@ -1202,7 +1154,7 @@ class TestSignupAPI(APIBaseTest):
             self.assertRedirects(response, "/")
 
             self.assertEqual(User.objects.count(), user_count)  # should remain the same
-            user = cast(User, User.objects.last())
+            user = cast(User, User.objects.get(email="jane@hogflix.posthog.com"))
             self.assertEqual(user.email, "jane@hogflix.posthog.com")
             self.assertFalse(user.is_staff)  # Not first user in the instance
             self.assertEqual(user.organization, new_org)
@@ -1215,9 +1167,8 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_cannot_social_signup_with_allowed_but_jit_provisioning_disabled(self, mock_sso_providers, mock_request):
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         new_org = Organization.objects.create(name="Test org")
         OrganizationDomain.objects.create(
             domain="posthog.net",
@@ -1226,16 +1177,17 @@ class TestSignupAPI(APIBaseTest):
             organization=new_org,
         )  # note `jit_provisioning_enabled=False`
 
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
         mock_request.return_value.json.return_value = {
             "email_verified": True,
             "access_token": "123",
+            "id": 123,
+            "username": "alice",
             "email": "alice@posthog.net",
-            "sub": "123",
         }
 
         response = self.client.get(url, follow=True)
@@ -1246,116 +1198,6 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
-    def test_jit_and_scim_both_enabled_allows_new_users(self, mock_sso_providers, mock_request):
-        with self.is_cloud(True):
-            mock_sso_providers.return_value = {"google-oauth2": True}
-            new_org = Organization.objects.create(name="Test org")
-            domain = OrganizationDomain.objects.create(
-                domain="posthog.net",
-                verified_at=timezone.now(),
-                jit_provisioning_enabled=True,
-                organization=new_org,
-            )
-            config = IdentityProviderConfig.objects.create(organization=new_org, scim_enabled=True)
-            LinkedIdentityProviderConfig.objects.create(organization_domain=domain, identity_provider_config=config)
-            Team.objects.create(organization=new_org, name="Test Project")
-
-            response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
-            self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-
-            url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-            url += f"?code=2&state={response.client.session['google-oauth2_state']}"
-            mock_request.return_value.json.return_value = {
-                "email_verified": True,
-                "access_token": "123",
-                "email": "alice@posthog.net",
-                "sub": "123",
-            }
-
-            response = self.client.get(url, follow=True)
-            self.assertEqual(response.status_code, status.HTTP_200_OK)
-            self.assertRedirects(response, "/")
-
-            # JIT creates user with default MEMBER level
-            # SCIM updates roles later from IdP groups
-            user = User.objects.get(email="alice@posthog.net")
-            self.assertEqual(user.organization_memberships.count(), 1)
-            membership = user.organization_memberships.first()
-            assert membership is not None
-            self.assertEqual(membership.organization, new_org)
-            self.assertEqual(membership.level, OrganizationMembership.Level.MEMBER)
-
-    @mock.patch("social_core.backends.base.BaseAuth.request")
-    @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
-    def test_jit_and_scim_both_enabled_allows_existing_users(self, mock_sso_providers, mock_request):
-        with self.is_cloud(True):
-            # User exists but is not part of the target org
-            existing_user = User.objects.create(email="bob@posthog.net", distinct_id=str(uuid.uuid4()))
-
-            mock_sso_providers.return_value = {"google-oauth2": True}
-            new_org = Organization.objects.create(name="Test org")
-            domain = OrganizationDomain.objects.create(
-                domain="posthog.net",
-                verified_at=timezone.now(),
-                jit_provisioning_enabled=True,
-                organization=new_org,
-            )
-            config = IdentityProviderConfig.objects.create(organization=new_org, scim_enabled=True)
-            LinkedIdentityProviderConfig.objects.create(organization_domain=domain, identity_provider_config=config)
-            Team.objects.create(organization=new_org, name="Test Project")
-
-            response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
-            self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-
-            url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-            url += f"?code=2&state={response.client.session['google-oauth2_state']}"
-            mock_request.return_value.json.return_value = {
-                "email_verified": True,
-                "access_token": "123",
-                "email": "bob@posthog.net",
-                "sub": "123",
-            }
-
-            response = self.client.get(url, follow=True)
-            self.assertEqual(response.status_code, status.HTTP_200_OK)
-            self.assertRedirects(response, "/")
-
-            # JIT allows existing users to join (controlled by jit_provisioning_enabled)
-            # To block access, admin must disable jit provisioning for SCIM-only provisioning
-            existing_user.refresh_from_db()
-            self.assertEqual(existing_user.organization_memberships.count(), 1)
-            self.assertEqual(existing_user.organization, new_org)
-
-    def _setup_jit_domain_for_email(self, email: str) -> Organization:
-        org = Organization.objects.create(name="Test org")
-        OrganizationDomain.objects.create(
-            domain=email.split("@")[1],
-            verified_at=timezone.now(),
-            jit_provisioning_enabled=True,
-            organization=org,
-        )
-        Team.objects.create(organization=org, name="Test Project")
-        return org
-
-    def _complete_sso_for_email(self, mock_request, mock_sso_providers, email: str):
-        mock_sso_providers.return_value = {"google-oauth2": True}
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
-        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
-        mock_request.return_value.json.return_value = {
-            "access_token": "123",
-            "email": email,
-            "email_verified": True,
-            "sub": "123",
-        }
-        return self.client.get(url, follow=True)
-
-    @mock.patch("social_core.backends.base.BaseAuth.request")
-    @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_merge_into_unverified_passkey_account_clears_passkey(self, mock_sso_providers, mock_request):
         # An attacker pre-registered the email with a passkey-only signup. SSO must wipe
         # the dangling passkey before merging the SSO identity into the existing row.
@@ -1386,7 +1228,6 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_merge_into_unverified_password_account_clears_password(self, mock_sso_providers, mock_request):
         with self.is_cloud(True):
             email = "victim@posthog.net"
@@ -1405,7 +1246,6 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_merge_into_verified_account_preserves_credentials(self, mock_sso_providers, mock_request):
         with self.is_cloud(True):
             email = "legit@posthog.net"
@@ -1432,9 +1272,8 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_cannot_social_signup_with_allowed_but_unverified_domain(self, mock_sso_providers, mock_request):
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         new_org = Organization.objects.create(name="Test org")
         OrganizationDomain.objects.create(
             domain="posthog.net",
@@ -1443,16 +1282,17 @@ class TestSignupAPI(APIBaseTest):
             organization=new_org,
         )  # note `verified_at=None`
 
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
         mock_request.return_value.json.return_value = {
             "email_verified": True,
             "access_token": "123",
+            "id": 123,
+            "username": "alice",
             "email": "alice@posthog.net",
-            "sub": "123",
         }
 
         response = self.client.get(url, follow=True)
@@ -1463,9 +1303,8 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_api_cannot_use_allow_list_for_different_domain(self, mock_sso_providers, mock_request):
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         new_org = Organization.objects.create(name="Test org")
         OrganizationDomain.objects.create(
             domain="good.com",
@@ -1474,16 +1313,17 @@ class TestSignupAPI(APIBaseTest):
             organization=new_org,
         )
 
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
         mock_request.return_value.json.return_value = {
             "email_verified": True,
             "access_token": "123",
+            "id": 123,
+            "username": "alice",
             "email": "alice@evil.com",
-            "sub": "123",
         }  # note evil.com
 
         response = self.client.get(url, follow=True)
@@ -1494,23 +1334,23 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_social_signup_to_existing_org_without_allowed_domain_on_cloud(self, mock_sso_providers, mock_request):
         with self.is_cloud(True):
-            mock_sso_providers.return_value = {"google-oauth2": True}
+            mock_sso_providers.return_value = {"gitlab": True}
             Organization.objects.create(name="Hogflix Movies")
             user_count = User.objects.count()
             org_count = Organization.objects.count()
-            response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+            response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
             self.assertEqual(response.status_code, 302)
 
-            url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-            url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+            url = reverse("social:complete", kwargs={"backend": "gitlab"})
+            url += f"?code=2&state={response.client.session['gitlab_state']}"
             mock_request.return_value.json.return_value = {
                 "email_verified": True,
                 "access_token": "123",
+                "id": 123,
+                "username": "jane",
                 "email": "jane@hogflix.posthog.com",
-                "sub": "123",
             }
             response = self.client.get(url, follow=True)
 
@@ -1524,19 +1364,8 @@ class TestSignupAPI(APIBaseTest):
         self.assertEqual(User.objects.count(), user_count)
         self.assertEqual(Organization.objects.count(), org_count)
 
-    def _org_enforcing_verified_domain(self) -> Organization:
-        org = Organization.objects.create(name="Enforced org", enforce_verified_domains=True)
-        OrganizationDomain.objects.create(
-            domain="hogflix.posthog.com",
-            verified_at=timezone.now(),
-            organization=org,
-        )
-        Team.objects.create(organization=org, name="Enforced project")
-        return org
-
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_login_refused_for_blocked_member_but_gated_for_blocked_admin(self, mock_sso_providers, mock_request):
         # A blocked member is refused outright; a blocked admin still completes the SSO login and
         # lands in a gated session so they can reach the enforcement escape hatch.
@@ -1563,7 +1392,6 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_login_allowed_for_member_on_verified_domain(self, mock_sso_providers, mock_request):
         with self.is_cloud(True):
             org = self._org_enforcing_verified_domain()
@@ -1576,29 +1404,12 @@ class TestSignupAPI(APIBaseTest):
         self.assertRedirects(response, "/")
         self.assertIn("_auth_user_id", self.client.session)
 
-    def _complete_sso_with_invite_id(self, mock_request, invite_id: str, email: str):
-        begin = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
-        self.assertEqual(begin.status_code, status.HTTP_302_FOUND)
-        state = self.client.session["google-oauth2_state"]
-        session = self.client.session
-        session["invite_id"] = invite_id
-        session.save()
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"}) + f"?code=2&state={state}"
-        mock_request.return_value.json.return_value = {
-            "access_token": "123",
-            "email": email,
-            "email_verified": True,
-            "sub": "123",
-        }
-        return self.client.get(url, follow=True)
-
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_legacy_team_signup_token_respects_domain_enforcement(self, mock_sso_providers, mock_request):
         # TeamInviteSurrogate joins with no email binding and no expiry, so the surrogate branch runs
         # the domain gate itself — otherwise an old signup link silently voids the setting.
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         with self.is_cloud(True):
             org = self._org_enforcing_verified_domain()
             team = org.teams.first()
@@ -1619,29 +1430,29 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_invite_acceptance_blocked_for_unverified_domain(self, mock_sso_providers, mock_request):
         # Accepting an invite is a new join, so an outside-domain invitee into an enforcing org is
         # refused — this catches invites created before the restriction shipped.
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         with self.is_cloud(True):
             org = self._org_enforcing_verified_domain()
             invite = OrganizationInvite.objects.create(organization=org, target_email="outsider@gmail.com")
 
-            begin = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+            begin = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
             self.assertEqual(begin.status_code, status.HTTP_302_FOUND)
-            state = self.client.session["google-oauth2_state"]
+            state = self.client.session["gitlab_state"]
             session = self.client.session
             session["invite_id"] = str(invite.id)
             session.save()
 
-            url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
+            url = reverse("social:complete", kwargs={"backend": "gitlab"})
             url += f"?code=2&state={state}"
             mock_request.return_value.json.return_value = {
                 "email_verified": True,
                 "access_token": "123",
+                "id": 123,
+                "username": "outsider",
                 "email": "outsider@gmail.com",
-                "sub": "123",
             }
             response = self.client.get(url, follow=True)
 
@@ -1652,9 +1463,8 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_sso_invite_for_another_email_redirects_to_login(self, mock_sso_providers, mock_request):
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
         org = Organization.objects.create(name="Test org")
         invite = OrganizationInvite.objects.create(organization=org, target_email="invited@example.com")
 
@@ -1666,11 +1476,10 @@ class TestSignupAPI(APIBaseTest):
 
     @mock.patch("social_core.backends.base.BaseAuth.request")
     @mock.patch("posthog.api.authentication.get_instance_available_sso_providers")
-    @pytest.mark.ee
     def test_first_time_sso_login_clears_password_and_passkeys_on_unverified_account(
         self, mock_sso_providers, mock_request
     ):
-        mock_sso_providers.return_value = {"google-oauth2": True}
+        mock_sso_providers.return_value = {"gitlab": True}
 
         new_org = Organization.objects.create(name="Hogflix Movies")
         OrganizationDomain.objects.create(
@@ -1702,16 +1511,17 @@ class TestSignupAPI(APIBaseTest):
             verified=True,
         )
 
-        response = self.client.get(reverse("social:begin", kwargs={"backend": "google-oauth2"}))
+        response = self.client.get(reverse("social:begin", kwargs={"backend": "gitlab"}))
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
 
-        url = reverse("social:complete", kwargs={"backend": "google-oauth2"})
-        url += f"?code=2&state={response.client.session['google-oauth2_state']}"
+        url = reverse("social:complete", kwargs={"backend": "gitlab"})
+        url += f"?code=2&state={response.client.session['gitlab_state']}"
         mock_request.return_value.json.return_value = {
             "email_verified": True,
             "access_token": "123",
+            "id": 123,
+            "username": "jane",
             "email": "jane@hogflix.posthog.com",
-            "sub": "123",
         }
 
         response = self.client.get(url, follow=True)
@@ -1752,7 +1562,7 @@ class TestSignupAPI(APIBaseTest):
             )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="hedgehog@posthog.com"))
         response_data = response.json()
 
         self.assertEqual(
@@ -1782,7 +1592,7 @@ class TestSignupAPI(APIBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="oauth-hedgehog@posthog.com"))
         response_data = response.json()
 
         expected_encoded = "%2Foauth%2Fauthorize%3Fclient_id%3Dtest123%26redirect_uri%3Dhttp%3A%2F%2Flocalhost%3A3000%2Fcallback%26response_type%3Dcode"
@@ -2858,7 +2668,7 @@ class TestInviteSignupAPI(APIBaseTest):
             },
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="test+99@posthog.com"))
         self.assertEqual(
             response.json(),
             {
@@ -2920,39 +2730,6 @@ class TestInviteSignupAPI(APIBaseTest):
         # Assert that the password was correctly saved
         self.assertTrue(user.check_password(VALID_TEST_PASSWORD))
 
-    @pytest.mark.ee
-    def test_api_invite_sign_up_where_there_are_no_default_non_private_projects(self):
-        self.client.logout()
-        invite: OrganizationInvite = OrganizationInvite.objects.create(
-            target_email="test+private@posthog.com", organization=self.organization
-        )
-
-        self.organization.available_product_features = [
-            {"key": AvailableFeature.ACCESS_CONTROL, "name": AvailableFeature.ACCESS_CONTROL}
-        ]
-        self.organization.save()
-
-        AccessControl.objects.create(
-            team=self.team,
-            access_level="none",
-            resource="project",
-            resource_id=str(self.team.id),
-        )
-
-        response = self.client.post(
-            f"/api/signup/{invite.id}/",
-            {"first_name": "Alice", "password": VALID_TEST_PASSWORD},
-        )
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        user = cast(User, User.objects.order_by("-pk")[0])
-        self.assertEqual(user.organization_memberships.count(), 1)
-        self.assertEqual(user.organization, self.organization)
-        # here
-        self.assertEqual(
-            user.current_team, None
-        )  # User is not assigned to a project, as there are no non-private projects
-        self.assertEqual(user.team, None)
-
     def test_api_invite_sign_up_where_default_project_is_private(self):
         self.client.logout()
 
@@ -3012,7 +2789,7 @@ class TestInviteSignupAPI(APIBaseTest):
             {"first_name": "Charlie", "password": VALID_TEST_PASSWORD},
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="test+privatepublic@posthog.com"))
         self.assertEqual(user.organization_memberships.count(), 1)
         self.assertEqual(user.organization, self.organization)
         teams = user.teams.filter(organization=self.organization)
@@ -3055,7 +2832,7 @@ class TestInviteSignupAPI(APIBaseTest):
             {"first_name": "Charlie", "password": VALID_TEST_PASSWORD},
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        user = cast(User, User.objects.order_by("-pk")[0])
+        user = cast(User, User.objects.get(email="test+privatepublic@posthog.com"))
         self.assertEqual(user.organization_memberships.count(), 1)
         self.assertEqual(user.organization, self.organization)
         teams = user.teams.filter(organization=self.organization)

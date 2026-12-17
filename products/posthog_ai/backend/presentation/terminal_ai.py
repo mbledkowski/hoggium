@@ -25,7 +25,6 @@ from rest_framework.viewsets import GenericViewSet
 from posthog.api.routing import TeamAndOrgViewSetMixin
 from posthog.api.streaming import SyncIterableToAsync, sse_streaming_response
 from posthog.auth import SessionAuthentication
-from posthog.exceptions import QuotaLimitExceeded
 from posthog.llm.gateway_client import ai_gateway_headers, resolve_ai_gateway_config
 from posthog.models.user import User
 from posthog.ph_client import feature_enabled_or_false
@@ -117,11 +116,6 @@ class TerminalAIViewSet(TeamAndOrgViewSetMixin, GenericViewSet):
     def create(self, request: Request, **kwargs: object) -> HttpResponse | StreamingHttpResponse:
         if not isinstance(request.successful_authenticator, SessionAuthentication):
             raise PermissionDenied("Sign in to use Hoggium AI in the terminal.")
-        if not settings.EE_AVAILABLE:
-            raise TerminalAIUnavailable()
-
-        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
-        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
 
         if self.team.organization.is_ai_data_processing_approved is not True:
             raise PermissionDenied(
@@ -134,8 +128,6 @@ class TerminalAIViewSet(TeamAndOrgViewSetMixin, GenericViewSet):
             groups={"organization": str(self.team.organization_id)},
         ):
             raise PermissionDenied("The terminal is not enabled for this account.")
-        if is_team_limited(self.team.api_token, QuotaResource.AI_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY):
-            raise QuotaLimitExceeded("Your organization reached its AI credit limit. Check your billing settings.")
         gateway = resolve_ai_gateway_config()
         if gateway is None:
             raise TerminalAIUnavailable()
@@ -166,8 +158,6 @@ class TerminalAIViewSet(TeamAndOrgViewSetMixin, GenericViewSet):
         )
         if is_impersonated_session(request):
             headers["X-PostHog-Billable"] = "false"
-        if is_privacy_mode_enabled(self.team):
-            headers["X-PostHog-Privacy-Mode"] = "true"
         stream = _stream_generation(f"{gateway.url.rstrip('/')}/messages", headers, body)
         return sse_streaming_response(
             SyncIterableToAsync(stream) if settings.SERVER_GATEWAY_INTERFACE == "ASGI" else stream,

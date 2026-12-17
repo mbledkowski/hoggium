@@ -1,3 +1,5 @@
+from posthog.test.base import APIBaseTest
+
 from parameterized import parameterized
 from rest_framework import status
 
@@ -9,10 +11,8 @@ from posthog.models.linked_identity_provider_config import LinkedIdentityProvide
 from posthog.models.organization_domain import OrganizationDomain
 from posthog.models.scim_provisioned_user import SCIMProvisionedUser
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestSCIMRecordsWrittenBeforeConfigs(APILicensedTest):
+class TestSCIMRecordsWrittenBeforeConfigs(APIBaseTest):
     # SCIM used to be addressed per domain, so provisioning records were keyed on the domain. Those
     # records have to keep resolving, or the IdP re-provisions people it has already provisioned.
 

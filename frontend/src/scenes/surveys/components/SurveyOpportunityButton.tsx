@@ -57,7 +57,7 @@ export function SurveyOpportunityButton({
 }: SurveyOpportunityButtonProps): JSX.Element | null {
     const [modalOpen, setModalOpen] = useState(false)
     const { featureFlags } = useValues(featureFlagLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
 
     const shouldUseQuickCreate = featureFlags[FEATURE_FLAGS.SURVEYS_INSIGHT_BUTTON_EXPERIMENT] === 'test'
 
@@ -128,7 +128,9 @@ export function SurveyOpportunityButton({
         shouldUseQuickCreate ? setModalOpen(true) : openMax?.()
     }
 
-    if (!funnelContext) {
+    // The quick-create path needs no chat backend; the AI path is omitted in production builds
+    // without one, and kept disabled in development builds.
+    if (!funnelContext || (!shouldUseQuickCreate && !aiChatRenderable)) {
         return null
     }
 

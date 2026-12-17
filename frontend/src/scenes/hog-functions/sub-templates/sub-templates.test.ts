@@ -17,7 +17,6 @@ describe('sub-templates', () => {
         ['$logs_alert_firing', 'logs-alerting'],
         ['$health_check_issue_firing', 'health-alerts'],
         ['$batch_export_run_failed', 'batch-export-alerts'],
-        ['$billing_alert_firing', 'billing-alerts'],
         ['$replay_vision_alert_match', 'replay-vision-alerts'],
         ['$replay_vision_request_completed', 'replay-vision-requests'],
         ['$signals_report_ready', 'signals-reports'],

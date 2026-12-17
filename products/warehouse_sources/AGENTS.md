@@ -11,14 +11,12 @@ and [`backend/temporal/data_imports/sources/AGENTS.md`](backend/temporal/data_im
 
 ## Read the doc for your area first
 
-| Read                                                                                                                                  | When you                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [`pipelines/README.md`](backend/temporal/data_imports/pipelines/README.md)                                                            | Change the sync flow, the v3 extract or load, CDC, destinations, chunk sinks, post-load or post-import steps |
-| The `implementing-warehouse-sources` skill                                                                                            | Build or change a source, its fields, its errors, its pagination or its HTTP calls                           |
-| [`data_imports/README.md`](backend/temporal/data_imports/README.md)                                                                   | Debug an OOM, a repartition, a stuck load, a resync or orphaned S3 data                                      |
-| [`presentation/README.md`](../data_warehouse/backend/presentation/README.md) (in `data_warehouse`)                                    | Change a view or serializer in `backend/presentation/`                                                       |
-| [`warehouse_sources_queue/backend/README.md`](../warehouse_sources_queue/backend/README.md)                                           | Change how load batches are queued, claimed, retried or kept                                                 |
-| [`posthog/temporal/AGENTS.md`](../../posthog/temporal/AGENTS.md) and [`posthog/temporal/README.md`](../../posthog/temporal/README.md) | Change any workflow or activity, or its tests                                                                |
+- [`pipelines/README.md`](backend/temporal/data_imports/pipelines/README.md): read when you change the sync flow, the v3 extract or load, CDC, destinations, chunk sinks, post-load or post-import steps
+- The `implementing-warehouse-sources` skill: read when you build or change a source, its fields, its errors, its pagination or its HTTP calls
+- [`data_imports/README.md`](backend/temporal/data_imports/README.md): read when you debug an OOM, a repartition, a stuck load, a resync or orphaned S3 data
+- [`presentation/README.md`](../data_warehouse/backend/presentation/README.md) (in `data_warehouse`): read when you change a view or serializer in `backend/presentation/`
+- [`warehouse_sources_queue/backend/README.md`](../warehouse_sources_queue/backend/README.md): read when you change how load batches are queued, claimed, retried or kept
+- [`posthog/temporal/AGENTS.md`](../../posthog/temporal/AGENTS.md) and [`posthog/temporal/README.md`](../../posthog/temporal/README.md): read when you change any workflow or activity, or its tests
 
 ## The pipeline: extractor, queue, loader
 
@@ -36,13 +34,8 @@ source ──> extractor ──> S3 stage (parquet) ──> queue row ──> lo
 
 ### What each side owns
 
-| The extractor owns                                                                 | The loader owns                                                                |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Connecting to the source, credentials, pagination and retries against the source   | Reading the staged parquet files                                               |
-| Cursors, resume state and incremental bookkeeping                                  | Merge, append and overwrite writes, schema evolution and partitioning in Delta |
-| The row shape and the schema of each batch                                         | Batch idempotency, so a redelivered batch does not write twice                 |
-| The write instructions: sync type, primary keys, partition settings, replace scope | Delivery of each batch to every destination                                    |
-| How a CDC or webhook source becomes ordered batches                                | The job status, the promotion of the staged cursor, and the start of post-load |
+- **The extractor owns** the source connection, credentials, pagination, cursors and resume state, the row shape of each batch, the write instructions (sync type, primary keys, partition settings, replace scope), and how a CDC or webhook source becomes ordered batches.
+- **The loader owns** reading the staged files, merge, append and overwrite writes, schema evolution and partitioning in Delta, batch idempotency, delivery to every destination, the job status, the promotion of the staged cursor, and the start of post-load.
 
 ### The loader does not know what it loads
 
@@ -55,12 +48,7 @@ The loader records and reads `append_run_in_progress` and `replace_scope_run_uui
 
 - **A new load behavior is a generic write instruction that the extractor sets.** The loader never branches on a source type, a vendor or a schema name. `replace_scope` is the model: the extractor decides which rows a run replaces, and the loader only deletes and appends.
 - **Source concerns stay in the extractor, CDC included.** The order of changes, delete handling and position tracking are source concerns.
-- **Existing exceptions are debt.** In `load/`:
-  - `cdc_rows.py`, `batch_write.py`, `partial_loading.py` and `cursor_promotion.py` import from `cdc/` for delete enrichment, position resolution, SCD2 history and companion tables. `cursor_promotion.py` reads the schema's `keeps_history` and `cdc_table_mode`.
-  - `run_completion.py` deletes consumed webhook files.
-  - `promote_staged_cursor` in `cursor_promotion.py` looks up the source class (`SourceRegistry`) to merge cursors with `merge_cursor_payloads`.
-
-  Do not add to these. When you change one, move the source part to the extractor, or turn it into a generic write instruction.
+- **Existing exceptions are debt.** `load/cdc_rows.py`, `batch_write.py`, `partial_loading.py` and `cursor_promotion.py` import from `cdc/`. `run_completion.py` deletes consumed webhook files. `promote_staged_cursor` looks up the source class (`SourceRegistry`). Do not add to these. When you change one, move the source part to the extractor or turn it into a generic write instruction.
 
 ### Complex sources read from an S3 stage
 
@@ -78,41 +66,25 @@ The queue is a Postgres queue in its own database, owned by the `warehouse_sourc
 It is the only path between the extractor and the loader.
 Its rules for SQL and query speed are in [`warehouse_sources_queue/AGENTS.md`](../warehouse_sources_queue/AGENTS.md), and its design and numbers are in [its README](../warehouse_sources_queue/backend/README.md).
 
-What it gives the pipeline:
-
-- **One row for each staged batch,** with an append-only status log beside it.
-- **One batch at a time for each schema.** A lease on `(team_id, schema_id)` lets one loader own a schema. The batches of a run load in order, and a run with a failed batch stops.
-- **Fairness across teams.** A claim reads a bounded window of teams in round-robin order, so one team's backlog does not block the others.
-- **Retries and recovery.** A batch retries up to its maximum attempts, and a shutdown for a deploy does not use an attempt. Sweeps take back batches from dead loaders, fail the jobs of failed runs, and fail runs that stalled or aged out.
-- **Fixed retention.** Partitions, claimable batches and the staged S3 files all expire after a fixed number of days. A loader that falls behind longer than that must extract the data again.
-- **Generic jobs for later work.** `queuejob` adds job kinds, lanes, follow-up jobs, deduplication and an overlap policy. The shadow scheduler uses it. No load runs on it yet.
-- **One health signal for the loader:** `warehouse_pg_queue_oldest_unclaimed_batch_seconds` rises when loading stalls, for any reason.
+The queue gives one row per staged batch, one batch at a time per schema (a lease on `(team_id, schema_id)`), round-robin fairness across teams, retries and sweeps, and fixed retention. A loader that falls behind longer than the retention must extract the data again. `warehouse_pg_queue_oldest_unclaimed_batch_seconds` rises when loading stalls.
 
 ## Where logic goes
 
-| Concern                                                                                                       | Place                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Something another product or core needs                                                                       | `backend/facade/`: read functions in `api.py`, frozen dataclasses in `contracts.py`, wiring in `temporal.py`, `tasks.py` and the like   |
-| DRF viewsets and serializers                                                                                  | `backend/presentation/views/`, routed in `backend/routes.py`                                                                            |
-| Domain logic that the API, the facade and workers share                                                       | `backend/logic/`                                                                                                                        |
-| ORM models                                                                                                    | `backend/models/` (this includes `DataWarehouseTable` and `DataWarehouseCredential`)                                                    |
-| A new vendor                                                                                                  | `sources/<vendor>/`, under the rules in `sources/AGENTS.md`                                                                             |
-| Shared source building blocks (base classes, `SourceResponse`, `rest_source/`, `sql/`, tracked HTTP and gRPC) | `backend/temporal/data_imports/sources/common/`                                                                                         |
-| How one vendor behaves                                                                                        | The vendor's source class, never the API, the pipeline or the workflow                                                                  |
-| The import workflow and its activities                                                                        | `external_data_job.py` and `workflow_activities/`                                                                                       |
-| Reading a source and staging its batches (the extractor)                                                      | `pipeline_v3/pipeline.py`, `pipeline_v3/s3/`, `pipeline_v3/postgres_queue/producer.py`, plus the source class                           |
-| Writing staged batches out (the loader)                                                                       | `pipeline_v3/load/`, `pipeline_v3/postgres_queue/consumer.py`, `pipeline_v3/destinations_load/`                                         |
-| Shared pipeline code that neither side owns                                                                   | `pipelines/core/` and `pipelines/common/`                                                                                               |
-| Delta Lake reads, writes and maintenance                                                                      | `pipelines/core/delta/`, one concern per module                                                                                         |
-| Queue SQL and the claim, retry and recovery engine                                                            | `products/warehouse_sources_queue/backend/core/`. The producer and the Delta consumer adapter stay in `pipeline_v3/postgres_queue/`     |
-| A step that reads the loaded table (signals, statistics, size, enrichment)                                    | An entry in `POST_IMPORT_STEPS` (`post_import_job.py`), with its gate in the resolve activity                                           |
-| A side effect right after the load commits                                                                    | An entry in `POST_LOAD_STEPS` (`pipelines/common/load.py`)                                                                              |
-| Work that another product owns (signals, revenue analytics, person properties)                                | A `register_*` hook in `external_product_hooks.py`, which that product calls from its `AppConfig.ready()`                               |
-| Temporal schedules for a schema, CDC or schema discovery                                                      | `products/data_warehouse/backend/logic/data_load/service.py`                                                                            |
-| Per-environment config (sizes, timeouts)                                                                      | `DATA_WAREHOUSE_*` settings in `posthog/settings/data_warehouse.py`                                                                     |
-| Task queue names                                                                                              | `posthog/settings/temporal.py`                                                                                                          |
-| A rollout or kill switch                                                                                      | A feature flag, evaluated through `schema_flags.py`                                                                                     |
-| Ops entry points                                                                                              | A thin management command in `backend/management/commands/` or a Hoggium Admin action in `backend/console.py`, both calling shared code |
+- Something another product or core needs: `backend/facade/`: read functions in `api.py`, frozen dataclasses in `contracts.py`, wiring in `temporal.py`, `tasks.py` and the like
+- Shared source building blocks (base classes, `SourceResponse`, `rest_source/`, `sql/`, tracked HTTP and gRPC): `backend/temporal/data_imports/sources/common/`
+- How one vendor behaves: The vendor's source class, never the API, the pipeline or the workflow
+- The import workflow and its activities: `external_data_job.py` and `workflow_activities/`
+- Reading a source and staging its batches (the extractor): `pipeline_v3/pipeline.py`, `pipeline_v3/s3/`, `pipeline_v3/postgres_queue/producer.py`, plus the source class
+- Writing staged batches out (the loader): `pipeline_v3/load/`, `pipeline_v3/postgres_queue/consumer.py`, `pipeline_v3/destinations_load/`
+- Shared pipeline code that neither side owns: `pipelines/core/` and `pipelines/common/`
+- Delta Lake reads, writes and maintenance: `pipelines/core/delta/`, one concern per module
+- Queue SQL and the claim, retry and recovery engine: `products/warehouse_sources_queue/backend/core/`. The producer and the Delta consumer adapter stay in `pipeline_v3/postgres_queue/`
+- A step that reads the loaded table (signals, statistics, size, enrichment): An entry in `POST_IMPORT_STEPS` (`post_import_job.py`), with its gate in the resolve activity
+- A side effect right after the load commits: An entry in `POST_LOAD_STEPS` (`pipelines/common/load.py`)
+- Work that another product owns (signals, revenue analytics, person properties): A `register_*` hook in `external_product_hooks.py`, which that product calls from its `AppConfig.ready()`
+- Temporal schedules for a schema, CDC or schema discovery: `products/data_warehouse/backend/logic/data_load/service.py`
+- A rollout or kill switch: A feature flag, evaluated through `schema_flags.py`
+- Ops entry points: A thin management command in `backend/management/commands/` or a Hoggium Admin action in `backend/console.py`, both calling shared code
 
 ## Rules
 
@@ -138,7 +110,7 @@ What it gives the pipeline:
 
 ### Temporal
 
-- **A change to the commands that a workflow body emits is gated with `workflow.patched(...)`.** `[review]` `external_data_job.py` and `post_import_job.py` have long-running executions. Read `.claude/rules/temporal-workflow-versioning.md` first.
+- **A change to the commands that a workflow body emits is gated with `workflow.patched(...)`.** `[review]` `external_data_job.py` and `post_import_job.py` have long-running executions. Read "Workflow versioning" in `posthog/temporal/AGENTS.md` first.
 - **A workflow never gates its commands on a flag, a setting, a database read or the wall clock that it reads in the workflow body.** `[review]` An activity decides and returns the value. The workflow carries it as recorded history. `create_job_model.py` and `destinations/enablement.py` show the pattern. Passing a setting as an argument, such as a task queue name, is not a gate. `workflow.now()` is deterministic.
 - **A new post-import step is a `POST_IMPORT_STEPS` entry, not new code in the workflow body.** `[review]` The gate runs on the activity side, so the command sequence stays a loop over recorded step keys.
 - **Code on the `django.setup()` path never imports temporalio, deltalake or pyarrow.** `[review]` This covers models, `AppConfig.ready()` and the facade modules that they load. Put a value that a model needs in a leaf module, as `retry_limits.py` does. Import `facade/temporal.py` only from the worker bootstrap and activity modules. Setup-time code uses `facade/hooks.py`.

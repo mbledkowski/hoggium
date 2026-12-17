@@ -14,7 +14,7 @@ export type BillingGaugeItemType = {
     tooltip?: string
 }
 
-export type BillingSectionId = 'overview' | 'usage' | 'spend' | 'alerts' | 'help'
+export type BillingSectionId = 'overview' | 'usage' | 'spend' | 'help'
 
 export interface BillingFilters {
     usage_types?: string[]

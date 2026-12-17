@@ -341,15 +341,6 @@ procs:
             layer: Processing
             tech: Python
 
-    stripe-mock:
-        sandbox: true
-        shell: 'bin/start-stripe-mock'
-        capability: stripe_mock
-        ready_pattern: 'Application startup complete'
-        groups:
-            layer: Product services
-            tech: Python
-
     recording-rasterizer:
         shell: |-
             bin/wait-for-docker temporal && \
@@ -388,14 +379,6 @@ procs:
         groups:
             layer: Infrastructure
             tech: Docker
-
-    ai-gateway:
-        shell: 'bin/wait-for-docker && bin/start-ai-gateway'
-        capability: ai_gateway
-        ready_pattern: 'listening on'
-        groups:
-            layer: Product services
-            tech: Go
 
     cymbal:
         shell: |-
@@ -747,14 +730,6 @@ procs:
         groups:
             layer: Tools
             tech: Frontend
-
-    stripe-app:
-        sandbox: true
-        shell: 'bin/start-stripe-app'
-        capability: stripe_app
-        groups:
-            layer: Product services
-            tech: Python
 
     desktop:
         shell: 'bin/start-desktop'

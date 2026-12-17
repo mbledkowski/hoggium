@@ -114,7 +114,7 @@ class DuckgresOrganizationUnavailable(DuckgresConnectionRefused):
 @frozen
 class ServiceCredentialConnect:
     """Where to dial for a minted service credential, returned by the CP on
-    every successful mint (see duckgres/CLAUDE.md "Service Credentials").
+    every successful mint (see duckgres/AGENTS.md "Service Credentials").
 
     The host is the TLS-pinned per-org ingress (``<org-id>.dw.us.postwh.com``);
     the caller's network resolves it (AWS PrivateLink for dagster) — duckgres
@@ -142,7 +142,7 @@ class ServiceCredentialTrinoConnect:
 class ServiceCredential:
     """An org-scoped per-credential grant minted by the duckgres control
     plane, for one run's new duckgres connections (RDS-IAM pattern:
-    short-lived, scoped, disposable — see duckgres/CLAUDE.md "Service
+    short-lived, scoped, disposable — see duckgres/AGENTS.md "Service
     Credentials").
 
     Each mint creates its own server-side grant row, so minting never

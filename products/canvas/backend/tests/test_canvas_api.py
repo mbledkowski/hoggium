@@ -2,7 +2,6 @@ import re
 import json
 import base64
 from datetime import timedelta
-from types import SimpleNamespace
 from typing import Any, cast
 from uuid import UUID, uuid4
 
@@ -3273,13 +3272,13 @@ class TestCanvasActions(CanvasAPIBaseTest):
                 return_value=DesktopAccessDecision.ALLOWED,
             ),
             patch(
-                "products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None
-            ) as usage,
+                "products.tasks.backend.logic.services.code_usage_gate.organization_deactivated", return_value=False
+            ) as deactivated,
             patch("products.tasks.backend.temporal.client.execute_task_processing_workflow") as dispatch,
             self.captureOnCommitCallbacks(execute=True),
         ):
             response = self._invoke(canvas_id, "tasks.create_and_run", payload)
-            usage.return_value = SimpleNamespace(is_rate_limited=True, limit_type="burst", reset_at=None, is_pro=False)
+            deactivated.return_value = True
             retry = self._invoke(
                 canvas_id, "tasks.create_and_run", {**payload, "model": "gpt-5.5", "reasoning_effort": "low"}
             )
@@ -3318,7 +3317,6 @@ class TestCanvasActions(CanvasAPIBaseTest):
                 "products.tasks.backend.logic.services.code_usage_gate.get_desktop_access_decision",
                 return_value=DesktopAccessDecision.ALLOWED,
             ),
-            patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None),
             patch("products.tasks.backend.temporal.client.execute_task_processing_workflow") as dispatch,
         ):
             response = self._invoke(
@@ -3332,20 +3330,20 @@ class TestCanvasActions(CanvasAPIBaseTest):
         assert not TaskRun.objects.exists()
         dispatch.assert_not_called()
 
-    @parameterized.expand([("access_denied", False, False, 403), ("usage_limited", True, True, 429)])
+    @parameterized.expand([("access_denied", False, False, 403), ("org_deactivated", True, True, 429)])
     def test_cloud_task_checks_access_and_usage_before_creating_work(
-        self, _name: str, allowed: bool, limited: bool, expected_status: int
+        self, _name: str, allowed: bool, deactivated: bool, expected_status: int
     ) -> None:
         canvas_id = self._actions_canvas(verbs=("tasks.create_and_run",))
-        usage = SimpleNamespace(
-            is_rate_limited=limited, limit_type="burst" if limited else None, reset_at=None, is_pro=False
-        )
         with (
             patch(
                 "products.tasks.backend.logic.services.code_usage_gate.get_desktop_access_decision",
                 return_value=DesktopAccessDecision.ALLOWED if allowed else DesktopAccessDecision.STARTUP_PLAN,
             ),
-            patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=usage),
+            patch(
+                "products.tasks.backend.logic.services.code_usage_gate.organization_deactivated",
+                return_value=deactivated,
+            ),
         ):
             response = self._invoke(
                 canvas_id, "tasks.create_and_run", {"title": "Review", "idempotency_key": str(uuid4())}

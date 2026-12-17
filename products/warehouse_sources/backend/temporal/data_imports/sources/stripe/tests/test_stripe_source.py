@@ -14,8 +14,6 @@ import time_machine
 from unittest import mock
 from unittest.mock import MagicMock, patch
 
-from django.conf import settings
-
 import orjson
 import stripe as stripe_lib
 import pyarrow as pa
@@ -128,7 +126,6 @@ from products.warehouse_sources.backend.temporal.data_imports.sources.stripe.set
     WEBHOOK_ONLY_ENDPOINTS,
 )
 from products.warehouse_sources.backend.temporal.data_imports.sources.stripe.source import (
-    PERMISSIONS,
     STRIPE_OAUTH_MISSING_SCOPE_ERROR,
     STRIPE_OAUTH_REFRESH_FAILED_ERROR,
     StripeSource,
@@ -3428,53 +3425,6 @@ class TestRepinWebhookApiVersion:
         assert repin.status == "failed"
         assert repin.created_endpoint_id == "we_new"
         client.webhook_endpoints.delete.assert_not_called()
-
-
-class TestStripeAppManifestCoversSourcePermissions:
-    # Regression test: PERMISSIONS drives the pre-filled restricted-key form, while the Stripe app
-    # manifest drives what an OAuth connection is granted. The two drifted twice (rak_webhook_write
-    # in April, rak_coupon_read in July), each time leaving OAuth users unable to create a webhook
-    # or import coupons while the key path worked. The manifest is the checked-in source of truth
-    # for the OAuth grant, so it must cover every scope the source asks a key for.
-    # Stripe rejects an app manifest that requests these, with "requesting <name> permission is
-    # disallowed", so the app can never hold them however much the source wants them. A restricted
-    # key still can, and the key-creation form still asks for them. Listing one here says the OAuth
-    # path goes without it, not that the source stopped needing it.
-    MANIFEST_DISALLOWED = {"webhook_write"}
-
-    def test_every_source_permission_is_requested_by_the_app(self):
-        manifest_path = Path(settings.BASE_DIR) / "services" / "stripe-app" / "stripe-app.json"
-        granted = {entry["permission"] for entry in orjson.loads(manifest_path.read_bytes())["permissions"]}
-
-        # A restricted-key scope is the app permission name with a `rak_` prefix.
-        required = {permission.removeprefix("rak_") for permission in PERMISSIONS} - self.MANIFEST_DISALLOWED
-
-        assert required, "PERMISSIONS is empty, so this assertion would pass vacuously"
-        assert required - granted == set()
-
-    def test_every_app_read_permission_is_asked_of_a_restricted_key(self):
-        # The reverse drift: a table's scope reached the OAuth grant but not the key form (Event and
-        # twelve other read scopes), so key users got a 403 the moment they enabled the table.
-        manifest_path = Path(settings.BASE_DIR) / "services" / "stripe-app" / "stripe-app.json"
-        granted = {entry["permission"] for entry in orjson.loads(manifest_path.read_bytes())["permissions"]}
-        key_scopes = {permission.removeprefix("rak_") for permission in PERMISSIONS}
-
-        # A write scope on a restricted key includes the matching read scope.
-        missing = {
-            permission
-            for permission in granted
-            if permission.endswith("_read")
-            and permission not in key_scopes
-            and permission.replace("_read", "_write") not in key_scopes
-        }
-
-        assert missing == set()
-
-    def test_manifest_omits_every_disallowed_permission(self):
-        manifest_path = Path(settings.BASE_DIR) / "services" / "stripe-app" / "stripe-app.json"
-        granted = {entry["permission"] for entry in orjson.loads(manifest_path.read_bytes())["permissions"]}
-
-        assert granted & self.MANIFEST_DISALLOWED == set()
 
 
 class TestStripeWarehouseParentFanout:

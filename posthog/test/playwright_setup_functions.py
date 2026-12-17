@@ -177,7 +177,6 @@ def create_organization_with_team(
             "verbosity": 0,
             "skip_dagster": True,
             "say_on_complete": False,
-            "skip_materialization": True,
             "skip_flag_sync": True,
         }
 

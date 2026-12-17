@@ -39,8 +39,7 @@
     "format": "biome format --write",
     "clean": "pnpm -r clean",
     "knip": "knip",
-    "skills:pull": "node scripts/pull-skills.mjs",
-    "hosthog:build": "pnpm install --frozen-lockfile --ignore-scripts --filter @hoggium/web... && pnpm build:agent && SKIP_PRODUCT_ENGINEER_SKILLS_DOWNLOAD=1 pnpm exec turbo build --filter=@hoggium/web && ln -sfn apps/web/dist dist"
+    "skills:pull": "node scripts/pull-skills.mjs"
   },
   "keywords": [
     "posthog",

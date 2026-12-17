@@ -6,7 +6,7 @@ import posthog from 'posthog-js'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
+import { isDevelopmentBuild, preflightLogic } from 'lib/logic/preflightLogic'
 import { createFuse } from 'lib/utils/fuseSearch'
 import { organizationLogic } from 'scenes/organizationLogic'
 import type { Params } from 'scenes/sceneTypes'
@@ -200,7 +200,8 @@ export interface settingsLogicMeta {
             doesMatchFlags: (flagDefinition: Pick<Setting, 'flag'>) => boolean,
             isAdminOrOwner: boolean | null,
             receivedFeatureFlags: boolean,
-            currentOrganization: OrganizationType | null
+            currentOrganization: OrganizationType | null,
+            preflight: PreflightStatus | null
         ) => UnavailableSection | null
         settings: (
             selectedLevel: 'environment' | 'organization' | 'project' | 'user',
@@ -487,6 +488,11 @@ export const settingsLogic = kea<settingsLogicType>([
                         isAdminOrOwner,
                         isStaff: !!user?.is_staff,
                     }
+                ).filter(
+                    (section) =>
+                        !section.proprietaryOnly ||
+                        preflight?.proprietary_features_available !== false ||
+                        isDevelopmentBuild()
                 ),
         ],
         selectedLevel: [
@@ -549,6 +555,7 @@ export const settingsLogic = kea<settingsLogicType>([
                 s.isAdminOrOwner,
                 s.receivedFeatureFlags,
                 s.currentOrganization,
+                s.preflight,
             ],
             (
                 sections: SettingSection[],
@@ -556,12 +563,19 @@ export const settingsLogic = kea<settingsLogicType>([
                 doesMatchFlags: (flagDefinition: Pick<Setting, 'flag'>) => boolean,
                 isAdminOrOwner: boolean | null,
                 receivedFeatureFlags: boolean,
-                currentOrganization: null | import('../../types').OrganizationType
+                currentOrganization: OrganizationType | null,
+                preflight: PreflightStatus | null
             ): UnavailableSection | null =>
                 findUnavailableSection({
                     sectionId: selectedSectionId,
                     visibleSections: sections,
-                    allSections: SETTINGS_MAP.filter((section) => section.id !== 'environment-ai-subscriptions'),
+                    allSections: SETTINGS_MAP.filter(
+                        (section) =>
+                            section.id !== 'environment-ai-subscriptions' &&
+                            (!section.proprietaryOnly ||
+                                preflight?.proprietary_features_available !== false ||
+                                isDevelopmentBuild())
+                    ),
                     gatesResolved: receivedFeatureFlags && !!currentOrganization?.membership_level,
                     doesMatchFlags,
                     isAdminOrOwner,
@@ -673,7 +687,15 @@ export const settingsLogic = kea<settingsLogicType>([
         isSearching: [(s) => [s.searchTerm], (searchTerm: string): boolean => searchTerm.trim().length > 0],
 
         globalSearchIndex: [
-            (s) => [s.sections, s.doesMatchFlags, s.preflight, s.currentTeam, s.isAdminOrOwner, s.user, s.proprietaryFeaturesAvailable],
+            (s) => [
+                s.sections,
+                s.doesMatchFlags,
+                s.preflight,
+                s.currentTeam,
+                s.isAdminOrOwner,
+                s.user,
+                s.proprietaryFeaturesAvailable,
+            ],
             (
                 sections: SettingSection[],
                 doesMatchFlags: (flagDefinition: Pick<Setting, 'flag'>) => boolean,

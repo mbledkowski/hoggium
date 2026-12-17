@@ -4,9 +4,9 @@ import { LemonButton, LemonTag } from '@posthog/lemon-ui'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { LemonTableColumn } from 'lib/lemon-ui/LemonTable'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { buildHealthIssuePrompt, severityToTagType } from '../healthUtils'
 import type { HealthIssue } from '../types'
@@ -42,15 +42,16 @@ export function issueActionsColumn(
     // (useValues/useActions) inside it — read the flag and dispatch the action via the singleton logics directly.
     // This re-evaluates whenever the table re-renders (the Health scene reads the flag reactively above it).
     const askAiEnabled = !!featureFlagLogic.findMounted()?.values.featureFlags?.[FEATURE_FLAGS.HEALTH_ASK_AI]
-    const askAiDisabledReason =
-        (aiShellLogic.findMounted()?.values.aiChatBackendAvailable ?? true) ? undefined : AI_CHAT_UNAVAILABLE_REASON
+    const aiShellValues = aiShellLogic.findMounted()?.values
+    const askAiDisabledReason = (aiShellValues?.aiChatBackendAvailable ?? true) ? undefined : AI_CHAT_UNAVAILABLE_REASON
+    const aiChatRenderable = aiShellValues?.aiChatRenderable ?? true
     return {
         key: 'actions',
         width: 80,
         render: function Render(_, issue: HealthIssue) {
             return (
                 <div className="flex items-center gap-1">
-                    {askAiEnabled && (
+                    {askAiEnabled && aiChatRenderable && (
                         <LemonButton
                             size="xsmall"
                             type="tertiary"

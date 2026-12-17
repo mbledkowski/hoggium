@@ -12,8 +12,7 @@ We don't assign issues to individuals. If you want to work on something, just cr
 
 We welcome contributions. A few quick notes so you know how we operate:
 
-- PRs are triaged/assigned via CODEOWNERS or manual assignment to the owning team.
-- Expect acknowledgement when we have bandwidth; thorough reviews may come later. It's fine if this takes a few days to a couple of weeks depending on load.
+- Expect acknowledgement when the maintainers have bandwidth; thorough reviews may take a few days to a couple of weeks.
 - We sometimes close PRs that are out of scope, would add long-term maintenance burden, or go stale. You're always welcome to reopen with updates.
 
 Before we do a full review, please:
@@ -24,17 +23,11 @@ Before we do a full review, please:
 - Follow existing patterns and conventions in the areas you touch.
 - If AI helped write your contribution, read our [AI contributions policy](AI_POLICY.md) — we expect disclosure and full understanding of the code you submit.
 
-Escalation/deferral can happen for security-sensitive or critical paths, unclear product impact, or when review load is high. Another engineer may pick it up later.
-
 # Issues
 
 Spotted a bug? Has deployment gone wrong? Do you have user feedback? Raise an issue for the fastest response.
 
 ... or pick up and fix an issue if you want to do a Pull Request.
-
-## Issues with paid features
-
-We prefer not to accept external contributions for paid features. If you don't see the feature on your local build, it's most probably paid.
 
 # Features
 

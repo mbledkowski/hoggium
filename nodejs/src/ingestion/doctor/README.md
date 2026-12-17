@@ -1,30 +1,7 @@
 # Pipeline Doctor
 
-Convention-checking agents for the Hoggium ingestion pipeline.
-The agents use the doc-test chapters in `framework/docs/` as their source of truth
-and review code for adherence to framework patterns.
-
-## Agents
-
-| Agent                         | Concern                                | Key chapters     |
-| ----------------------------- | -------------------------------------- | ---------------- |
-| `pipeline-step-doctor`        | Step structure, types, factory pattern | 01, 13           |
-| `pipeline-result-doctor`      | Results, side effects, warnings        | 07, 08, 09       |
-| `pipeline-composition-doctor` | Builder chain, concurrency, branching  | 02-06, 10-12, 13 |
-| `pipeline-testing-doctor`     | Test patterns, helpers, assertions     | All 13 chapters  |
-
-## Invocation
-
-Each agent lives in `.claude/agents/ingestion/` and Claude auto-selects the right one based on your request:
-
-```text
-> Review my new step for type safety         -> pipeline-step-doctor
-> Check my result handling                   -> pipeline-result-doctor
-> Help me compose a subpipeline              -> pipeline-composition-doctor
-> Review tests for my step                   -> pipeline-testing-doctor
-```
-
-Use `/pipeline-doctor` for a general architecture overview that helps you pick the right agent.
+Use the `ingestion-pipeline-doctor-nodejs` skill for an architecture overview and convention reference.
+The doc-test chapters in `framework/docs/` define the framework patterns.
 
 ## Source of truth
 
@@ -49,6 +26,4 @@ nodejs/src/ingestion/framework/docs/
 
 ## Adding conventions
 
-When new framework features are added,
-update the relevant doc-test chapter and agent definition together
-so the rules stay in sync with the code.
+When you add framework features, update the relevant doc-test chapter and skill.

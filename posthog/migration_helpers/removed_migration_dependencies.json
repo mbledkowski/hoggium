@@ -247,6 +247,12 @@
             "cutoff": "2026-11-02"
         },
         {
+            "file": ["ai_observability", "0076_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
             "file": ["alerts", "0009_redact_webhook_urls_in_destination_names"],
             "entry": ["cdp", "0005_repair_hogfunction_batch_export_id_index"],
             "attribute": "dependencies",
@@ -269,6 +275,12 @@
             "entry": ["managed_migrations", "0001_migrate_managed_migrations_models"],
             "attribute": "dependencies",
             "cutoff": "2026-09-07"
+        },
+        {
+            "file": ["cdp", "0008_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
         },
         {
             "file": ["conversations", "0066_squash_2026_09_07_schema_addons"],
@@ -573,6 +585,12 @@
         {
             "file": ["conversations", "0066_squash_2026_09_07_schema_addons"],
             "entry": ["workflows", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["conversations", "0083_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -927,6 +945,12 @@
         {
             "file": ["customer_analytics", "0051_squash_2026_09_07_schema_addons"],
             "entry": ["workflows", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["customer_analytics", "0066_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -1317,6 +1341,12 @@
         {
             "file": ["dashboards", "0018_squash_2026_09_07_schema_addons"],
             "entry": ["workflows", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["dashboards", "0030_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -1723,6 +1753,18 @@
             "cutoff": "2026-11-02"
         },
         {
+            "file": ["data_modeling", "0060_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["data_quality", "0017_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
             "file": ["data_tools", "0001_migrate_data_tools_models"],
             "entry": ["data_warehouse", "0053_remove_warehouse_sources_models"],
             "attribute": "dependencies",
@@ -2114,6 +2156,12 @@
         },
         {
             "file": ["error_tracking", "0033_squash_2026_09_07_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["error_tracking", "0033_squash_2026_09_07_schema_addons"],
             "entry": ["cdp", "0001_squash_2026_09_07_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
@@ -2133,6 +2181,12 @@
         {
             "file": ["error_tracking", "0033_squash_2026_09_07_schema_addons"],
             "entry": ["pulse", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["exports", "0019_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -2451,6 +2505,12 @@
         {
             "file": ["feature_flags", "0019_squash_2026_09_07_schema_addons"],
             "entry": ["workflows", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["feature_flags", "0026_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -2787,6 +2847,12 @@
         {
             "file": ["notebooks", "0019_squash_2026_09_07_schema_addons"],
             "entry": ["workflows", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["notebooks", "0029_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -3655,6 +3721,18 @@
             "cutoff": "2026-11-02"
         },
         {
+            "file": ["posthog", "1431_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["product_analytics", "0013_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
             "file": ["replay_vision", "0014_visionaction_visionactionrun_and_more"],
             "entry": ["workflows", "0008_teamworkflowsconfig"],
             "attribute": "dependencies",
@@ -3897,6 +3975,12 @@
         {
             "file": ["replay_vision", "0091_squash_2026_09_07_schema_addons"],
             "entry": ["surveys", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["replay_vision", "0148_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -4179,6 +4263,12 @@
         {
             "file": ["signals", "0119_squash_2026_09_07_schema_addons"],
             "entry": ["surveys", "0001_squash_2026_09_07_initial"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["signals", "0239_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         },
@@ -4485,6 +4575,12 @@
         {
             "file": ["tracing", "0004_squash_2026_09_07_schema_addons"],
             "entry": ["tasks", "0121_squash_2026_09_07_finalize_fks"],
+            "attribute": "dependencies",
+            "cutoff": "2026-11-02"
+        },
+        {
+            "file": ["tracing", "0009_squash_2026_11_02_schema_addons"],
+            "entry": ["billing_alerts", "0001_squash_2026_11_02_initial"],
             "attribute": "dependencies",
             "cutoff": "2026-11-02"
         }

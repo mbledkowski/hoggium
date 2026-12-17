@@ -1,6 +1,6 @@
 """Shared alert lifecycle state machine.
 
-Products (logs, billing, ...) each evaluate their own domain data, but the alert
+Products (logs, insights, ...) each evaluate their own domain data, but the alert
 lifecycle — firing, resolving, erroring, breaking, snoozing, cooldown suppression —
 is the same machine everywhere. This module is that machine, following the
 Prometheus/Alertmanager split: evaluation stays domain-specific in each product,
@@ -8,7 +8,7 @@ lifecycle decisions live here, and the contract between them is `CheckInput` in 
 `AlertCheckOutcome` out.
 
 Product semantics differ in deliberate, documented ways (e.g. logs never re-notifies
-while an alert stays firing; billing re-notifies once per cooldown window). Those
+while an alert stays firing; other products re-notify once per cooldown window). Those
 differences are expressed as an `AlertPolicy` so each product is a configuration of
 the same decision table rather than a fork of it.
 
@@ -74,9 +74,8 @@ class AlertPolicy:
 
     # None keeps failures from escalating to BROKEN for products without that state.
     max_consecutive_failures: int | None = MAX_CONSECUTIVE_FAILURES
-    # True (logs): BROKEN is terminal until an explicit user reset. False (billing):
-    # a successful check on a BROKEN alert re-evaluates it from scratch — manual
-    # check-now is billing's only un-break path.
+    # True (logs): BROKEN is terminal until an explicit user reset. False: a successful
+    # check on a BROKEN alert re-evaluates it from scratch, so a manual check-now un-breaks it.
     broken_is_terminal: bool = True
     # Whether transient errors (e.g. query timeouts) count toward BROKEN.
     transient_errors_count_toward_broken: bool = False
@@ -92,7 +91,7 @@ class AlertPolicy:
     notify_resolve: bool = True
     # Some adopters expose evaluation failures as a visible ERRORED state.
     errors_set_errored_state: bool = False
-    # True (billing): snooze only mutes while breached — a clear check resolves and
+    # True: snooze only mutes while breached — a clear check resolves and
     # un-snoozes; a breached check parks the alert in SNOOZED without notifying.
     # False (logs): a snoozed alert stays snoozed untouched until snooze_until passes.
     clear_check_ends_snooze: bool = False
@@ -120,17 +119,6 @@ PLATFORM_WAREHOUSE_ALERT_POLICY = replace(
     renotify_while_firing=False,
     notify_resolve=True,
     mute_gates_notification_only=True,
-)
-
-BILLING_ALERT_POLICY = AlertPolicy(
-    broken_is_terminal=False,
-    transient_errors_count_toward_broken=True,
-    notify_error_on_every_failure=True,
-    cooldown_gates_initial_fire=False,
-    cooldown_gates_resolve=False,
-    renotify_while_firing=True,
-    clear_check_ends_snooze=True,
-    disable_when_broken=True,
 )
 
 

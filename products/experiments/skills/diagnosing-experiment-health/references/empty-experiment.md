@@ -439,7 +439,7 @@ Consider running longer to make up for the days without data.
 Don't diagnose the SDK or the exposure criteria while the finding holds.
 
 <!-- Source for maintainers (may rot): events_billing_limit in products/experiments/backend/health/checks/billing_limit.py;
-get_team_limited_until in ee/billing/quota_limiting.py; the capture limiter in rust/common/limiters/src/redis.rs; the events
+the capture limiter in rust/common/limiters/src/redis.rs; the events
 with limits of their own in rust/capture/src/quota_limiters.rs. Verify before citing. -->
 
 ## B14 — The feature flags billing limit is reached [HIGH]

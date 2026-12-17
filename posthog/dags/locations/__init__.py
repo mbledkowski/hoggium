@@ -7,7 +7,6 @@ from dagster_aws.s3.resources import S3Resource
 
 from posthog.dags.common.loggers import structlog_console_logger
 from posthog.dags.common.resources import (
-    ClayWebhookResource,
     ClickhouseClusterResource,
     PostgresResource,
     PostgresURL,
@@ -47,16 +46,6 @@ resources_by_env = {
         "persons_database_url": PostgresURL(
             connection_url=dagster.EnvVar("PERSONS_DB_WRITER_URL"),
         ),
-        # Clay webhook for job switchers pipeline
-        "clay_webhook_job_switchers": ClayWebhookResource(
-            webhook_url=dagster.EnvVar("CLAY_JOB_SWITCHERS_WEBHOOK_URL"),
-            api_key=dagster.EnvVar("CLAY_JOB_SWITCHERS_API_KEY"),
-        ),
-        # Clay webhook for product-led outbound pipeline
-        "clay_webhook_plo": ClayWebhookResource(
-            webhook_url=dagster.EnvVar("CLAY_PRODUCT_LED_OUTBOUND_WEBHOOK_URL"),
-            api_key=dagster.EnvVar("CLAY_PRODUCT_LED_OUTBOUND_API_KEY"),
-        ),
     },
     "local": {
         "cluster": ClickhouseClusterResource.configure_at_launch(),
@@ -79,16 +68,6 @@ resources_by_env = {
         "posthoganalytics": PostHogAnalyticsResource(personal_api_key=dagster.EnvVar("PERSONAL_API_KEY")),
         "persons_database_url": PostgresURL(
             connection_url=dagster.EnvVar("PERSONS_DB_WRITER_URL"),
-        ),
-        # Clay webhook for job switchers pipeline
-        "clay_webhook_job_switchers": ClayWebhookResource(
-            webhook_url=dagster.EnvVar("CLAY_JOB_SWITCHERS_WEBHOOK_URL"),
-            api_key=dagster.EnvVar("CLAY_JOB_SWITCHERS_API_KEY"),
-        ),
-        # Clay webhook for product-led outbound pipeline
-        "clay_webhook_plo": ClayWebhookResource(
-            webhook_url=dagster.EnvVar("CLAY_PRODUCT_LED_OUTBOUND_WEBHOOK_URL"),
-            api_key=dagster.EnvVar("CLAY_PRODUCT_LED_OUTBOUND_API_KEY"),
         ),
     },
 }

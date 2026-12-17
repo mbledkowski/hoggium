@@ -640,16 +640,10 @@ class TestCoordinatorActivities(TeamScopedTestMixin, BaseTest):
         assert result.reason == expected_reason
         mock_run_training.assert_not_called()
 
-    @parameterized.expand([("startup_program", "Startup", "none"), ("prepaid_credits", None, "active")])
     @patch("products.autoresearch.backend.temporal.workflows.run_training")
-    def test_kickoff_ignores_desktop_funding_rules(
-        self, _name: str, startup_program_label: Optional[str], prepaid_credit_state: str, mock_run_training: MagicMock
-    ) -> None:
+    def test_kickoff_training(self, mock_run_training: MagicMock) -> None:
         pipeline = self._create_pipeline()
-        funding = MagicMock(startup_program_label=startup_program_label, prepaid_credit_state=prepaid_credit_state)
-
-        with patch("ee.billing.billing_manager.BillingManager.get_funding_status", return_value=funding):
-            result = activity_kickoff_training(KickoffTrainingInput(pipeline_id=str(pipeline.id), team_id=self.team.id))
+        result = activity_kickoff_training(KickoffTrainingInput(pipeline_id=str(pipeline.id), team_id=self.team.id))
 
         assert (result.kicked_off, result.reason) == (True, "explore")
         mock_run_training.assert_called_once()

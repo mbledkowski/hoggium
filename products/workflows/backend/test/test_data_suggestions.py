@@ -7,9 +7,9 @@ from unittest.mock import MagicMock, patch
 from django.test import SimpleTestCase
 
 import httpx
+import anthropic
 from parameterized import parameterized
 
-from posthog.llm.gateway_client import AIGatewayConfig
 from posthog.llm.system_one import ChoiceAnswer, SystemOneNotConfigured, SystemOneRequestFailed, SystemOneResult
 
 from products.messaging.backend.facade.api import EmailTemplateContent
@@ -290,12 +290,11 @@ class TestDataSuggestions(SimpleTestCase):
         assert build_workflow(IDEA, planned, context(channels=frozenset({"push"}))) is None
 
     @patch("products.workflows.backend.services.data_suggestions.llm.logger")
-    @patch("products.workflows.backend.services.data_suggestions.llm.is_privacy_mode_enabled", return_value=True)
-    @patch("products.workflows.backend.services.data_suggestions.llm.MaxChatAnthropic")
-    def test_a_malformed_answer_is_logged_without_its_content(
-        self, chat: MagicMock, _privacy: MagicMock, logger: MagicMock
-    ) -> None:
-        chat.return_value.invoke.return_value.content = '{"first_step": "secret_signup_event"}'
+    @patch("products.workflows.backend.services.data_suggestions.llm.build_anthropic_client")
+    def test_a_malformed_answer_is_logged_without_its_content(self, build_client: MagicMock, logger: MagicMock) -> None:
+        build_client.return_value.messages.create.return_value.content = [
+            MagicMock(type="text", text='{"first_step": "secret_signup_event"}')
+        ]
 
         result = invoke_structured(
             team=MagicMock(id=1),
@@ -310,6 +309,7 @@ class TestDataSuggestions(SimpleTestCase):
         )
 
         assert result is None
+        assert build_client.call_args.kwargs["privacy_mode"] is True
         assert "secret_signup_event" not in str(logger.warning.call_args)
         assert "exc_info" not in logger.warning.call_args.kwargs
 
@@ -567,6 +567,7 @@ class TestDataSuggestions(SimpleTestCase):
             "workspace created": "signup",
             "subscription paused": "churn_risk",
         }
+        assert build_client.call_args.kwargs["privacy_mode"] is True
 
     @parameterized.expand(
         [
@@ -603,40 +604,25 @@ class TestDataSuggestions(SimpleTestCase):
         assert (selected[0][0] == event) is first
 
 
-@patch.dict("os.environ", {"ANTHROPIC_API_KEY": "direct-api-key"})
 class TestInvokeStructuredFailures(BaseTest):
     @parameterized.expand(
         [
-            (
-                "gateway credit refusal",
-                402,
-                "billing_error",
-                {"X-PostHog-Denial": "credit_bucket_exhausted:ai_credits"},
-                False,
-            ),
-            ("provider billing block", 402, "billing_error", {}, True),
-            ("bad request", 400, "invalid_request_error", {}, True),
+            ("gateway credit refusal", 402, {"X-PostHog-Denial": "credit_bucket_exhausted:ai_credits"}, False),
+            ("provider billing block", 402, {}, True),
+            ("bad request", 400, {}, True),
         ]
     )
     def test_a_failed_call_reaches_error_tracking_unless_the_gateway_refused_it_for_credits(
-        self, _name: str, status: int, error_type: str, headers: dict[str, str], captured: bool
+        self, _name: str, status: int, headers: dict[str, str], captured: bool
     ) -> None:
-        hosts: list[str] = []
-
-        def respond(_transport: httpx.HTTPTransport, request: httpx.Request) -> httpx.Response:
-            hosts.append(request.url.host)
-            body = {"type": "error", "error": {"type": error_type, "message": "refused"}}
-            return httpx.Response(status, headers=headers, json=body, request=request)
+        response = httpx.Response(status, headers=headers, request=httpx.Request("POST", "https://ai-gateway.test"))
+        error = anthropic.APIStatusError("refused", response=response, body=None)
 
         with (
-            patch(
-                "ee.hogai.llm.resolve_ai_gateway_config",
-                return_value=AIGatewayConfig(url="https://ai-gateway.test/v1", api_key="phs_gateway"),
-            ),
-            patch.object(httpx.HTTPTransport, "handle_request", autospec=True, side_effect=respond),
-            patch("posthoganalytics.api_key", "phc_test"),
-            patch("posthoganalytics.capture_exception", return_value=None) as error_tracking,
+            patch("products.workflows.backend.services.data_suggestions.llm.build_anthropic_client") as build_client,
+            patch("products.workflows.backend.services.data_suggestions.llm.capture_exception") as error_tracking,
         ):
+            build_client.return_value.messages.create.side_effect = error
             result = invoke_structured(
                 team=self.team,
                 user=self.user,
@@ -650,5 +636,4 @@ class TestInvokeStructuredFailures(BaseTest):
             )
 
         assert result is None
-        assert hosts[0] == "ai-gateway.test"
         assert error_tracking.called is captured

@@ -1,5 +1,5 @@
 import dataclasses
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -229,7 +229,7 @@ wait_until_event step. Never use a delay followed by a conditional_branch for it
 """
 
 
-def suggest_ideas(*, team: Team, user: User, context: IdeaContext, analytics_client: Any = None) -> list[WorkflowIdea]:
+def suggest_ideas(*, team: Team, user: User, context: IdeaContext) -> list[WorkflowIdea]:
     slack_rule = "" if context.has_slack else "The team has not connected Slack yet, so prefer other steps."
     lines = [
         f"{name} ({count} in the last 7 days, stage: {context.stages[name]})"
@@ -255,7 +255,6 @@ def suggest_ideas(*, team: Team, user: User, context: IdeaContext, analytics_cli
         # The prompt escapes `<` and `>` in event names, so the schema carries the exact names the model must return.
         allowed_values={"trigger_event": [name for name, _ in context.events]},
         human=as_untrusted_data("project_events", lines, source="event names sent by this project's app"),
-        analytics_client=analytics_client,
     )
     return result.ideas if result else []
 
@@ -278,9 +277,7 @@ def _channel_rule(channels: frozenset[Channel], mobile_first: bool) -> str:
     )
 
 
-def plan_steps(
-    *, team: Team, user: User, context: StepsContext, analytics_client: Any = None
-) -> PlannedWorkflow | None:
+def plan_steps(*, team: Team, user: User, context: StepsContext) -> PlannedWorkflow | None:
     email_rule = (
         "For each email step, set email_template_id only when a saved template's name and subject clearly match "
         "the purpose of that step. Generic or placeholder templates never match. Otherwise leave it null and "
@@ -374,5 +371,4 @@ def plan_steps(
         }
         or None,
         human=human,
-        analytics_client=analytics_client,
     )

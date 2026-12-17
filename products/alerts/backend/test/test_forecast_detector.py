@@ -90,7 +90,6 @@ def _evaluate(
         override_settings(**GATEWAY),
         patch.object(FAKE_ORGANIZATION, "is_ai_data_processing_approved", ai_processing_approved),
         patch("posthoganalytics.feature_enabled", return_value=rolled_out),
-        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=True),
         patch.object(httpx.Client, "send", **mock) as sent,
     ):
         result = evaluate_with_detector(
@@ -109,7 +108,6 @@ def _preview(
     with (
         override_settings(**GATEWAY),
         patch("posthoganalytics.feature_enabled", return_value=rolled_out),
-        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=True),
         patch.object(httpx.Client, "send", **mock) as sent,
     ):
         rolling = score_every_point(
@@ -198,7 +196,6 @@ class TestForecastCheck(SimpleTestCase):
         result, sent = _evaluate([_series([*history, 180.0])], {"type": "forecast"}, send=_forecast_answer())
 
         request = sent.call_args.args[0]
-        assert request.headers["X-PostHog-Privacy-Mode"] == "true"
         body = json.loads(request.content)
         # At most 512 points of history, and the checked point is never part of its own history.
         assert body["inputs"][0]["target"] == [100.0] * 512

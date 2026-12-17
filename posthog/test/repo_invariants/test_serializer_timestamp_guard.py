@@ -74,6 +74,7 @@ SERIALIZER_SOURCES = (
     "get_serializer_class local",
 )
 REQUEST_BODY_SOURCE = "@extend_schema(request=...)"
+LOCAL_BINDING_SOURCE = "get_serializer_class local"
 
 # `module.Serializer.field` -> why this timestamp is writable on a write route.
 # A reason starting with `TODO` marks a hole the owning team still has to close;
@@ -91,7 +92,6 @@ REVIEWED_WRITABLE: dict[str, str] = {
     "posthog.api.health_issue.HealthIssueSerializer.snoozed_until": "TODO: server-derived. SnoozeDurationField accepts only a relative duration such as '7d' and computes the stored instant",
     "posthog.api.my_notifications.MyNotificationsSerializer.created_at": "TODO: server-owned activity log timestamp, make read-only",
     "products.alerts.backend.presentation.views.alert.AlertSerializer.snoozed_until": "TODO: server-derived. The client sends a relative date string and update() resolves it to the stored instant",
-    "products.billing_alerts.backend.presentation.serializers.BillingAlertConfigurationSerializer.snoozed_until": "Client-set instant: a plain DateTimeField that ModelSerializer writes to the column unchanged, with no relative-duration parsing on this path",
     "products.conversations.backend.api.tickets.TicketSerializer.sla_due_at": "Client or a workflow sets the SLA deadline, and null clears it",
     "products.conversations.backend.api.tickets.TicketSerializer.snoozed_until": "Client-set instant: the ticket action assigns validated_data['snoozed_until'] to ticket.snoozed_until, with no relative-duration parsing on this path",
     "products.conversations.backend.api.tickets.TicketUpdateRequestSerializer.sla_due_at": "Client or a workflow sets the SLA deadline, and null clears it",
@@ -129,9 +129,6 @@ UNCHECKED: dict[str, str] = {}
 HARD_TO_DISCOVER = {
     "products.product_analytics.backend.presentation.insight.MCPInsightSerializer": (
         "chosen by get_serializer_class only when the x-posthog-client request header is mcp"
-    ),
-    "ee.api.ee_event_definition.EnterpriseEventDefinitionSerializer": (
-        "assigned to a local inside get_serializer_class from an import made in the function body"
     ),
 }
 
@@ -529,7 +526,12 @@ def test_every_discovery_path_finds_something() -> None:
         for name, serializer_classes in sources.items():
             found[name] |= serializer_classes
         found[REQUEST_BODY_SOURCE] |= _request_body_serializers(view_class, {method.lower(), action})
-    silent = sorted(name for name, serializer_classes in found.items() if not serializer_classes)
+    # No production view binds a serializer locally inside get_serializer_class any more,
+    # so that branch's liveness is proven on a fixture instead
+    # (`test_locally_bound_serializers_are_discovered`).
+    silent = sorted(
+        name for name, serializer_classes in found.items() if not serializer_classes and name != LOCAL_BINDING_SOURCE
+    )
     assert not silent, (
         "These discovery paths found no serializer on any write route in the repository, so "
         "they are contributing nothing to the sweep above. Either the code they read moved, or "
@@ -556,6 +558,14 @@ class BranchingViewSet(viewsets.GenericViewSet):
         if self._wants_read_shape():
             return ReadShapeSerializer
         return WriteShapeSerializer
+
+
+class LocalBindingViewSet(viewsets.GenericViewSet):
+    def get_serializer_class(self) -> type[serializers.Serializer]:
+        chosen = WriteShapeSerializer
+        if self.action == "list":
+            chosen = ReadShapeSerializer
+        return chosen
 
 
 class OpaqueGuardViewSet(viewsets.GenericViewSet):
@@ -586,6 +596,13 @@ def test_read_only_action_serializers_are_not_write_route_violations() -> None:
     # where InsightViewSet keeps it.
     assert _serializer_choices(BranchingViewSet, "create")[0] == {WriteShapeSerializer}
     assert _serializer_choices(BranchingViewSet, "list")[0] == {ReadShapeSerializer, WriteShapeSerializer}
+
+
+def test_locally_bound_serializers_are_discovered() -> None:
+    # Serializers bound by an assignment (or deferred import) inside get_serializer_class
+    # must land in the "local" bucket, which no production view exercises any more.
+    sources, _ = _serializer_sources(LocalBindingViewSet, "create")
+    assert sources[LOCAL_BINDING_SOURCE] == {ReadShapeSerializer, WriteShapeSerializer}
 
 
 def test_unrecognized_action_guard_keeps_every_serializer() -> None:

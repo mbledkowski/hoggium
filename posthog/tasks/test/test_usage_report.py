@@ -16,13 +16,11 @@ from posthog.test.base import (
     QueryMatchingTest,
     _create_event,
     _create_person,
-    also_test_with_materialized_columns,
     flush_persons_and_events,
-    materialized,
     run_clickhouse_statement_in_parallel,
     snapshot_clickhouse_queries,
 )
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, patch
 
 from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
@@ -70,7 +68,6 @@ from posthog.tasks.usage_report import (
     _get_team_report,
     _get_teams_for_usage_reports,
     _get_teams_with_ai_credits_for_products,
-    _UsageRecordRow,
     _wait_for_usage_reports_queue,
     capture_event,
     capture_report,
@@ -120,10 +117,6 @@ from products.warehouse_sources.backend.facade.models import (
 )
 from products.warehouse_sources.backend.facade.types import ExternalDataSourceType
 from products.workflows.backend.facade.contracts import TRANSACTIONAL_EMAIL_ACTION_ID
-
-from ee.api.test.base import LicensedTestMixin
-from ee.clickhouse.materialized_columns.columns import materialize
-from ee.models.license import License
 
 ErrorTrackingIssue = apps.get_model("error_tracking", "ErrorTrackingIssue")
 
@@ -267,8 +260,6 @@ def _setup_replay_data(team_id: int, include_mobile_replay: bool, include_zero_d
 
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesMixin, QueryMatchingTest):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
     def setUp(self) -> None:
         super().setUp()
 
@@ -1391,51 +1382,8 @@ class TestUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesM
 
             return full_reports
 
-    @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
-    @patch("os.environ", {"DEPLOYMENT": "tests"})
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_unlicensed_usage_report(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        self.expected_properties = {}
-        mockresponse = Mock()
-        mock_get_sqs_producer.return_value = MagicMock()
-        mockresponse.status_code = 200
-        mockresponse.json = lambda: {}
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
 
-        with self.settings(SITE_URL="http://test.posthog.com", EE_AVAILABLE=False):
-            send_all_org_usage_reports()
-
-        # Check calls to other services
-        mock_get_sqs_producer.assert_not_called()
-
-        # calls = [
-        #     call(
-        #         get_machine_id(),
-        #         "organization usage report",
-        #         {**all_reports[0], "scope": "machine"},
-        #         groups={"instance": ANY},
-        #         timestamp=None,
-        #     ),
-        #     call(
-        #         get_machine_id(),
-        #         "organization usage report",
-        #         {**all_reports[1], "scope": "machine"},
-        #         groups={"instance": ANY},
-        #         timestamp=None,
-        #     ),
-        # ]
-
-        # assert mock_posthog.capture.call_count == 2
-        # mock_posthog.capture.assert_has_calls(calls, any_order=True)
-
-
-@time_machine.travel("2022-01-09T00:01:00Z", tick=False)
 class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesMixin):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay(self) -> None:
         _setup_replay_data(self.team.pk, include_mobile_replay=False)
 
@@ -1468,7 +1416,6 @@ class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyT
         assert org_reports[str(self.organization.id)].mobile_recording_count_in_period == 0
         assert org_reports[str(self.organization.id)].mobile_billable_recording_count_in_period == 0
 
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay_with_zero_duration(self) -> None:
         _setup_replay_data(self.team.pk, include_mobile_replay=False, include_zero_duration=True)
 
@@ -1489,7 +1436,6 @@ class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyT
         assert org_reports[str(self.organization.id)].mobile_billable_recording_count_in_period == 0
         assert org_reports[str(self.organization.id)].zero_duration_recording_count_in_period == 1
 
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay_with_mobile(self) -> None:
         _setup_replay_data(self.team.pk, include_mobile_replay=True)
 
@@ -1510,7 +1456,6 @@ class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyT
         assert org_reports[str(self.organization.id)].mobile_recording_count_in_period == 1
         assert org_reports[str(self.organization.id)].mobile_billable_recording_count_in_period == 1
 
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay_with_billable_mobile(self) -> None:
         _setup_replay_data(self.team.pk, include_mobile_replay=True)
 
@@ -1563,7 +1508,6 @@ class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyT
         assert org_reports[str(self.organization.id)].mobile_recording_count_in_period == 4
         assert org_reports[str(self.organization.id)].mobile_billable_recording_count_in_period == 4
 
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay_bills_every_recording_exactly_once(self) -> None:
         # `$snapshot_source` and `$lib` arrive from the client and are never validated, so the two
         # billed meters have to partition every recording between them. A combination that matched
@@ -1594,7 +1538,6 @@ class TestReplayUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyT
         billed = report.recording_count_in_period + report.mobile_billable_recording_count_in_period
         assert billed == len(crafted)
 
-    @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     def test_usage_report_replay_excludes_deleted_recordings(self) -> None:
         timestamp = now() - relativedelta(hours=12)
 
@@ -1706,7 +1649,6 @@ class TestHeatmapUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroy
 
 
 class TestHogQLUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTablesMixin):
-    # @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     @pytest.mark.skip(reason="Skipping due to flakiness")
     def test_usage_report_hogql_queries(self) -> None:
         for _ in range(0, 100):
@@ -1747,7 +1689,6 @@ class TestHogQLUsageReport(APIBaseTest, ClickhouseTestMixin, ClickhouseDestroyTa
             assert report.query_api_rows_read == 0
             assert report.event_explorer_api_rows_read == 0
 
-    # @also_test_with_materialized_columns(event_properties=["$lib", "$exception_values"], verify_no_jsonextract=False)
     @pytest.mark.skip(reason="Skipping due to flakiness")
     def test_usage_report_api_queries(self) -> None:
         for _ in range(0, 100):
@@ -2153,8 +2094,6 @@ class TestQueryUsageReportSQL:
 
 
 class _ThreeOrgUsageReportTest(ClickhouseDestroyTablesMixin, TestCase, ClickhouseTestMixin):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
     def setUp(self) -> None:
         Team.objects.all().delete()
         return super().setUp()
@@ -3495,8 +3434,6 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
 
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, ClickhouseTestMixin):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
     def setUp(self) -> None:
         Team.objects.all().delete()
         super().setUp()
@@ -4213,8 +4150,6 @@ class TestAICreditsRegionHandling(SimpleTestCase):
 
 @time_machine.travel("2022-01-10T10:00:00Z", tick=False)
 class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, ClickhouseTestMixin):
-    clickhouse_reset_materialized_event_properties = ("$exception_values", "region")
-
     def setUp(self) -> None:
         Team.objects.all().delete()
         return super().setUp()
@@ -5714,9 +5649,7 @@ class TestPostHogCodeComputeUsageReport(SimpleTestCase):
         mock_capture.assert_not_called()
 
 
-class TestSendUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
+class TestSendUsage(ClickhouseDestroyTablesMixin, APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
 
@@ -5813,143 +5746,6 @@ class TestSendUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest
             }
         }
 
-    @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_send_usage(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        mockresponse = Mock()
-        mockresponse.status_code = 200
-        mockresponse.json = lambda: self._usage_report_response()
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        period = get_previous_day()
-        all_reports = _get_all_org_reports(period=period)
-
-        full_report_as_dict = _get_full_org_usage_report_as_dict(
-            _get_full_org_usage_report(all_reports[str(self.organization.id)], get_instance_metadata(period))
-        )
-
-        send_all_org_usage_reports(dry_run=False)
-        license = License.objects.first()
-        assert license
-
-        self._assert_queued_report(mock_producer, full_report_as_dict)
-
-        # mock_posthog.capture.assert_any_call(
-        #     get_machine_id(),
-        #     "organization usage report",
-        #     {**full_report_as_dict, "scope": "machine"},
-        #     groups={"instance": ANY},
-        #     timestamp=None,
-        # )
-
-    @parameterized.expand([("both",), ("realtime",)])
-    @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_send_usage_ignores_usage_counter_modes(
-        self, mode: str, mock_get_sqs_producer: MagicMock, mock_client: MagicMock
-    ) -> None:
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-        usage_records = MagicMock(
-            return_value=[
-                _UsageRecordRow(
-                    team_id=self.team.id,
-                    organization_id=str(self.organization.id),
-                    usage_key="workflow_emails_sent",
-                    unit="invocations",
-                    quantity=16,
-                )
-            ]
-        )
-
-        with (
-            self.settings(USAGE_COUNTER_REALTIME_MODES=f"workflow-emails:{mode}"),
-            patch(
-                "posthog.tasks.usage_report.get_teams_with_workflow_emails_sent_in_period",
-                return_value=[(self.team.id, 24)],
-            ),
-            patch("posthog.tasks.usage_report._query_usage_records", usage_records),
-        ):
-            send_all_org_usage_reports(dry_run=False)
-
-        mock_producer.send_message.assert_called_once()
-        message = json.loads(
-            gzip.decompress(base64.b64decode(mock_producer.send_message.call_args.kwargs["message_body"]))
-        )
-        report = message["usage_report"]
-        assert report["workflow_emails_sent_in_period"] == 24
-        assert "usage_sources" not in report
-        assert "counter_comparisons" not in report
-        usage_records.assert_not_called()
-
-    @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_send_usage_cloud(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        with self.is_cloud(True):
-            mockresponse = Mock()
-            mockresponse.status_code = 200
-            mockresponse.json = lambda: self._usage_report_response()
-            mock_posthog = MagicMock()
-            mock_client.return_value = mock_posthog
-
-            mock_producer = MagicMock()
-            mock_get_sqs_producer.return_value = mock_producer
-
-            period = get_previous_day()
-            all_reports = _get_all_org_reports(period=period)
-
-            full_report_as_dict = _get_full_org_usage_report_as_dict(
-                _get_full_org_usage_report(
-                    all_reports[str(self.organization.id)],
-                    get_instance_metadata(period),
-                )
-            )
-            send_all_org_usage_reports(dry_run=False)
-            license = License.objects.first()
-            assert license
-
-            self._assert_queued_report(mock_producer, full_report_as_dict)
-
-            # mock_posthog.capture.assert_any_call(
-            #     self.user.distinct_id,
-            #     "organization usage report",
-            #     {**full_report_as_dict, "scope": "user"},
-            #     groups={
-            #         "instance": "http://localhost:8010",
-            #         "organization": str(self.organization.id),
-            #     },
-            #     timestamp=None,
-            # )
-
-    # @freeze_time("2021-10-10T23:01:00Z")
-    # @patch("posthog.tasks.usage_report.sync_execute", side_effect=Exception())
-    # @patch("posthog.tasks.usage_report.get_ph_client")
-    # @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    # def test_send_usage_cloud_exception(
-    #     self,
-    #     mock_get_sqs_producer: MagicMock,
-    #     mock_client: MagicMock,
-    #     mock_sync_execute: MagicMock,
-    #     mock_capture_exception: MagicMock,
-    # ) -> None:
-    #     with pytest.raises(Exception):
-    #         with self.is_cloud(True):
-    #             mockresponse = Mock()
-    #             mock_get_sqs_producer.return_value = MagicMock()
-    #             mockresponse.status_code = 200
-    #             mockresponse.json = lambda: self._usage_report_response()
-    #             mock_posthog = MagicMock()
-    #             mock_client.return_value = mock_posthog
-    #             send_all_org_usage_reports(dry_run=False)
-    #     assert mock_capture_exception.call_count == 1
-
     @patch("posthog.tasks.usage_report.get_ph_client")
     def test_capture_event_called_with_string_timestamp(self, mock_client: MagicMock) -> None:
         organization = Organization.objects.create()
@@ -5986,12 +5782,10 @@ class TestSendUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest
     @patch("posthog.tasks.usage_report._wait_for_usage_reports_queue")
     @patch("posthog.tasks.usage_report.capture_report")
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
     def test_send_usage_waits_for_the_queue_until_it_stops_draining(
         self,
         _name: str,
         queue_drains: bool,
-        mock_get_sqs_producer: MagicMock,
         mock_client: MagicMock,
         mock_capture_report: MagicMock,
         mock_wait: MagicMock,
@@ -6012,10 +5806,8 @@ class TestSendUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest
     @patch("posthog.tasks.usage_report.time.sleep", side_effect=AssertionError("waited past the total wait budget"))
     @patch("posthog.tasks.usage_report.capture_report")
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
     def test_send_usage_stops_pacing_once_the_total_wait_budget_is_spent(
         self,
-        mock_get_sqs_producer: MagicMock,
         mock_client: MagicMock,
         mock_capture_report: MagicMock,
         _mock_sleep: MagicMock,
@@ -6030,9 +5822,7 @@ class TestSendUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest
         assert broker.keys_read == ["usage_reports"]
 
 
-class TestSendNoUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
+class TestSendNoUsage(ClickhouseDestroyTablesMixin, APIBaseTest):
     @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
     @patch("posthog.tasks.usage_report.get_ph_client")
     @patch("requests.post")
@@ -6048,14 +5838,13 @@ class TestSendNoUsage(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTe
 class TestSendUsageNoLicense(APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
-        materialize("events", "$exception_values")
 
     @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
     @patch("posthog.tasks.usage_report.get_ph_client")
     @patch("requests.post")
     def test_no_license(self, mock_post: MagicMock, mock_client: MagicMock) -> None:
         TEST_clear_instance_license_cache()
-        # Same test, we just don't include the LicensedTestMixin so no license
+        # Same test, without a license
         _create_event(
             event="$pageview",
             team=self.team,
@@ -6177,10 +5966,8 @@ class TestBillableTeams(TestCase):
 
 
 @time_machine.travel("2021-10-10T23:01:00Z", tick=False)
-class TestOrganizationFiltering(LicensedTestMixin, ClickhouseDestroyTablesMixin, APIBaseTest):
+class TestOrganizationFiltering(ClickhouseDestroyTablesMixin, APIBaseTest):
     """Test organization_ids filtering for send_all_org_usage_reports"""
-
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
 
     def setUp(self) -> None:
         super().setUp()
@@ -6213,164 +6000,6 @@ class TestOrganizationFiltering(LicensedTestMixin, ClickhouseDestroyTablesMixin,
         )
         flush_persons_and_events()
         TEST_clear_instance_license_cache()
-
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_filter_to_single_organization(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        send_all_org_usage_reports(dry_run=False, organization_ids=[str(self.organization.id)])
-
-        # Should only send one message (for org1)
-        assert mock_producer.send_message.call_count == 1
-
-        # Verify the sent org ID
-        call_args = mock_producer.send_message.call_args
-        message_body = call_args.kwargs["message_body"]
-        decompressed = gzip.decompress(base64.b64decode(message_body))
-        data = json.loads(decompressed)
-
-        assert data["organization_id"] == str(self.organization.id)
-        assert data["usage_report"]["organization_id"] == str(self.organization.id)
-
-        capture_calls = [
-            call for call in mock_posthog.capture.call_args_list if call[1].get("event") == "usage reports complete"
-        ]
-        assert len(capture_calls) == 1
-        properties = capture_calls[0][1]["properties"]
-        assert properties["filtered"] is True
-        assert properties["requested_org_count"] == 1
-        assert properties["total_orgs"] == 1
-        assert properties.get("requested_missing_org_count") is None
-
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_filter_to_multiple_organizations(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        org_ids = [str(self.organization.id), str(self.org2.id)]
-        send_all_org_usage_reports(dry_run=False, organization_ids=org_ids)
-
-        # Should send two messages
-        assert mock_producer.send_message.call_count == 2
-
-        # Verify both org IDs were sent
-        sent_org_ids = []
-        for call in mock_producer.send_message.call_args_list:
-            message_body = call.kwargs["message_body"]
-            decompressed = gzip.decompress(base64.b64decode(message_body))
-            data = json.loads(decompressed)
-            sent_org_ids.append(data["organization_id"])
-
-        assert set(sent_org_ids) == set(org_ids)
-
-        capture_calls = [
-            call for call in mock_posthog.capture.call_args_list if call[1].get("event") == "usage reports complete"
-        ]
-        properties = capture_calls[0][1]["properties"]
-        assert properties["filtered"] is True
-        assert properties["requested_org_count"] == 2
-        assert properties["total_orgs"] == 2
-        assert properties.get("requested_missing_org_count") is None
-
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_filter_with_missing_organization(self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock) -> None:
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        fake_org_id = str(uuid4())
-
-        send_all_org_usage_reports(dry_run=False, organization_ids=[fake_org_id])
-
-        # Should not send any messages
-        mock_producer.send_message.assert_not_called()
-
-        capture_calls = [
-            call for call in mock_posthog.capture.call_args_list if call[1].get("event") == "usage reports complete"
-        ]
-        assert len(capture_calls) == 1
-        properties = capture_calls[0][1]["properties"]
-        assert properties["filtered"] is True
-        assert properties["requested_org_count"] == 1
-        assert properties["requested_missing_org_count"] == 1
-        assert properties["total_orgs"] == 0
-
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_filter_with_mix_of_found_and_missing(
-        self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock
-    ) -> None:
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        fake_org_id1 = str(uuid4())
-        fake_org_id2 = str(uuid4())
-        org_ids = [
-            str(self.organization.id),
-            fake_org_id1,
-            str(self.org2.id),
-            fake_org_id2,
-        ]
-
-        send_all_org_usage_reports(dry_run=False, organization_ids=org_ids)
-
-        # Should send two messages (for the 2 existing orgs)
-        assert mock_producer.send_message.call_count == 2
-
-        # Verify correct org IDs were sent
-        sent_org_ids = []
-        for call in mock_producer.send_message.call_args_list:
-            message_body = call.kwargs["message_body"]
-            decompressed = gzip.decompress(base64.b64decode(message_body))
-            data = json.loads(decompressed)
-            sent_org_ids.append(data["organization_id"])
-
-        assert set(sent_org_ids) == {str(self.organization.id), str(self.org2.id)}
-
-        capture_calls = [
-            call for call in mock_posthog.capture.call_args_list if call[1].get("event") == "usage reports complete"
-        ]
-        properties = capture_calls[0][1]["properties"]
-        assert properties["filtered"] is True
-        assert properties["requested_org_count"] == 4
-        assert properties["requested_missing_org_count"] == 2
-        assert properties["total_orgs"] == 2
-
-    @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("ee.sqs.SQSProducer.get_sqs_producer")
-    def test_no_filter_processes_all_organizations(
-        self, mock_get_sqs_producer: MagicMock, mock_client: MagicMock
-    ) -> None:
-        mock_posthog = MagicMock()
-        mock_client.return_value = mock_posthog
-        mock_producer = MagicMock()
-        mock_get_sqs_producer.return_value = mock_producer
-
-        send_all_org_usage_reports(dry_run=False)
-
-        # Should send three messages (one for each org)
-        assert mock_producer.send_message.call_count == 3
-
-        # Verify telemetry shows unfiltered
-        capture_calls = [
-            call for call in mock_posthog.capture.call_args_list if call[1].get("event") == "usage reports complete"
-        ]
-        properties = capture_calls[0][1]["properties"]
-        assert properties["filtered"] is False
-        assert properties.get("requested_org_count") is None
-        assert properties.get("requested_missing_org_count") is None
-        assert properties["total_orgs"] == 3
 
 
 class TestCalendarAlignedQuerySplitting(SimpleTestCase):
@@ -6440,8 +6069,6 @@ class TestCalendarAlignedQuerySplitting(SimpleTestCase):
 
 
 class TestQuerySplitting(ClickhouseDestroyTablesMixin, ClickhouseTestMixin, TestCase):
-    clickhouse_reset_materialized_event_properties = ("$exception_values",)
-
     def setUp(self) -> None:
         super().setUp()
 
@@ -6691,11 +6318,7 @@ class TestQuerySplitting(ClickhouseDestroyTablesMixin, ClickhouseTestMixin, Test
         self.assertEqual(dict(event_metrics["mcp_tool_call_events"]).get(self.team.id), 2)
         self.assertIsNone(dict(event_metrics[parent_metric]).get(self.team.id))
 
-    @parameterized.expand([(False,), (True,)])
-    def test_web_mcp_events_are_filtered_deduplicated_and_reported_per_team(self, materialize_interface: bool) -> None:
-        if materialize_interface:
-            self.enterContext(materialized("events", "$mcp_interface"))
-            self.enterContext(materialized("events", "$lib"))
+    def test_web_mcp_events_are_filtered_deduplicated_and_reported_per_team(self) -> None:
         sync_execute("SYSTEM STOP MERGES")
         self.addCleanup(sync_execute, "SYSTEM START MERGES")
 

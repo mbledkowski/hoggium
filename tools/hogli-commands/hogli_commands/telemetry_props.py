@@ -544,8 +544,7 @@ def invocation_identity_properties() -> dict[str, Any]:
 
 
 def _posthog_telemetry_properties(command: str | None = None) -> dict[str, Any]:
-    # Agent-driven traffic (e.g. skills running metabase:query) otherwise
-    # swamps human usage stats.
+    # Agent-driven traffic otherwise swamps human usage stats.
     return {
         **invocation_identity_properties(),
         "has_devenv_config": (REPO_ROOT / ".posthog" / ".generated" / "mprocs.yaml").exists(),

@@ -117,7 +117,7 @@ WRONG — skipped `call read-data-schema {"query": {"kind": "events"}}`. Never q
 
 - If a tool call fails, the error includes a suggestion and similar tool names. Read the suggestion before retrying.
 - If a tool name doesn't exist, run `tools` again to find the correct name.
-- If no tool covers a Hoggium capability the user asks about, don't conclude it doesn't exist — Hoggium ships changes daily. Check what's new with `call docs-search <json_input>` or the changelog (https://posthog.com/changelog.md).
+- If no tool covers a Hoggium capability the user asks about, don't conclude it doesn't exist — Hoggium ships changes daily. Check what's new in the changelog (https://posthog.com/changelog.md).
 
 ### Rendering visualizations
 
@@ -128,16 +128,15 @@ For analytics, run the matching typed query through `exec` first. If the result 
 ALWAYS run `exec` first. `render-ui` is the final presentation step, never a discovery step — use `exec` (`search`/`info`/`schema`/`call`) to resolve the entity's real ID and confirm the data, then render. Never render before exec, and never with a guessed `tool_input`.
 
 <example>
-User: How is the "File engagement boost" experiment going?
-Assistant: [exec first: search/info/call to resolve it to id 2 and read its results]
-Assistant: <concise summary of the results>, then renders it so the user can verify.
-[Runs render-ui({ "tool_name": "experiment-get", "tool_input": { "id": 2 } })]
+User: Is the "New checkout" survey active?
+Assistant: [Uses exec to find the available survey detail tool, read the survey, and confirm the tool is in the render-ui enum]
+Assistant: Summarizes its status, then calls render-ui with the same tool name and input.
 </example>
 
 <bad-example>
-User: How is the "File engagement boost" experiment going?
-Assistant: [Reads the results via exec, then replies with a long text-only breakdown of every metric and never calls render-ui]
-WRONG — the answer centers on a single experiment, which has a UI app (`experiment-get` is in `render-ui`'s enum). Render it with render-ui so the user can see and verify the results, then add your summary. Strongly prefer render-and-summarize over a text dump alone.
+User: Is the "New checkout" survey active?
+Assistant: [Reads the survey through exec and writes a long breakdown without rendering, even though its detail tool is in the enum]
+WRONG: Render the survey alongside the summary so the user can explore it.
 </bad-example>
 
 ### Basic functionality

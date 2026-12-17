@@ -10,10 +10,8 @@ from posthog.test.base import (
     ClickhouseTestMixin,
     NewEventsSchemaSnapshotExtension,
     _create_event,
-    cleanup_materialized_columns,
     flush_persons_and_events,
     get_indexes_from_explain,
-    materialized,
 )
 from unittest.mock import patch
 
@@ -70,7 +68,6 @@ from posthog.models.event.new_events_schema import EVENTS_TABLE_WHOLE_PROPERTIES
 from posthog.models.event.sql import EVENTS_DATA_TABLE, EVENTS_PROPERTIES_JSON_TYPE, PERSON_PROPERTIES_JSON_TYPE
 from posthog.models.group.util import create_group
 from posthog.models.property.util import get_property_string_expr
-from posthog.property_columns import TableColumn
 from posthog.schema_enums import PropertyGroupsMode
 from posthog.test.test_utils import create_group_type_mapping_without_created_at
 
@@ -1565,53 +1562,6 @@ class TestPropertyTypes(BaseTest):
         assert isinstance(prepared, ast.SelectQuery)
         return context, prepared
 
-    def test_property_comparison_planner_marks_string_minmax_ready(self) -> None:
-        property_name = "$session_id" if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA else "$browser"
-        with materialized("events", property_name, is_nullable=True, create_minmax_index=True):
-            plan = self._plan_where_comparison(f"select count() from events where properties.{property_name} < 'm'")
-
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert plan.access.source.kind == PropertySourceKind.JSON
-            assert plan.access.semantic_type == ast.StringType(nullable=True)
-            assert plan.access.source.physical_type == ast.StringType(nullable=True)
-            assert plan.physical_compatibility == ComparisonCompatibility.DEFINITELY_COMPATIBLE
-            assert plan.can_compare_physical_source_directly is True
-            assert plan.can_use_minmax_index is False
-            assert plan.minmax_blocker == PropertyMinmaxBlocker.NO_MINMAX_INDEX
-            return
-
-        assert plan.access.source.kind == PropertySourceKind.MATERIALIZED_COLUMN
-        assert plan.access.semantic_type == ast.StringType(nullable=True)
-        assert plan.access.source.physical_type == ast.StringType(nullable=True)
-        assert plan.physical_compatibility == ComparisonCompatibility.DEFINITELY_COMPATIBLE
-        assert plan.can_compare_physical_source_directly is True
-        assert plan.can_use_minmax_index is True
-        assert plan.minmax_blocker is None
-
-    def test_property_comparison_planner_blocks_numeric_minmax_until_source_type_matches(self) -> None:
-        with materialized("events", "$screen_width", is_nullable=True, create_minmax_index=True):
-            plan = self._plan_where_comparison("select count() from events where properties.$screen_width < 5")
-
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert plan.access.source.kind == PropertySourceKind.JSON
-            assert plan.access.semantic_type == ast.FloatType(nullable=True)
-            assert plan.access.source.physical_type == ast.StringType(nullable=True)
-            assert plan.semantic_compatibility == ComparisonCompatibility.CHEAP_CAST
-            assert plan.physical_compatibility == ComparisonCompatibility.EXPENSIVE_CAST
-            assert plan.can_compare_physical_source_directly is False
-            assert plan.can_use_minmax_index is False
-            assert plan.minmax_blocker == PropertyMinmaxBlocker.NO_MINMAX_INDEX
-            return
-
-        assert plan.access.source.kind == PropertySourceKind.MATERIALIZED_COLUMN
-        assert plan.access.semantic_type == ast.FloatType(nullable=True)
-        assert plan.access.source.physical_type == ast.StringType(nullable=True)
-        assert plan.semantic_compatibility == ComparisonCompatibility.CHEAP_CAST
-        assert plan.physical_compatibility == ComparisonCompatibility.EXPENSIVE_CAST
-        assert plan.can_compare_physical_source_directly is False
-        assert plan.can_use_minmax_index is False
-        assert plan.minmax_blocker == PropertyMinmaxBlocker.SOURCE_TYPE_DIFFERS_FROM_PROPERTY_TYPE
-
     def test_property_comparison_planner_allows_numeric_minmax_when_source_type_matches(self) -> None:
         fake_column = FakeMaterializedColumn(
             name="mat_$screen_width",
@@ -1647,38 +1597,6 @@ class TestPropertyTypes(BaseTest):
         assert plan.can_compare_physical_source_directly is True
         assert plan.can_use_minmax_index is True
         assert plan.minmax_blocker is None
-
-    def test_property_comparison_planner_blocks_datetime_minmax_until_source_type_matches(self) -> None:
-        PropertyDefinition.objects.get_or_create(
-            team=self.team,
-            type=PropertyDefinition.Type.EVENT,
-            name="event_time_prop",
-            defaults={"property_type": "DateTime"},
-        )
-        with materialized("events", "event_time_prop", is_nullable=True, create_minmax_index=True):
-            plan = self._plan_where_comparison(
-                "select count() from events where properties.event_time_prop < toDateTime('2024-01-01')"
-            )
-
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert plan.access.source.kind == PropertySourceKind.JSON
-            assert plan.access.semantic_type == ast.DateTimeType(nullable=True)
-            assert plan.access.source.physical_type == ast.StringType(nullable=True)
-            assert plan.semantic_compatibility == ComparisonCompatibility.DEFINITELY_COMPATIBLE
-            assert plan.physical_compatibility == ComparisonCompatibility.EXPENSIVE_CAST
-            assert plan.can_compare_physical_source_directly is False
-            assert plan.can_use_minmax_index is False
-            assert plan.minmax_blocker == PropertyMinmaxBlocker.NO_MINMAX_INDEX
-            return
-
-        assert plan.access.source.kind == PropertySourceKind.MATERIALIZED_COLUMN
-        assert plan.access.semantic_type == ast.DateTimeType(nullable=True)
-        assert plan.access.source.physical_type == ast.StringType(nullable=True)
-        assert plan.semantic_compatibility == ComparisonCompatibility.DEFINITELY_COMPATIBLE
-        assert plan.physical_compatibility == ComparisonCompatibility.EXPENSIVE_CAST
-        assert plan.can_compare_physical_source_directly is False
-        assert plan.can_use_minmax_index is False
-        assert plan.minmax_blocker == PropertyMinmaxBlocker.SOURCE_TYPE_DIFFERS_FROM_PROPERTY_TYPE
 
     def test_property_comparison_planner_allows_datetime_minmax_when_literal_can_move_to_value_side(self) -> None:
         PropertyDefinition.objects.get_or_create(
@@ -1723,21 +1641,6 @@ class TestPropertyTypes(BaseTest):
         assert plan.can_compare_physical_source_directly is True
         assert plan.can_use_minmax_index is True
         assert plan.minmax_blocker is None
-
-    def test_property_comparison_planner_respects_restricted_property_materialization(self) -> None:
-        with materialized("events", "$browser", is_nullable=True, create_minmax_index=True):
-            plan = self._plan_where_comparison(
-                "select count() from events where properties.$browser < 'm'",
-                restricted_properties={
-                    RestrictedProperty(name="$browser", property_type=PropertyDefinition.Type.EVENT)
-                },
-            )
-
-        assert plan.access.source.kind == PropertySourceKind.JSON
-        assert plan.access.source.restricted is True
-        assert plan.access.source.has_minmax_index is False
-        assert plan.can_use_minmax_index is False
-        assert plan.minmax_blocker == PropertyMinmaxBlocker.NO_MINMAX_INDEX
 
     def test_property_type_resolve_constant_type_uses_property_metadata(self) -> None:
         context, resolved = self._resolve_select("select count() from events where properties.$screen_width < 5")
@@ -2012,181 +1915,10 @@ class TestPropertyTypes(BaseTest):
             ("hasAll", "hasAll(properties.$exception_values, ['x'])"),
         ]
     )
-    def test_exception_array_property_extracted_for_array_membership_functions(self, fn_name: str, expr: str):
-        # Legacy $exception_* array properties are stored as a raw JSON String once materialized, so passing the
-        # bare column to an array function raises ILLEGAL_TYPE_OF_ARGUMENT. It must first be extracted to
-        # Array(String) — the same wrapping property_to_expr applies to typed exception filters.
-        with materialized("events", "$exception_values"):
-            printed = self._print_select(f"select uuid from events where {expr}")
-        # The membership function receives the property extracted to an array, not the bare String column.
-        # (The 'Array(String)' type literal is parameterized out by the printer, so match structure instead.)
-        assert f"{fn_name}(JSONExtract(ifNull(" in printed
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert "events.properties.`$exception_values`" in printed
-            assert "mat_$exception_values" not in printed
-        else:
-            assert "events.`mat_$exception_values`" in printed
-        assert f"{fn_name}(events.`mat_$exception_values`" not in printed
-
-    def test_non_exception_array_property_left_untouched(self):
-        # Only the known $exception_* array properties get the wrapping; an ordinary property passed to an
-        # array function must be left untouched so we don't change results elsewhere.
-        with materialized("events", "$browser"):
-            printed = self._print_select("select uuid from events where hasAny(properties.$browser, ['x'])")
-        assert "hasAny(JSONExtract(" not in printed
-
-    def _print_select(self, select: str) -> str:
-        expr = parse_select(select)
-        query, _ = prepare_and_print_ast(
-            expr,
-            HogQLContext(team_id=self.team.pk, enable_select_queries=True),
-            "clickhouse",
-        )
-        return _normalize_snapshot_sql(pretty_print_in_tests(query, self.team.pk))
-
-
-class TestJSONExtractToMaterializedColumn(ClickhouseTestMixin, BaseTest):
-    def _print_select(self, select: str, restricted_properties: set[RestrictedProperty] | None = None):
-        expr = parse_select(select)
-        context = HogQLContext(team_id=self.team.pk, enable_select_queries=True)
-        if restricted_properties is not None:
-            context.restricted_properties = restricted_properties
-        query, _ = prepare_and_print_ast(
-            expr,
-            context,
-            "clickhouse",
-        )
-        return pretty_print_in_tests(query, self.team.pk)
-
-    def _assert_typed_jsonextract_fallback(self, printed: str) -> None:
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert "JSONExtract" in printed, printed
-            assert "events.properties." in printed, printed
-            assert "JSONExtractKeysAndValuesRaw" not in printed, printed
-        else:
-            assert "JSONExtract(events.properties" in printed, printed
-
-    @parameterized.expand(
-        [
-            ("bare_properties", "select JSONExtractString(properties, '$browser') from events", "events.properties"),
-            ("table_alias", "select JSONExtractString(e.properties, '$browser') from events e", "e.properties"),
-        ]
-    )
-    def test_jsonextractstring_rewritten_to_mat_column(self, _name: str, query: str, root: str):
-        with materialized("events", "$browser"):
-            printed = self._print_select(query)
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events_json" in printed, printed
-                assert "properties.`$browser`" in printed, printed
-                assert "mat_$browser" not in printed, printed
-                assert f"toString({root}.`$browser`)" in printed, printed
-                assert "JSONExtractString(ifNull(" not in printed, printed
-                return
-
-            assert "mat_$browser" in printed, f"Expected mat_$browser in output, got: {printed}"
-            assert "JSONExtractString" not in printed, f"Expected no JSONExtractString, got: {printed}"
-
-    def test_jsonextractstring_rewrites_all_calls_in_same_query(self):
-        with materialized("events", "$browser"), materialized("events", "$os"):
-            printed = self._print_select(
-                "select JSONExtractString(properties, '$browser'), JSONExtractString(properties, '$os') from events"
-            )
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events_json" in printed, printed
-                assert "properties.`$browser`" in printed, printed
-                assert "properties.`$os`" in printed, printed
-                assert "mat_" not in printed, printed
-                assert "JSONExtractString(ifNull(" not in printed, printed
-                return
-
-            assert "mat_$browser" in printed, printed
-            assert "mat_$os" in printed, printed
-            assert "JSONExtractString(events.properties" not in printed, printed
-
-    @parameterized.expand(
-        [
-            ("no_mat_column", "select JSONExtractString(properties, 'some_random_prop_xyz') from events"),
-            ("three_args", "select JSONExtractString(properties, '$browser', 'nested') from events"),
-            ("non_json_field", "select JSONExtractString(event, '$browser') from events"),
-        ]
-    )
     def test_jsonextract_not_rewritten(self, _name: str, query: str):
         printed = self._print_select(query)
         assert "mat_" not in printed, f"Expected no mat_ column in output, got: {printed}"
 
-    def test_typed_jsonextract_rewritten_to_matching_typed_mat_column(self):
-        with materialized(
-            "events",
-            "typed_json_float",
-            is_nullable=True,
-            column_type="Nullable(Float64)",
-        ):
-            printed = self._print_select(
-                "select JSONExtract(properties, 'typed_json_float', 'Nullable(Float64)') from events"
-            )
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events_json" in printed, printed
-                assert "events.properties.typed_json_float" in printed, printed
-                assert "JSONExtract(ifNull(" not in printed, printed
-                assert "mat_typed_json_float" not in printed, printed
-                return
-
-            assert "mat_typed_json_float" in printed, printed
-            assert "JSONExtract(events.properties" not in printed, printed
-
-    def test_typed_jsonextract_not_rewritten_for_mismatched_mat_column_type(self):
-        with materialized("events", "typed_json_float", is_nullable=True):
-            printed = self._print_select(
-                "select JSONExtract(properties, 'typed_json_float', 'Nullable(Float64)') from events"
-            )
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events.properties.typed_json_float" in printed, printed
-                assert "JSONExtract(ifNull(" not in printed, printed
-                assert "mat_typed_json_float" not in printed, printed
-                return
-
-            assert "mat_typed_json_float" not in printed, printed
-            self._assert_typed_jsonextract_fallback(printed)
-
-    def test_typed_jsonextract_rewritten_despite_type_spelling_differences(self):
-        with materialized("events", "typed_json_dt", column_type="DateTime64(6, 'UTC')"):
-            printed = self._print_select(
-                "select JSONExtract(properties, 'typed_json_dt', 'DateTime64(6,\\'UTC\\')') from events"
-            )
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events.properties.typed_json_dt" in printed, printed
-                assert "JSONExtract(ifNull(" in printed, printed
-                assert "mat_typed_json_dt" not in printed, printed
-                return
-
-            assert "mat_typed_json_dt" in printed, printed
-            assert "JSONExtract(events.properties" not in printed, printed
-
-    def test_typed_jsonextract_not_rewritten_for_nullability_widening(self):
-        # JSONExtract(..., 'String') yields '' for missing keys while a Nullable(String)
-        # column yields NULL, so this rewrite would change results despite looking lossless.
-        with materialized("events", "$browser", is_nullable=True):
-            printed = self._print_select("select JSONExtract(properties, '$browser', 'String') from events")
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events.properties.`$browser`" in printed, printed
-                assert "JSONExtract(ifNull(" not in printed, printed
-                assert "mat_" not in printed, printed
-                return
-
-            assert "mat_" not in printed, printed
-
-    def test_jsonextractint_rewritten_only_for_new_events_schema(self):
-        with materialized("events", "$browser"):
-            printed = self._print_select("select JSONExtractInt(properties, '$browser') from events")
-            if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-                assert "events.properties.`$browser`" in printed, printed
-                assert "JSONExtractInt(ifNull(if(" in printed, printed
-                assert "mat_" not in printed, printed
-                return
-
-            assert "mat_" not in printed, f"Expected no mat_ column in output, got: {printed}"
-
-    @override_settings(CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA=True)
     def test_new_events_schema_jsonextract_rewrites_use_json_subcolumns(self):
         printed = self._print_select(
             "select JSONExtractInt(properties, 'metric'), "
@@ -2394,57 +2126,6 @@ class TestJSONExtractToMaterializedColumn(ClickhouseTestMixin, BaseTest):
         # JSONExtractString returns '' for JSON null (type mismatch), not 'null'.
         # Only JSONExtractRaw returns the literal string 'null' for JSON null.
         assert values == {"set": "Chrome", "empty": "", "null_str": "null", "json_null": "", "unset": ""}
-
-    def test_rewrite_value_semantics_non_nullable_mat_column(self):
-        self._seed_edge_case_events()
-        with materialized("events", "$browser", is_nullable=False):
-            values, sql = self._run_and_collect()
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert "events_json" in sql, sql
-            assert "events.properties.`$browser`" in sql, sql
-            assert "mat_$browser" not in sql, sql
-            assert values == {"set": "Chrome", "empty": "", "null_str": "null", "json_null": "", "unset": ""}
-            return
-
-        assert "JSONExtractString(events.properties" not in sql, sql
-        assert "mat_$browser" in sql, sql
-        # Rewritten call goes through the standard property-access path, so the mat
-        # column is wrapped in nullIf(nullIf(col, ''), 'null') — same as properties.$x.
-        assert "nullIf(nullIf(events.`mat_$browser`" in sql, sql
-        assert values == {"set": "Chrome", "empty": None, "null_str": None, "json_null": None, "unset": None}
-
-    def test_rewrite_value_semantics_nullable_mat_column(self):
-        self._seed_edge_case_events()
-        with materialized("events", "$browser", is_nullable=True):
-            values, sql = self._run_and_collect()
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert "events_json" in sql, sql
-            assert "events.properties.`$browser`" in sql, sql
-            assert "mat_$browser" not in sql, sql
-            assert values == {"set": "Chrome", "empty": "", "null_str": "null", "json_null": "", "unset": ""}
-            return
-
-        assert "JSONExtractString(events.properties" not in sql, sql
-        assert "mat_$browser" in sql, sql
-        assert values == {"set": "Chrome", "empty": "", "null_str": "null", "json_null": None, "unset": None}
-
-    @parameterized.expand([("non_nullable", False), ("nullable", True)])
-    def test_jsonextractstring_preserves_function_semantics_with_mat_columns(self, _name: str, is_nullable: bool):
-        self._seed_edge_case_events()
-        with materialized("events", "$browser", is_nullable=is_nullable):
-            extract_values, _ = self._run_and_collect("JSONExtractString(properties, '$browser')")
-            access_values, _ = self._run_and_collect("properties.$browser")
-        if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA:
-            assert extract_values == {
-                "set": "Chrome",
-                "empty": "",
-                "null_str": "null",
-                "json_null": "",
-                "unset": "",
-            }
-            assert extract_values != access_values
-        else:
-            assert extract_values == access_values
 
 
 _JSON_SCHEMA_PARITY_TEXT = st.text(alphabet=st.characters(blacklist_categories=["Cc", "Cs"]), max_size=20)
@@ -3163,13 +2844,6 @@ class TestEventsSchemaPropertyParity(ClickhouseTestMixin, BaseTest):
                 None,
                 [("50", 1, '"50"', 50), ("", 0, "", 0), ("", 0, "", 0)],
             ),
-            (
-                "materialized_group_property",
-                "SELECT goe_0.properties.name, goe_0.properties.name = 'Org One'",
-                None,
-                "name",
-                [("Org One", 1), (None, 0), (None, 0)],
-            ),
         ]
     )
     def test_query_shapes_read_the_same_on_both_schemas(
@@ -3210,12 +2884,6 @@ class TestEventsSchemaPropertyParity(ClickhouseTestMixin, BaseTest):
                 group0_properties=group0_properties,
             )
         flush_persons_and_events()
-        if materialized_group_property is not None:
-            columns = pytest.importorskip("ee.clickhouse.materialized_columns.columns")
-            columns.materialize(
-                "events", materialized_group_property, table_column=cast(TableColumn, "group0_properties")
-            )
-            self.addCleanup(cleanup_materialized_columns)
 
         for use_new_events_schema in (False, True):
             context = HogQLContext(

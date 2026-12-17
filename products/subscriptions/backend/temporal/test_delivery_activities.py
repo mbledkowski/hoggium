@@ -28,18 +28,16 @@ from products.subscriptions.backend.temporal.activities import (
     update_delivery_record,
     validate_subscription_for_delivery,
 )
-from products.subscriptions.backend.temporal.ai_subscription.activities import generate_ai_subscription_report
 from products.subscriptions.backend.temporal.delivery_common import deliver_slack
 from products.subscriptions.backend.temporal.snapshot_activities import snapshot_subscription_insights
 from products.subscriptions.backend.temporal.types import (
     CreateExportAssetsResult,
     DeliverSubscriptionInputs,
     DeliverSubscriptionResult,
-    GenerateAIReportResult,
     SnapshotInsightsResult,
     TrackedSubscriptionInputs,
 )
-from products.subscriptions.backend.temporal.workflows import ProcessAISubscriptionWorkflow, ProcessSubscriptionWorkflow
+from products.subscriptions.backend.temporal.workflows import ProcessSubscriptionWorkflow
 from products.subscriptions.backend.tests.subscriptions_test_factory import create_subscription
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.django_db(transaction=True)]
@@ -237,60 +235,7 @@ async def test_process_subscription_picks_delivery_activity_from_patch(patch_act
     assert inputs.slo.completion_properties["insight_limit"] == 20
 
 
-@pytest.mark.parametrize("patch_active", [True, False], ids=["patched_v2", "pre_patch_v1"])
-async def test_process_ai_subscription_picks_delivery_activity_from_patch(patch_active) -> None:
-    picked = None
-
-    async def fake_execute_activity(activity, inputs, **_kwargs):
-        nonlocal picked
-        if activity is create_delivery_record:
-            return uuid.uuid4()
-        if activity is validate_subscription_for_delivery:
-            return None
-        if activity is generate_ai_subscription_report:
-            return GenerateAIReportResult(target_type="slack")
-        if activity in (deliver_subscription, deliver_subscription_v2):
-            picked = activity
-            return DeliverSubscriptionResult()
-        if activity in (update_delivery_record, advance_next_delivery_date):
-            return None
-        raise AssertionError(f"unexpected activity {activity}")
-
-    with (
-        patch("temporalio.workflow.execute_activity", side_effect=fake_execute_activity),
-        patch("temporalio.workflow.patched", return_value=patch_active),
-        patch("temporalio.workflow.info") as mock_info,
-        patch("temporalio.workflow.uuid4", return_value=uuid.uuid4()),
-        patch("temporalio.workflow.logger", MagicMock()),
-    ):
-        mock_info.return_value = MagicMock(workflow_id="wf-test-ai")
-        inputs = TrackedSubscriptionInputs(
-            subscription_id=1,
-            team_id=1,
-            distinct_id="u1",
-            slo=SloConfig(
-                operation=SloOperation.SUBSCRIPTION_DELIVERY,
-                area=SloArea.ANALYTIC_PLATFORM,
-                team_id=1,
-                resource_id="1",
-                distinct_id="u1",
-            ),
-        )
-        await ProcessAISubscriptionWorkflow().run(inputs)
-
-    assert picked is (deliver_subscription_v2 if patch_active else deliver_subscription)
-    assert inputs.slo is not None
-    assert inputs.slo.completion_properties["target_type"] == "slack"
-
-
-@pytest.mark.parametrize(
-    "workflow_type",
-    [ProcessSubscriptionWorkflow, ProcessAISubscriptionWorkflow],
-    ids=["standard", "ai"],
-)
-async def test_schedule_update_failure_preserves_primary_failure(
-    workflow_type: type[ProcessSubscriptionWorkflow] | type[ProcessAISubscriptionWorkflow],
-) -> None:
+async def test_schedule_update_failure_preserves_primary_failure() -> None:
     primary_error = RuntimeError("delivery failed")
     schedule_error = RuntimeError("schedule update failed")
 
@@ -305,8 +250,6 @@ async def test_schedule_update_failure_preserves_primary_failure(
             return ExportAssetResult(exported_asset_id=1, success=True)
         if activity is snapshot_subscription_insights:
             return SnapshotInsightsResult()
-        if activity is generate_ai_subscription_report:
-            return GenerateAIReportResult()
         if activity in (deliver_subscription, deliver_subscription_v2):
             raise primary_error
         if activity is update_delivery_record:
@@ -338,7 +281,7 @@ async def test_schedule_update_failure_preserves_primary_failure(
         )
 
         with pytest.raises(RuntimeError, match="delivery failed") as exc_info:
-            await workflow_type().run(inputs)
+            await ProcessSubscriptionWorkflow().run(inputs)
 
     assert exc_info.value is primary_error
     assert inputs.slo is not None

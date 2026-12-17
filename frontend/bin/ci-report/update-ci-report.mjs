@@ -50,7 +50,6 @@ export const SECTIONS = [
     { id: 'hogql-parser-rs', title: 'hogql-parser-rs version' },
     { id: 'replay-anonymizer-crate', title: 'posthog-replay-anonymizer version' },
     { id: 'generated-docs', title: 'Generated docs' },
-    { id: 'hogbox-preview', title: 'Hogbox preview' },
     { id: 'docs-preview', title: 'Docs preview' },
     { id: 'hobby-deploy', title: 'Hobby preview' },
     { id: 'survey-sdk', title: 'Survey SDK reminder' },

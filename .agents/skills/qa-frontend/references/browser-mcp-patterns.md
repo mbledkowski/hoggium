@@ -6,7 +6,7 @@ Use browser MCP/tooling as the browser lens. Prefer user-visible assertions over
 
 This skill requires browser MCP/tooling. If no browser MCP tools are available in the current session, stop and ask before configuring anything: "I do not see a browser MCP tool in this session. Do you want me to configure one for this agent environment, or would you prefer to set it up yourself? If I configure it, should it be local to this repo/workspace, user-wide, or another scope supported by your client?"
 
-Prefer the narrowest non-committed scope that works for the user's current client. Never silently edit checked-in repo MCP config such as `.mcp.json`, use a project/repo-committed scope, or commit MCP config just to run QA. After adding a browser MCP server, tell the user they may need to reconnect/restart the agent session before rerunning `qa-frontend`.
+Prefer the narrowest non-committed scope that works for the user's current client. Never silently edit checked-in repo MCP config such as `.agents/mcp-settings.json`, use a project/repo-committed scope, or commit MCP config just to run QA. After adding a browser MCP server, tell the user they may need to reconnect/restart the agent session before rerunning `qa-frontend`.
 
 Client-specific examples are guidance, not universal instructions:
 

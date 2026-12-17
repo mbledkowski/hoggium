@@ -1,8 +1,6 @@
 version: 1
 owners: []
 rules:
-    - match: ['/CODEOWNERS', '/actions/']
-      owners: team-devex
     - match: ['/scripts/deltalite_selection.py', '/scripts/test_deltalite_selection.py']
       owners: team-devex
     - match:
@@ -49,73 +47,12 @@ rules:
       owners: team-devex
     - match: ['/scripts/backend-full-run-state.js', '/scripts/backend-full-run-state.test.js']
       owners: team-devex
-    - match: ['/scripts/ordered-image-alias-alerts.js', '/scripts/ordered-image-alias-alerts.test.js']
-      owners: team-cloud-platform
-    - match: '/auto-assign-labels.json'
-      owners: team-feature-flags
-    - match: ['/dependabot.yml', '/pull_request_template.md', '/workflows/']
+    - match: ['/pull_request_template.md', '/workflows/']
       owners: team-devex
     - match: ['/scripts/mobile-rebuild.mjs', '/scripts/mobile-rebuild.test.mjs']
       owners: [team-devex, team-mobile-app]
-    - match: ['/workflows/pr-native-rebuild.yml', '/workflows/pr-rebuild-notify.yml']
-      owners: [team-devex, team-mobile-app]
-    - match: ['/workflows/*mobile*.yml', '/workflows/*mobile*.yaml']
-      owners: [team-mobile-app, team-devex]
-    # The dependency proof decides which bot updates stamphog may approve on its own. The prover
-    # itself is in tools/change-prover, which its own owners.yaml marks sensitive.
     - match:
-          - '/workflows/dependency-proof.yml'
-          - '/workflows/dependency-proof-trigger.yml'
-          - '/actions/setup-uv/'
-      owners: team-devex
-      sensitive: true
-    - match: '/shared-image-releases.yaml'
-      owners:
-          - team-devex
-          - team-data-stack
-          - batch-exports
-          - team-growth
-          - team-apm
-          - team-analytics
-          - team-warehouse-sources
-          - team-error-tracking
-          - team-self-driving
-          - team-surfaces
-          - team-replay
-          - team-billing
-          - team-experiments
-          - team-analytics-platform
-          - team-data-modeling
-          - team-managed-warehouse
-          - team-agent-infrastructure
-    - match: '/workflows/cd-llm-analytics-image.yml'
-      owners: [team-devex, team-ai-observability]
-    - match: '/workflows/cd-aeo-image.yml'
-      owners: [team-devex, team-analytics]
-    - match:
-          - '/workflows/build-livestream-tui.yml'
-          - '/workflows/ci-livestream-tui.yml'
-          - '/workflows/ci-livestream.yml'
-          - '/workflows/livestream-docker-image.yml'
-      owners: [team-devex, team-analytics]
-    - match:
-          - '/workflows/cd-mcp-image.yml'
-          - '/workflows/ci-mcp-agent-api-diff.yml'
-          - '/workflows/ci-mcp-ui-apps.yml'
-          - '/workflows/ci-mcp.yml'
-      owners: [team-devex, team-context-and-mcp]
-    - match:
-          - '/workflows/update-ai-costs.yml'
-          - '/workflows/update-ai-costs-stale-alert.yml'
-      owners: [team-devex, team-agent-infrastructure]
-    - match:
-          - '/workflows/ci-warehouse-destinations.yml'
           - '/scripts/warehouse_destinations_drop_test_databases.py'
           - '/scripts/test_warehouse_destinations_drop_test_databases.py'
           - '/scripts/warehouse-destinations-snowflake-credentials.sh'
       owners: [team-devex, batch-exports]
-    - match:
-          - '/workflows/ci-agent-proxy.yml'
-          - '/workflows/cd-agent-proxy-image.yml'
-      owners: team-agent-infrastructure
-      sensitive: true

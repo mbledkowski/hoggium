@@ -23,7 +23,6 @@ class Migration(migrations.Migration):
         ("approvals", "0005_squash_2026_11_02_finalize_fks"),
         ("autoresearch", "0001_squash_2026_11_02_initial"),
         ("batch_exports", "0001_squash_2026_11_02_initial"),
-        ("billing_alerts", "0001_squash_2026_11_02_initial"),
         ("business_knowledge", "0001_squash_2026_11_02_initial"),
         ("canvas", "0022_squash_2026_11_02_finalize_fks"),
         ("cdp", "0001_squash_2026_11_02_initial"),

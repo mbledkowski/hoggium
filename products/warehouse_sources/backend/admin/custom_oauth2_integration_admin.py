@@ -15,7 +15,7 @@ class CustomOAuth2IntegrationAdmin(admin.ModelAdmin):
     search_fields = ("id", "team__name", "team__organization__name", "external_data_source__id")
     ordering = ("-created_at",)
     # All FKs are read-only here, which also keeps Django from rendering a <select> that would load the
-    # whole target table per row (CLAUDE.md FK-widget rule).
+    # whole target table per row (AGENTS.md FK-widget rule).
     readonly_fields = ("id", "team", "external_data_source", "created_by", "created_at", "updated_at")
 
     # `sensitive_config` (client_secret + tokens) is deliberately omitted from every fieldset — redaction

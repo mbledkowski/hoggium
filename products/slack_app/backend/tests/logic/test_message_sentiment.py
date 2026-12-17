@@ -155,14 +155,12 @@ class TestRespondToSentiment:
         choice: str,
         *,
         model_error: Exception | None = None,
-        privacy_mode: bool = False,
     ) -> SentimentResult | None:
         with (
             patch.object(feature_flags.posthoganalytics, "get_feature_flag_result", return_value=gif_flag),
             patch.object(
                 message_sentiment, "build_system_one_client", return_value=_model(choice), side_effect=model_error
             ) as build,
-            patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=privacy_mode),
         ):
             sentiment = respond_to_sentiment(
                 SentimentResponseRequest(
@@ -246,8 +244,7 @@ class TestRespondToSentiment:
         assert result == SentimentResult(sentiment=None)
         self.slack_client.reactions_add.assert_not_called()
 
-    @parameterized.expand([("privacy_on", True), ("privacy_off", False)])
-    def test_the_model_call_follows_the_organizations_privacy_mode(self, _name, privacy_mode):
-        self._respond(_gif_flag(None), "neutral", privacy_mode=privacy_mode)
+    def test_the_model_call_is_fail_closed_in_privacy_mode(self):
+        self._respond(_gif_flag(None), "neutral")
 
-        assert self.model_privacy_mode is privacy_mode
+        assert self.model_privacy_mode is True

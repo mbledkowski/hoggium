@@ -196,7 +196,7 @@ class TaskProcessingContext:
     continue_as_new_history_threshold: int = 0
     # Wall-clock cap for interactive signals-origin runs, resolved activity-side. The None
     # default is what pre-existing run histories decode, so replays schedule no new timer
-    # (see .claude/rules/temporal-workflow-versioning.md, pattern 2).
+    # (see `posthog/temporal/AGENTS.md`, section "Workflow versioning", pattern 2).
     interactive_max_run_duration_seconds: int | None = None
     pi_acp_conversation_enabled: bool = False
     # Captured at workflow start; the memory persist commands are gated on it together with a patch marker.
@@ -1315,7 +1315,7 @@ def get_task_processing_context(input: GetTaskProcessingContextInput) -> TaskPro
         store_skills_updates = None
     if store_skills_updates is not None:
         state_updates.update(store_skills_updates)
-    # The sandbox writes these as the agent's user-level AGENTS.md / CLAUDE.md at session start.
+    # The sandbox writes these as the agent's user-level AGENTS.md at session start.
     # Best-effort for the same reason as store skills.
     state_remove_keys: list[str] = []
     try:

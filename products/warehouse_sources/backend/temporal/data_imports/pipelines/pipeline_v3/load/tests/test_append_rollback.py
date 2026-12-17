@@ -165,7 +165,6 @@ def _boundaries(settings: Any, queue_database: str) -> Iterator[None]:
                 return_value=UnfinishedEarlierBatches(count=0, first_batch_index=None, states=()),
             )
         )
-        stack.enter_context(patch(f"{_RUN_COMPLETION}.finish_row_tracking", new_callable=AsyncMock))
         # The completion check reads the queue DB, which these tests do not have.
         stack.enter_context(
             patch(

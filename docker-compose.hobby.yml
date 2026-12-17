@@ -527,7 +527,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-analytics-processor
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             ENCRYPTION_SALT_KEYS: $ENCRYPTION_SALT_KEYS
@@ -559,7 +561,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-heatmaps-processor
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             ENCRYPTION_SALT_KEYS: $ENCRYPTION_SALT_KEYS
@@ -580,7 +584,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-clientwarnings-processor
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             ENCRYPTION_SALT_KEYS: $ENCRYPTION_SALT_KEYS
@@ -601,8 +607,8 @@ services:
             file: docker-compose.base.yml
             service: ingestion-analytics-main-consumer
         restart: unless-stopped
-        build:
-            context: ./hoggium/rust
+        image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
+        build: *rust-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -617,8 +623,8 @@ services:
             file: docker-compose.base.yml
             service: ingestion-analytics-historical-consumer
         restart: unless-stopped
-        build:
-            context: ./hoggium/rust
+        image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
+        build: *rust-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -633,8 +639,8 @@ services:
             file: docker-compose.base.yml
             service: ingestion-analytics-overflow-consumer
         restart: unless-stopped
-        build:
-            context: ./hoggium/rust
+        image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
+        build: *rust-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -649,8 +655,8 @@ services:
             file: docker-compose.base.yml
             service: ingestion-heatmaps-consumer
         restart: unless-stopped
-        build:
-            context: ./hoggium/rust
+        image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
+        build: *rust-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -665,8 +671,8 @@ services:
             file: docker-compose.base.yml
             service: ingestion-clientwarnings-consumer
         restart: unless-stopped
-        build:
-            context: ./hoggium/rust
+        image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
+        build: *rust-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch

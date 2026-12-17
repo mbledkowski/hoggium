@@ -47,8 +47,6 @@ from products.signals.backend.scout_harness.tools.structured_output import (
 )
 from products.skills.backend.models.skills import LLMSkill, LLMSkillFile
 
-from ee.billing.billing_types import USAGE_TYPE_VALUES
-
 _SCHEMA_JSON = '{"type": "object", "properties": {"verdict": {"type": "string"}}}'
 
 
@@ -855,29 +853,6 @@ class TestShippedMemoryUpkeepScout:
 
 
 class TestShippedBillingScoutVocabulary:
-    @pytest.mark.parametrize(
-        "section",
-        [
-            # The scout prices a meter only through this table.
-            "## Three vocabularies for one meter",
-            # And hands it off, and finds the skill to read, only through this one.
-            "## Where each usage type hands off",
-        ],
-    )
-    def test_every_billing_usage_type_has_a_row(self, section: str) -> None:
-        # A usage type billing adds without a row is a meter the scout reads but can neither price nor hand off.
-        (skill,) = [s for s in discover_canonical_skills() if s.name == "signals-scout-billing"]
-        (reference,) = [f.content for f in skill.files if f.path == "references/usage-types.md"]
-        table = reference.split(section, 1)[1].split("\n## ", 1)[0]
-        mapped = {
-            usage_type
-            for line in table.splitlines()
-            if line.startswith("| `")
-            for usage_type in re.findall(r"`([a-z0-9_]+)`", line.split("|")[1])
-        }
-
-        assert set(USAGE_TYPE_VALUES) - mapped == set()
-
     def test_every_official_skill_the_scout_names_exists(self) -> None:
         # The scout reads these skills from the sandbox at run time, so a renamed or removed skill leaves
         # it following a pointer to nothing.

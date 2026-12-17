@@ -6,9 +6,9 @@ import { IconSparkles } from '@posthog/icons'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { SidebarCustomizationProps, sidebarCustomizationLogic } from './sidebarCustomizationLogic'
 

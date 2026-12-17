@@ -57,7 +57,7 @@ export function TodayContextPanelHeader({ docked, onDragStart }: TodayContextPan
     const { activeTab } = useValues(todayContextPanelLogic)
     const { close } = useActions(todayContextPanelLogic)
     const { startNewChat } = useActions(todayAiChatLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
 
     return (
         <CardHeader
@@ -76,7 +76,7 @@ export function TodayContextPanelHeader({ docked, onDragStart }: TodayContextPan
                 </span>
             )}
             <div className="ms-auto flex shrink-0 items-center gap-0.5">
-                {activeTab === SidePanelTab.Max && (
+                {activeTab === SidePanelTab.Max && aiChatRenderable && (
                     <HeaderIconButton
                         label="New chat"
                         onClick={startNewChat}

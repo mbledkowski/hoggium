@@ -36,7 +36,7 @@ The data warehouse source itself must already exist and be implemented.
 
 ## Backend checklist (per source)
 
-Code lives in `products/signals/backend/`. Read `emission/CLAUDE.md` first.
+Code lives in `products/signals/backend/`. Read `emission/AGENTS.md` first.
 
 1. **Enum**: add a `SignalSourceProduct` value and a `SIGNAL_SOURCE_PRODUCT_LABELS` entry in `enums.py`.
    The model's choices are callables, so a new value needs **no migration**.

@@ -1283,8 +1283,11 @@ def sync_signals_refund_credit(self, refund_id: str) -> None:
     unaffected while this lags — archive + badge + freed quota slot all happened at refund time;
     only the invoice credit waits.
     """
+    if not settings.EE_AVAILABLE:
+        return
+
     from ee.billing.billing_manager import (
-        BillingManager,  # noqa: PLC0415 — keeps the ee layer off the products import path (precedent: posthog/tasks/sync_billing.py)
+        BillingManager,  # noqa: PLC0415 — keeps the ee layer off the products import path
     )
 
     refund = (

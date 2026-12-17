@@ -314,10 +314,10 @@ describe('CDP Internal Events Consumer', () => {
             const fn = await insertHogFunction({
                 ...HOG_EXAMPLES.simple_fetch,
                 ...HOG_INPUTS_EXAMPLES.simple_fetch,
-                filters: internalEventFilters('$billing_alert_firing'),
+                filters: internalEventFilters('$example_alert_firing'),
             })
             const event = createInternalEvent(team.id, {})
-            event.event.event = '$billing_alert_firing'
+            event.event.event = '$example_alert_firing'
 
             const globals = await processor._parseKafkaBatch([createKafkaMessage(event)])
             const { invocations } = await processor.processBatch(globals)

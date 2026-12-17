@@ -42,42 +42,8 @@ class TestEnforcePostHogCodeBillingQuotaActivity(TestCase):
         )
         return enforce_posthog_code_billing_quota_activity(inputs, "C001", "1000.0000", "U_BOB")
 
-    @parameterized.expand(
-        [
-            # The gate runs before the classifier and before the prompt, so an untagged
-            # reply has asked for nothing yet. A denial under it would land in the thread
-            # for every reply people write, chitchat included.
-            ("unconfirmed_reply", True, False, False, False, False),
-            ("confirmed_reply", True, True, False, False, True),
-            ("mention", False, False, False, False, True),
-            # A channel question nobody tagged us in is the same: a denial under it would
-            # announce in public that Hoggium read a message nobody sent it.
-            ("unconfirmed_untagged_question", False, False, True, False, False),
-            ("confirmed_untagged_question", False, False, True, True, True),
-        ]
-    )
-    def test_denial_reaches_the_thread_only_for_a_turn_that_asked_for_work(
-        self, _name, untagged_followup, confirmed, untagged_question, untagged_question_confirmed, expect_denial
-    ):
-        with (
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=True),
-            patch("products.slack_app.backend.api.post_quota_exhausted_denial") as mock_denial,
-        ):
-            blocked = self._call(
-                untagged_followup=untagged_followup,
-                confirmed=confirmed,
-                untagged_question=untagged_question,
-                untagged_question_confirmed=untagged_question_confirmed,
-            )
-
-        assert blocked is True
-        assert mock_denial.called is expect_denial
-
     def test_a_team_within_quota_is_not_blocked(self):
-        with (
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=False),
-            patch("products.slack_app.backend.api.post_quota_exhausted_denial") as mock_denial,
-        ):
+        with patch("products.slack_app.backend.api.post_quota_exhausted_denial") as mock_denial:
             assert self._call(untagged_followup=True, confirmed=False) is False
         mock_denial.assert_not_called()
 
@@ -94,10 +60,7 @@ class TestEnforcePostHogCodeBillingQuotaActivity(TestCase):
     ):
         self.org.is_ai_data_processing_approved = approved
         self.org.save()
-        with (
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=False),
-            patch("products.slack_app.backend.api.post_ai_processing_not_approved_denial") as mock_denial,
-        ):
+        with patch("products.slack_app.backend.api.post_ai_processing_not_approved_denial") as mock_denial:
             blocked = self._call(untagged_followup=untagged_followup, confirmed=False)
 
         assert blocked is expect_blocked

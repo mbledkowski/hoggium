@@ -26,7 +26,7 @@ from posthog.api.authentication import password_reset_token_generator
 from posthog.api.email_verification import email_verification_code_verifier
 from posthog.api.two_factor_reset import TwoFactorResetVerifier
 from posthog.dataclasses import frozen
-from posthog.helpers.impersonation import Impersonation, get_impersonated_user, is_impersonated
+from posthog.helpers.impersonation import get_impersonated_user, is_impersonated
 from posthog.models.activity_logging.activity_log import (
     ActivityContextBase,
     Detail,
@@ -36,7 +36,6 @@ from posthog.models.activity_logging.activity_log import (
 from posthog.models.user import User
 from posthog.models.webauthn_credential import WebauthnCredential
 from posthog.session.activity import revoke_other_sessions
-from posthog.settings import EE_AVAILABLE
 from posthog.tasks.email import send_password_reset, send_two_factor_reset_email
 
 # Every relation is counted with its own capped query, so this bounds how much of a table the
@@ -221,65 +220,6 @@ class UserSignInPanel(Panel):
             )
         )
         return operations
-
-
-class LogInAsUserForm(forms.Form):
-    reason = forms.CharField(
-        widget=forms.Textarea(attrs={"rows": 3}),
-        help_text="Goes into the audit log.",
-    )
-    # The checkbox posts nothing when cleared, so the handler passes the mode on instead of the raw POST value.
-    read_only = forms.BooleanField(
-        required=False,
-        initial=True,
-        label="Read-only mode (recommended)",
-        help_text="Blocks changes. You can switch to read and write later in the app, with a reason.",
-    )
-
-
-def log_in_as_user(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse:
-    assert isinstance(obj, User) and form is not None
-    # Imported here because only the operation below reaches this handler, and it is offered only with ee/ installed.
-    from ee.admin.loginas_views import start_impersonation  # noqa: PLC0415
-
-    # The same function the Django admin route `loginas-user-login` runs, so CAN_LOGIN_AS, the required reason, the
-    # session flags and the impersonation_started event apply here unchanged. django-loginas reads the reason from
-    # the POST body, where this form's `reason` field puts it.
-    return start_impersonation(request, str(obj.pk), read_only=form.cleaned_data["read_only"])
-
-
-@console.register_panel
-class UserImpersonationPanel(Panel):
-    record = "user"
-    key = "log-in-as"
-    title = "Log in as user"
-    owner = None
-    operation_keys = frozenset({"log-in"})
-    order = 40
-
-    def facts(self, obj: Model) -> list[Fact]:
-        assert isinstance(obj, User)
-        refusal = Impersonation.refusal(obj)
-        if refusal is None:
-            return []
-        return [Fact(label="Log in as user", value=refusal)]
-
-    def operations(self, obj: Model) -> list[Operation]:
-        assert isinstance(obj, User)
-        # Without ee/ there is no impersonation implementation, so the operation is never offered and cannot be reached.
-        if not EE_AVAILABLE or Impersonation.refusal(obj) is not None:
-            return []
-        return [
-            Operation(
-                key="log-in",
-                label="Log in as user",
-                handler=log_in_as_user,
-                form_class=LogInAsUserForm,
-                description="You see Hoggium as this user until you log out or the session times out.",
-                reason_from_ticket=True,
-                header=True,
-            )
-        ]
 
 
 @frozen

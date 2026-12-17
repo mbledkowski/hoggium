@@ -8,7 +8,6 @@ from datetime import UTC, date, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
-from django.core.cache import cache
 from django.db.models import Count, IntegerField, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce, TruncDay
 
@@ -17,7 +16,6 @@ from dateutil.relativedelta import relativedelta
 from rest_framework import status
 from rest_framework.exceptions import APIException
 
-from posthog.cloud_utils import is_cloud
 from posthog.dataclasses import frozen
 from posthog.date_util import start_of_month
 from posthog.models.organization import Organization
@@ -40,10 +38,6 @@ class BillingSyncPending(APIException):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = "billing_sync_pending"
     default_detail = "Your organization's billing details are still loading. Try again in a minute."
-
-
-# How long one requested billing sync covers an org before another read may request it again.
-BILLING_SYNC_REQUEST_TTL_SECONDS = 600
 
 
 def _parse_org_credit_limit_overrides(raw: str) -> dict[str, int]:
@@ -111,7 +105,7 @@ class QuotaState:
     credits_settled: int = 0
     # Held by in-flight observations; released without a receipt on failure.
     credits_reserved: int = 0
-    # Billing has not synced this org yet, so it has no credits until the requested sync lands.
+    # Billing has not synced this org yet, so it has no credits until it syncs.
     awaiting_billing_sync: bool = False
 
     @property
@@ -598,26 +592,6 @@ def _billing_allowance(organization: Organization | None) -> BillingAllowance | 
     return None
 
 
-def _request_billing_sync(organization_id: UUID) -> None:
-    """Ask billing to sync this org, at most once per TTL, so a blocked unsynced org unblocks within seconds."""
-    if not is_cloud():
-        return
-    # posthog.tasks imports the usage report, which imports this module.
-    from posthog.tasks.sync_billing import sync_from_billing  # noqa: PLC0415
-
-    key = f"replay_vision:billing_sync_requested:{organization_id}"
-    try:
-        if cache.add(key, True, BILLING_SYNC_REQUEST_TTL_SECONDS):
-            try:
-                sync_from_billing.delay(str(organization_id))
-            except Exception:
-                # Free the slot so the next read retries the enqueue instead of waiting out the TTL.
-                cache.delete(key)
-                raise
-    except Exception:
-        logger.exception("replay_vision.billing_sync_request_failed", organization_id=str(organization_id))
-
-
 def _monthly_rate_to_period_credits(monthly_credits: float, period_end: datetime, now: datetime) -> int:
     """The part of a 30-day credit rate that lands between `now` and `period_end`."""
     days_left = max((period_end - now).total_seconds() / 86400, 0)
@@ -721,7 +695,7 @@ class OrgCreditCap:
     credit_limit: int | None
     # None means the free tier has no upper bound, so every credit is free.
     free_credits: int | None
-    # Billing has not synced this org yet, so it has no credits until the requested sync lands.
+    # Billing has not synced this org yet, so it has no credits until it syncs.
     awaiting_billing_sync: bool = False
 
 
@@ -735,8 +709,6 @@ def _org_allowance(organization: Organization | None, organization_id: UUID) -> 
         else:
             allowance = BillingAllowance(credit_limit=0, free_credits=0)
             awaiting_billing_sync = True
-            if organization is not None:
-                _request_billing_sync(organization_id)
     # The tighter of billing's limit and the override, so a config mistake can only reduce credits;
     # this is how an internal org on an unlimited plan still gets a spend ceiling.
     override = ORG_CREDIT_LIMIT_OVERRIDES.get(str(organization_id))

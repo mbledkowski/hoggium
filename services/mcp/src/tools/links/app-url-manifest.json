@@ -1314,11 +1314,6 @@
         "params": [],
         "scope": "project"
     },
-    "moveToPostHogCloud": {
-        "template": "/move-to-cloud",
-        "params": [],
-        "scope": "project"
-    },
     "myTickets": {
         "template": "/my-tickets",
         "params": [],

@@ -6,15 +6,11 @@ more. `ai_feature_blocked` then reads Postgres and Redis.
 
 from enum import StrEnum
 
-import structlog
-
 from posthog.dataclasses import frozen
 from posthog.models import Team
 
 from products.error_tracking.backend.logic.team_flags import team_flag_enabled
 from products.error_tracking.backend.models import ErrorTrackingSettings
-
-logger = structlog.get_logger(__name__)
 
 
 class AIFeatureBlock(StrEnum):
@@ -48,27 +44,11 @@ def ai_feature_blocked(feature: AIFeature, team_id: int) -> AIFeatureBlock | Non
     """The reason the feature may not run now for a team whose flag is on, or None when it may."""
     enabled = (
         ErrorTrackingSettings.objects.filter(team_id=team_id, **{feature.settings_field: True})
-        .values_list("team__organization__is_ai_data_processing_approved", "team__api_token")
+        .values_list("team__organization__is_ai_data_processing_approved", flat=True)
         .first()
     )
     if enabled is None:
         return AIFeatureBlock.SETTING_OFF
-    ai_approved, api_token = enabled
-    if not ai_approved:
+    if not enabled:
         return AIFeatureBlock.AI_NOT_APPROVED
-    if _is_over_ai_credit_budget(team_id, api_token):
-        return AIFeatureBlock.OUT_OF_CREDITS
     return None
-
-
-def _is_over_ai_credit_budget(team_id: int, api_token: str) -> bool:
-    from ee.billing.quota_limiting import (  # noqa: PLC0415 — quota_limiting imports the usage report, which imports this product
-        is_team_over_ai_credit_budget,
-    )
-
-    try:
-        return is_team_over_ai_credit_budget(api_token)
-    except Exception:
-        # The quota cache reads Redis, and an outage must not stop summaries for a team that has credits.
-        logger.warning("error_tracking_ai_credit_check_failed", team_id=team_id, exc_info=True)
-        return False

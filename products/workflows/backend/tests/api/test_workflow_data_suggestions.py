@@ -82,22 +82,28 @@ LLM = "products.workflows.backend.services.data_suggestions.llm"
 
 
 class _RecordingModel:
+    """Stands in for `build_anthropic_client`, at the gateway boundary `invoke_structured` calls."""
+
     def __init__(self, answers: dict[str, WorkflowIdeas | PlannedWorkflow]) -> None:
         self.answers = answers
         self.requests: list[tuple[str, str]] = []
+        self.builder_kwargs: list[dict[str, Any]] = []
         self.while_answering: Callable[[str], None] = lambda _feature: None
 
     def __call__(self, **settings: Any) -> SimpleNamespace:
-        feature = settings["posthog_properties"]["ai_feature"]
-        schema = settings["model_kwargs"]["output_config"]["format"]["schema"]["title"]
+        self.builder_kwargs.append(settings)
+        feature = settings["properties"]["ai_feature"]
 
-        def invoke(_messages: object, config: object = None) -> SimpleNamespace:
+        def create(**kwargs: Any) -> SimpleNamespace:
+            schema = kwargs["extra_body"]["output_config"]["format"]["schema"]["title"]
             self.requests.append((feature, schema))
             self.while_answering(feature)
             answer = self.answers[feature].model_dump_json()
-            return SimpleNamespace(content=[{"type": "thinking", "thinking": ""}, {"type": "text", "text": answer}])
+            return SimpleNamespace(
+                content=[SimpleNamespace(type="thinking", text=""), SimpleNamespace(type="text", text=answer)]
+            )
 
-        return SimpleNamespace(invoke=invoke)
+        return SimpleNamespace(messages=SimpleNamespace(create=create))
 
 
 def _idea(trigger_event: str) -> WorkflowIdea:
@@ -169,7 +175,6 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
         super().setUp()
         cache.delete(_cache_key(self.team))
         self.jev_configured = patch(f"{SERVICE}.system_one_configured", return_value=True).start()
-        self.privacy_mode = patch(f"{SERVICE}.is_privacy_mode_enabled", return_value=False).start()
         patch(f"{SERVICE}.classify_event_stages", return_value={}).start()
         self.addCleanup(patch.stopall)
         sync_template_to_db(_email_function_template())
@@ -456,9 +461,8 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
 
     @parameterized.expand(
         [
-            ("without ai data processing approval", False, True, False, "ai_not_approved"),
-            ("without jev", True, False, False, "unavailable"),
-            ("in privacy mode", True, True, True, "unavailable"),
+            ("without ai data processing approval", False, True, "ai_not_approved"),
+            ("without jev", True, False, "unavailable"),
         ]
     )
     @patch(f"{SERVICE}.suggest_ideas")
@@ -467,15 +471,12 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
         _name: str,
         approved: bool,
         jev_configured: bool,
-        privacy_mode: bool,
         status: str,
         suggest_ideas: MagicMock,
     ) -> None:
         self.organization.is_ai_data_processing_approved = approved
         self.organization.save()
         self.jev_configured.return_value = jev_configured
-        self.privacy_mode.return_value = privacy_mode
-
         assert self._list() == {"status": status, "suggestions": [], "email_sender_ready": False}
         suggest_ideas.assert_not_called()
 
@@ -624,7 +625,7 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
                 ),
             }
         )
-        patch(f"{LLM}.MaxChatAnthropic", model).start()
+        patch(f"{LLM}.build_anthropic_client", model).start()
         url = f"/api/projects/{self.team.id}/workflow_data_suggestions/build_for_events/"
         click = {"events": ["signed_up"]}
         with patch.object(build_event_workflows, "delay") as queue:
@@ -645,6 +646,7 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
             ("destination_workflow_ideas", "WorkflowIdeas"),
             ("destination_workflow_steps", "PlannedWorkflow"),
         ]
+        assert model.builder_kwargs and all(kwargs["privacy_mode"] is True for kwargs in model.builder_kwargs)
 
     @parameterized.expand(
         [
@@ -874,7 +876,7 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
                 ),
             }
         )
-        patch(f"{LLM}.MaxChatAnthropic", model).start()
+        patch(f"{LLM}.build_anthropic_client", model).start()
         build = {"suggestion_id": self._list()["suggestions"][0]["id"], "save_draft": True}
         build_url = f"/api/projects/{self.team.id}/workflow_data_suggestions/build/"
         second_clicks: list[_MonkeyPatchedResponse] = []
@@ -903,6 +905,7 @@ class TestWorkflowDataSuggestions(ClickhouseTestMixin, APIBaseTest):
             ("data_suggestion_ideas", "WorkflowIdeas"),
             ("data_suggestion_steps", "PlannedWorkflow"),
         ]
+        assert model.builder_kwargs and all(kwargs["privacy_mode"] is True for kwargs in model.builder_kwargs)
 
     @patch(f"{SERVICE}.plan_steps")
     @patch(f"{SERVICE}.suggest_ideas")

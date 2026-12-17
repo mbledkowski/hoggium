@@ -4,17 +4,17 @@ import { useValues } from 'kea'
 import { IconLock } from '@posthog/icons'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
-import { MaxNotConfigured } from 'scenes/max/components/MaxNotConfigured'
 import { PhaiSidePanelChat } from 'scenes/max/components/PhaiSidePanelChat'
 import { sidePanelMaxLogic } from 'scenes/max/maxLogic'
 
 import { REPORT_AI_PANEL, SCOUT_AI_PANEL } from '~/layout/ai/aiPanelIds'
 import { aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { MaxNotConfigured } from '~/layout/ai/MaxNotConfigured'
 import { SidePanelMax } from '~/layout/navigation-3000/sidepanel/panels/max/SidePanelMax'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 
-export function TodayAiPanel(): JSX.Element {
-    const { aiChatBackendAvailable, isAiAvailable, effectivePhaiView } = useValues(aiShellLogic)
+export function TodayAiPanel(): JSX.Element | null {
+    const { aiChatBackendAvailable, aiChatRenderable, isAiAvailable, effectivePhaiView } = useValues(aiShellLogic)
     const { selectedTabOptions } = useValues(sidePanelStateLogic)
 
     // Closing the panel unmounts this tree, so hold the chat logic to keep the open chat and draft.
@@ -25,7 +25,8 @@ export function TodayAiPanel(): JSX.Element {
     })
 
     if (!aiChatBackendAvailable) {
-        return <MaxNotConfigured />
+        // Production builds omit the unavailable chat panel; development builds keep the placeholder.
+        return aiChatRenderable ? <MaxNotConfigured /> : null
     }
 
     if (!isAiAvailable) {

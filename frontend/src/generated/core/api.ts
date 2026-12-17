@@ -2902,7 +2902,7 @@ export const getPropertyDefinitionsUpdateUrl = (projectId: string, id: string) =
 export const propertyDefinitionsUpdate = async (
     projectId: string,
     id: string,
-    propertyDefinitionApi?: NonReadonly<PropertyDefinitionApi>,
+    propertyDefinitionApi: NonReadonly<PropertyDefinitionApi>,
     options?: RequestInit
 ): Promise<PropertyDefinitionApi> => {
     return apiMutator<PropertyDefinitionApi>(getPropertyDefinitionsUpdateUrl(projectId, id), {

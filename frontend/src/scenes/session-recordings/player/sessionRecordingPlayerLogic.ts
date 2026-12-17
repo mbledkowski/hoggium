@@ -1,4 +1,14 @@
 import {
+    AudioMuteReplayerPlugin,
+    BLOCKED_ELEMENT_STYLE_RULE,
+    COMMON_REPLAYER_CONFIG,
+    speedDependentStyleRules,
+    CanvasReplayerPlugin,
+    createCorsPlugin,
+    SnapshotStore,
+    createHLSPlayerPlugin,
+} from '@hoggium/replay-shared'
+import {
     MakeLogicType,
     BuiltLogic,
     actions,
@@ -22,16 +32,6 @@ import type { customEvent } from 'posthog-js/rrweb-types'
 import { RefObject } from 'react'
 
 import { lemonToast } from '@posthog/lemon-ui'
-import {
-    AudioMuteReplayerPlugin,
-    BLOCKED_ELEMENT_STYLE_RULE,
-    COMMON_REPLAYER_CONFIG,
-    speedDependentStyleRules,
-    CanvasReplayerPlugin,
-    createCorsPlugin,
-    SnapshotStore,
-    createHLSPlayerPlugin,
-} from '@hoggium/replay-shared'
 
 import api from 'lib/api'
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
@@ -45,7 +45,6 @@ import { delay } from 'lib/utils/async'
 import { downloadFile, uuid } from 'lib/utils/dom'
 import { clamp } from 'lib/utils/numbers'
 import { objectsEqual } from 'lib/utils/objects'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { openBillingPopupModal } from 'scenes/billing/BillingPopup'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { playerCommentModel } from 'scenes/session-recordings/player/commenting/playerCommentModel'
@@ -68,6 +67,7 @@ import { userLogic } from 'scenes/userLogic'
 import { MAX_SIDE_PANEL_ID, type PhaiViewMode } from '~/layout/ai/aiPanelIds'
 import { AttachedContextItem } from '~/layout/ai/attachedContext'
 import { attachedContextLogic } from '~/layout/ai/attachedContextLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { runnerPanelLogic } from '~/layout/ai/runnerPanelLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import {

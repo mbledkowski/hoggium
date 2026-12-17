@@ -7,7 +7,6 @@ from pathlib import Path
 # Approximate marginal compile and test durations, fitted by non-negative least
 # squares over shard durations. Fixed setup overhead is excluded from the weights.
 PACKAGE_WEIGHTS: dict[str, int] = {
-    "affected-services": 37,
     "assignment-coordination": 5,
     "batch-import-worker": 69,
     "capture": 102,
@@ -52,9 +51,6 @@ PACKAGE_WEIGHTS: dict[str, int] = {
     "hogvm": 5,
     "hypercache-server": 40,
     "ingestion-consumer": 20,
-    "ingestion-control-plane": 41,
-    "pgcollector": 45,
-    "pgapi": 40,
     "k8s-awareness": 116,
     "kafka-assigner": 175,
     "kafka-assigner-proto": 5,

@@ -69,7 +69,6 @@ Copy the closest reference domain for the file layout:
 | Sync, gated, with rate-limit headers | `posthog/egress/github/`         |
 | Sync, gated, no rate-limit headers   | `posthog/egress/firecrawl/`      |
 | Record-only, no gate                 | `posthog/egress/openai_auth/`    |
-| Async (aiohttp)                      | `posthog/egress/harmonic/`       |
 | Vendor SDK                           | `posthog/egress/slack/client.py` |
 
 The reference domains shipped before the shared `egress_api_*` metric family, so each declares its own metrics.

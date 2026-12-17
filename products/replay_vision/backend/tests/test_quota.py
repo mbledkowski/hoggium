@@ -647,18 +647,14 @@ class TestBillingSyncedQuota(_VisionQuotaTestCase):
             ("usage_empty", None),
         ]
     )
-    def test_unsynced_org_gets_no_credits_and_requests_one_billing_sync(self, _name: str, usage: dict | None) -> None:
+    def test_unsynced_org_gets_no_credits(self, _name: str, usage: dict | None) -> None:
         self.organization.usage = usage
         self.organization.save()
         free = ReplayScanner.objects.create(
             team=self.team, name="free-scanner", scanner_type=ScannerType.MONITOR, free_only=True
         )
 
-        with (
-            patch.object(quota, "UNSYNCED_ALLOWANCE", None),
-            patch("products.replay_vision.backend.quota.is_cloud", return_value=True),
-            patch("posthog.tasks.sync_billing.sync_from_billing") as sync,
-        ):
+        with patch.object(quota, "UNSYNCED_ALLOWANCE", None):
             snapshot = compute_quota_snapshot(organization_id=self.organization.id)
             budget = compute_scanner_budgets(self.organization.id, [free.id])[free.id]
 
@@ -668,22 +664,6 @@ class TestBillingSyncedQuota(_VisionQuotaTestCase):
             snapshot.state.awaiting_billing_sync,
         ) == (0, 0, True)
         assert budget.blocked
-        sync.delay.assert_called_once_with(str(self.organization.id))
-
-    def test_failed_billing_sync_enqueue_lets_the_next_read_retry(self) -> None:
-        self.organization.usage = None
-        self.organization.save()
-
-        with (
-            patch.object(quota, "UNSYNCED_ALLOWANCE", None),
-            patch("products.replay_vision.backend.quota.is_cloud", return_value=True),
-            patch("posthog.tasks.sync_billing.sync_from_billing") as sync,
-        ):
-            sync.delay.side_effect = [ConnectionError("broker down"), None]
-            compute_quota_snapshot(organization_id=self.organization.id)
-            compute_quota_snapshot(organization_id=self.organization.id)
-
-        assert sync.delay.call_count == 2
 
     @parameterized.expand(
         [

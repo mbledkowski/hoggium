@@ -14,15 +14,12 @@ from posthoganalytics.types import FeatureFlagResult
 from posthog.models import Organization, User
 
 from products.tasks.backend.access import (
-    DesktopAccessResolutionError,
     PostHogAIAccessDecision,
     get_cached_posthog_ai_access_decision,
     get_posthog_ai_access_decision,
 )
 
-from ee.billing.billing_manager import OrganizationFundingStatus, PrepaidCreditState, StartupProgramLabel
-
-RULES = {"cutoff_date": "2026-06-01T00:00:00+00:00", "min_trust_score": 5}
+RULES = {"cutoff_date": "2026-06-01T00:00:00+00:00"}
 
 
 class TestPostHogAIAccessDecision(SimpleTestCase):
@@ -32,58 +29,14 @@ class TestPostHogAIAccessDecision(SimpleTestCase):
                 "grandfathered_variant_beats_every_deny",
                 "grandfathered",
                 None,
-                "Startup",
-                True,
-                0,
                 "2026-09-01",
                 PostHogAIAccessDecision.GRANDFATHERED,
             ),
-            ("flag_off_denies", None, RULES, None, False, 9, "2025-01-01", PostHogAIAccessDecision.BETA_OFF),
-            ("startup_program", "beta", RULES, "YC", False, 9, "2025-01-01", PostHogAIAccessDecision.STARTUP_PROGRAM),
-            ("prepaid_credits", "beta", RULES, None, True, 9, "2025-01-01", PostHogAIAccessDecision.PREPAID_CREDITS),
-            (
-                "created_after_cutoff",
-                "beta",
-                RULES,
-                None,
-                False,
-                9,
-                "2026-06-01",
-                PostHogAIAccessDecision.CREATED_AFTER_CUTOFF,
-            ),
-            ("low_trust", "beta", RULES, None, False, 4, "2025-01-01", PostHogAIAccessDecision.LOW_TRUST),
-            ("passes_every_rule", "beta", RULES, None, False, 5, "2025-01-01", PostHogAIAccessDecision.ALLOWED),
-            (
-                "beta_without_rules_fails_closed",
-                "beta",
-                None,
-                None,
-                False,
-                9,
-                "2025-01-01",
-                PostHogAIAccessDecision.UNRESOLVED,
-            ),
-            (
-                "rules_as_json_string",
-                "beta",
-                json.dumps(RULES),
-                None,
-                False,
-                5,
-                "2025-01-01",
-                PostHogAIAccessDecision.ALLOWED,
-            ),
-            (
-                "billing_unavailable_fails_closed",
-                "beta",
-                RULES,
-                None,
-                False,
-                9,
-                "2025-01-01",
-                PostHogAIAccessDecision.UNRESOLVED,
-                True,
-            ),
+            ("flag_off_denies", None, RULES, "2025-01-01", PostHogAIAccessDecision.BETA_OFF),
+            ("created_after_cutoff", "beta", RULES, "2026-06-01", PostHogAIAccessDecision.CREATED_AFTER_CUTOFF),
+            ("passes_every_rule", "beta", RULES, "2025-01-01", PostHogAIAccessDecision.ALLOWED),
+            ("beta_without_rules_fails_closed", "beta", None, "2025-01-01", PostHogAIAccessDecision.UNRESOLVED),
+            ("rules_as_json_string", "beta", json.dumps(RULES), "2025-01-01", PostHogAIAccessDecision.ALLOWED),
         ]
     )
     def test_decision(
@@ -91,35 +44,19 @@ class TestPostHogAIAccessDecision(SimpleTestCase):
         _name: str,
         variant: str | None,
         rules: dict[str, Any] | str | None,
-        startup_program_label: StartupProgramLabel | None,
-        has_prepaid_credits: bool,
-        trust_score: int,
         org_created: str,
         expected: PostHogAIAccessDecision,
-        billing_unavailable: bool = False,
     ) -> None:
         cache.clear()
         organization = Organization(
-            name="Fixture org",
-            created_at=datetime.fromisoformat(org_created).replace(tzinfo=UTC),
-            customer_trust_scores={"events": trust_score},
+            name="Fixture org", created_at=datetime.fromisoformat(org_created).replace(tzinfo=UTC)
         )
         user = User(email="fixture@example.com", distinct_id="fixture-distinct-id")
-        prepaid = PrepaidCreditState.ACTIVE if has_prepaid_credits else PrepaidCreditState.NONE
         access = FeatureFlagResult(
             key="phai-2-beta", enabled=variant is not None, variant=variant, payload=rules, reason=None
         )
 
-        with (
-            patch("products.tasks.backend.access.posthoganalytics.get_feature_flag_result", return_value=access),
-            patch(
-                "products.tasks.backend.access._get_funding_status",
-                return_value=OrganizationFundingStatus(
-                    startup_program_label=startup_program_label, prepaid_credit_state=prepaid
-                ),
-                side_effect=DesktopAccessResolutionError("billing unavailable") if billing_unavailable else None,
-            ),
-        ):
+        with patch("products.tasks.backend.access.posthoganalytics.get_feature_flag_result", return_value=access):
             decision = get_posthog_ai_access_decision(user, organization)
 
         self.assertEqual(decision, expected)
@@ -211,9 +148,7 @@ class TestPostHogAIAccessDecision(SimpleTestCase):
         expected_evaluations: int,
     ) -> None:
         cache.clear()
-        organization = Organization(
-            name="Fixture org", created_at=datetime(2025, 1, 1, tzinfo=UTC), customer_trust_scores={"events": 9}
-        )
+        organization = Organization(name="Fixture org", created_at=datetime(2025, 1, 1, tzinfo=UTC))
         user = User(pk=1, email="fixture@example.com", distinct_id="fixture-distinct-id")
         beta = (
             FeatureFlagResult(key="phai-2-beta", enabled=True, variant="beta", payload=rules, reason=None)
@@ -232,12 +167,6 @@ class TestPostHogAIAccessDecision(SimpleTestCase):
                 return_value=definitions if definitions_loaded else None,
             ),
             patch(
-                "products.tasks.backend.access._get_funding_status",
-                return_value=OrganizationFundingStatus(
-                    startup_program_label=None, prepaid_credit_state=PrepaidCreditState.NONE
-                ),
-            ),
-            patch(
                 "products.tasks.backend.access.get_posthog_ai_access_decision", wraps=get_posthog_ai_access_decision
             ) as mock_decision,
             time_machine.travel(datetime(2026, 11, 3, 12, 0, tzinfo=UTC), tick=False) as traveller,
@@ -254,28 +183,24 @@ class TestPostHogAIAccessDecision(SimpleTestCase):
 
     def test_server_refusal_refreshes_the_page_render_decision(self) -> None:
         cache.clear()
-        organization = Organization(
-            name="Fixture org", created_at=datetime(2025, 1, 1, tzinfo=UTC), customer_trust_scores={"events": 9}
-        )
+        organization = Organization(name="Fixture org", created_at=datetime(2025, 1, 1, tzinfo=UTC))
         user = User(pk=1, email="fixture@example.com", distinct_id="fixture-distinct-id")
         access = FeatureFlagResult(key="phai-2-beta", enabled=True, variant="beta", payload=RULES, reason=None)
 
         with (
             patch("products.tasks.backend.access.posthoganalytics.get_feature_flag_result", return_value=access),
             patch("products.tasks.backend.access.posthoganalytics.feature_flag_definitions", return_value=[]),
-            patch(
-                "products.tasks.backend.access._get_funding_status",
-                return_value=OrganizationFundingStatus(
-                    startup_program_label=None, prepaid_credit_state=PrepaidCreditState.NONE
-                ),
-            ),
         ):
             page_before = get_cached_posthog_ai_access_decision(user, organization)
-            organization.customer_trust_scores = {"events": 1}
+            organization.created_at = datetime(2026, 7, 1, tzinfo=UTC)
             refused = get_posthog_ai_access_decision(user, organization)
             page_after = get_cached_posthog_ai_access_decision(user, organization)
 
         self.assertEqual(
             (page_before, refused, page_after),
-            (PostHogAIAccessDecision.ALLOWED, PostHogAIAccessDecision.LOW_TRUST, PostHogAIAccessDecision.LOW_TRUST),
+            (
+                PostHogAIAccessDecision.ALLOWED,
+                PostHogAIAccessDecision.CREATED_AFTER_CUTOFF,
+                PostHogAIAccessDecision.CREATED_AFTER_CUTOFF,
+            ),
         )

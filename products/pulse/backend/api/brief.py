@@ -18,6 +18,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from posthog.api.routing import TeamAndOrgViewSetMixin
 from posthog.api.shared import UserBasicSerializer
 from posthog.event_usage import report_user_action
+from posthog.llm.gateway_client import openai_gateway_configured
 from posthog.models import User
 from posthog.permissions import PostHogFeatureFlagPermission
 from posthog.rate_limit import AIBurstRateThrottle, AISustainedRateThrottle
@@ -350,7 +351,7 @@ class ProductBriefViewSet(TeamAndOrgViewSetMixin, viewsets.ReadOnlyModelViewSet)
     )
     @action(methods=["POST"], detail=False, url_path="generate")
     def generate(self, request: Request, **kwargs) -> Response:
-        if not settings.EE_AVAILABLE:
+        if not openai_gateway_configured():
             return Response(
                 {"detail": "Brief generation is not available on this instance."},
                 status=status.HTTP_501_NOT_IMPLEMENTED,

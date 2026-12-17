@@ -169,7 +169,7 @@ RUN --mount=type=cache,id=uv-posthog-build,target=/root/.cache/uv \
     --mount=type=bind,source=tools/hogli,target=tools/hogli \
     # uv sync validates workspace membership even with --no-dev, so every workspace member must be
     # present in the build context. packages/owners-yaml is also a real install source here: owners-yaml
-    # is a runtime dependency (stamphog's digest reads owners.yaml through it), and --no-editable
+    # is a runtime dependency (the ownership resolver imports it), and --no-editable
     # copies it into the venv so the image never depends on this bind mount's path surviving.
     --mount=type=bind,source=packages/owners-yaml,target=packages/owners-yaml \
     --mount=type=bind,source=packages/personhog-proto,target=packages/personhog-proto \
@@ -206,9 +206,6 @@ COPY common/hogvm common/hogvm/
 COPY common/migration_utils common/migration_utils/
 COPY common/log-scrubbing/credentials.txt common/log-scrubbing/
 COPY posthog posthog/
-# No ee/ tree: this build is the FOSS-only source, where posthog.settings skips the enterprise
-# app when `from ee.apps import EnterpriseConfig` raises ImportError. Do not COPY it here or in
-# the final stage, and do not bind-mount it in Dockerfile.node's schema-check generator.
 COPY products/ products/
 
 # The self-hosted build never uploads source maps to PostHog Cloud.
@@ -342,7 +339,6 @@ COPY --chown=posthog:posthog ./rust/persons_migrations ./rust/persons_migrations
 COPY --chown=posthog:posthog ./rust/persons_migrations_hobby ./rust/persons_migrations_hobby/
 COPY --chown=posthog:posthog manage.py manage.py
 COPY --chown=posthog:posthog posthog posthog/
-# ee/ is intentionally absent (see posthog-build stage).
 COPY --chown=posthog:posthog common/hogvm common/hogvm/
 COPY --chown=posthog:posthog common/migration_utils common/migration_utils/
 COPY --chown=posthog:posthog common/log-scrubbing/credentials.txt common/log-scrubbing/

@@ -9,7 +9,7 @@ Exposes three tools that wrap the CLI handlers:
 Each tool launches a Playwright browser, drives it against the given URL,
 and returns a structured summary of what Hoggium events fired.
 
-Run via Claude Code's .mcp.json (invoked automatically by the MCP client):
+Run via Claude Code's .agents/mcp-settings.json (invoked automatically by the MCP client):
   uv run python tools/traffic-sim/mcp_server.py
 """
 

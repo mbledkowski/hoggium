@@ -2,6 +2,7 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from django.utils import timezone
@@ -24,8 +25,6 @@ from products.experiments.backend.models.experiment import (
 from products.experiments.backend.temporal.canary_logic import _eligible_experiments
 from products.feature_flags.backend.facade.rules import ExperimentRuleError
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
-
-from ee.api.test.base import APILicensedTest
 
 RULE_A = "11111111-1111-4111-8111-111111111111"
 RULE_B = "22222222-2222-4222-8222-222222222222"
@@ -57,7 +56,7 @@ def _v2_filters(*rules: dict[str, Any]) -> dict[str, Any]:
     return {"version": 2, "return_type": "boolean", "default_value": False, "rules": list(rules)}
 
 
-class RuleLinkedExperimentTestCase(APILicensedTest):
+class RuleLinkedExperimentTestCase(APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
         self.url = f"/api/projects/{self.team.id}/experiments/"

@@ -1226,7 +1226,26 @@ export const ProjectSecretApiKeysPartialUpdateBody = /* @__PURE__ */ zod.object(
         ),
 })
 
-export const PropertyDefinitionsUpdateBody = /* @__PURE__ */ zod.looseObject({})
+export const propertyDefinitionsUpdateBodyNameMax = 400
+
+export const PropertyDefinitionsUpdateBody = /* @__PURE__ */ zod
+    .object({
+        name: zod.string().max(propertyDefinitionsUpdateBodyNameMax),
+        is_numerical: zod.boolean().optional(),
+        property_type: zod
+            .union([
+                zod
+                    .enum(['DateTime', 'String', 'Numeric', 'Boolean', 'Duration'])
+                    .describe(
+                        '\* `DateTime` - DateTime\n\* `String` - String\n\* `Numeric` - Numeric\n\* `Boolean` - Boolean\n\* `Duration` - Duration'
+                    ),
+                zod.enum(['']),
+                zod.null(),
+            ])
+            .optional(),
+        tags: zod.array(zod.string()).optional().describe('Tags on the property.'),
+    })
+    .describe('Serializer mixin that handles tags for objects.')
 
 export const propertyDefinitionsPartialUpdateBodyNameMax = 400
 
@@ -1245,7 +1264,7 @@ export const PropertyDefinitionsPartialUpdateBody = /* @__PURE__ */ zod
                 zod.null(),
             ])
             .optional(),
-        tags: zod.array(zod.unknown()).optional(),
+        tags: zod.array(zod.string()).optional().describe('Tags on the property.'),
     })
     .describe('Serializer mixin that handles tags for objects.')
 

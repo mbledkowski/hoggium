@@ -1836,7 +1836,7 @@ class TestLogsAlertAPI(APIBaseTest):
         )
         HogFunction.objects.create(
             team=self.team,
-            name="Billing alert destination",
+            name="Other product's alert destination",
             type="destination",
             template_id="template-webhook",
             enabled=True,
@@ -1844,7 +1844,7 @@ class TestLogsAlertAPI(APIBaseTest):
             inputs={"url": {"value": "https://example.com/hook"}},
             hog="return event",
             filters={
-                "events": [{"id": "$billing_alert_firing", "type": "events"}],
+                "events": [{"id": "$example_alert_firing", "type": "events"}],
                 "properties": [{"key": "alert_id", "value": created["id"]}],
             },
         )

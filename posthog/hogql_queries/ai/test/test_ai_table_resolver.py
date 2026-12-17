@@ -1,5 +1,5 @@
 import pytest
-from posthog.test.base import BaseTest, ClickhouseTestMixin, _create_event, _create_person, materialized
+from posthog.test.base import BaseTest, ClickhouseTestMixin, _create_event
 from unittest.mock import Mock, patch
 
 from parameterized import parameterized
@@ -259,50 +259,6 @@ class TestQueryAiEvents:
         assert "settings" not in kwargs
         assert "workload" not in kwargs
         assert kwargs["user"] is None
-
-
-_PERSON_JOIN_QUERY = "SELECT person.properties.email FROM posthog.ai_events"
-
-
-class TestQueryAiEventsPersonJoin(ClickhouseTestMixin, BaseTest):
-    @parameterized.expand(
-        [
-            ("query_ai_events", query_ai_events, _PERSON_JOIN_QUERY, [("user@example.com",)], False),
-            ("execute_hogql_query", execute_hogql_query, _PERSON_JOIN_QUERY, [("user@example.com",)], False),
-            (
-                "independent_persons_branch",
-                execute_hogql_query,
-                "SELECT properties.email, (SELECT count() FROM posthog.ai_events) FROM persons",
-                [("user@example.com", 1)],
-                True,
-            ),
-        ]
-    )
-    def test_person_materialized_columns_only_skipped_under_ai_events(
-        self, _name, run_query, query, expected_results, reads_materialized_column
-    ):
-        with materialized("person", "email"):
-            _create_person(distinct_ids=["person1"], team=self.team, properties={"email": "user@example.com"})
-            bulk_create_ai_events(
-                [
-                    {
-                        "event": "$ai_generation",
-                        "team": self.team,
-                        "distinct_id": "person1",
-                        "properties": {"$ai_trace_id": "trace-1"},
-                    }
-                ]
-            )
-
-            result = run_query(
-                query=parse_select(query),
-                placeholders={},
-                team=self.team,
-                query_type="TestQuery",
-            )
-
-        assert result.results == expected_results
-        assert ("pmat_email" in result.clickhouse) == reads_materialized_column
 
 
 class TestQueryAiEventsTypedProperties(ClickhouseTestMixin, BaseTest):

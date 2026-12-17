@@ -71,33 +71,22 @@ Gotchas:
 - A handful of sources raise while listing (GitHub needs configured repositories, for instance). The script records the error and moves on; it does not mean the source is broken.
 - `SQLSource` subclasses (Postgres, MySQL, BigQuery, Snowflake, MongoDB, Supabase, Redshift, MSSQL, ClickHouse, Neon, Convex) and file sources (Google Sheets, Custom) introspect user schemas and legitimately return nothing. Exclude them from the audit entirely; there is no fixed endpoint set to be missing.
 
-## Step 2: rank by production adoption, not alphabetically
+## Step 2: prioritize by active usage, not alphabetically
 
-A gap only matters in proportion to who hits it.
-Rank by distinct projects with a live connection of that source type, pulling the synced Postgres
-replicas in the internal dogfood project (US project 2), which cover both regions:
+A gap matters in proportion to who hits it.
+If you have access to a deployment's Postgres database, rank active sources by distinct teams with a live connection:
 
 ```sql
-SELECT source_type, count() AS connections, count(DISTINCT team_id) AS teams
-FROM (
-    SELECT source_type, team_id FROM postgres_posthog_externaldatasource WHERE deleted = false
-    UNION ALL
-    SELECT source_type, team_id FROM eu_postgres_posthog_externaldatasource WHERE deleted = false
-)
+SELECT source_type, count(*) AS connections, count(DISTINCT team_id) AS teams
+FROM posthog_externaldatasource
+WHERE deleted = false
 GROUP BY source_type
-ORDER BY teams DESC
+ORDER BY teams DESC;
 ```
-
-Confirm column names against `system.information_schema.columns` first; the replica schema drifts.
-See the `analyzing-insights-across-teams` skill for how these replicas are set up.
 
 Then join the ranking to the inventory table counts.
 The interesting signal is a **low table count with high adoption** — that is where a small amount of
 work reaches the most people.
-
-**Connection counts are internal operational data.**
-Use them to prioritize, but never write them into a committed doc, PR description, or commit message.
-This repo is public. Convert them to relative tiers before publishing anything.
 
 ## Step 3: diff against an authoritative vendor spec
 

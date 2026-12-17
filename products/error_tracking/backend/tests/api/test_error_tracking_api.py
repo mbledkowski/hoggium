@@ -86,8 +86,6 @@ from products.error_tracking.backend.tests.api.issue_summary_states import (
     summary_state,
 )
 
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, add_limited_team_tokens
-
 TEST_BUCKET = "test_storage_bucket-TestErrorTracking"
 
 EARLIER = datetime(2025, 1, 1, tzinfo=UTC)
@@ -238,17 +236,6 @@ SUMMARIZE_REFUSALS: list[tuple[str, Callable[..., object], int, str, str]] = [
         403,
         "setting_off",
         "authentication_error",
-    ),
-    (
-        "out_of_credits",
-        lambda test, _issue, _completions: add_limited_team_tokens(
-            QuotaResource.AI_CREDITS,
-            {test.team.api_token: int(datetime.now(UTC).timestamp()) + 3600},
-            QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
-        ),
-        402,
-        "out_of_credits",
-        "invalid_request",
     ),
     ("rate_limited", _drain_on_demand_budget, 429, "rate_limited", "throttled_error"),
     (

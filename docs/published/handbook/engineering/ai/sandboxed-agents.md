@@ -597,8 +597,7 @@ required — the sandbox has no TTY, and running phrocs under a pseudo-TTY makes
 memory until it is OOM-killed — and the detached start returns while the stack is still booting,
 so `hogli wait` is what blocks until every process reports ready.
 On a 16 GiB self-driving run the full stack takes about 12 GiB and leaves no room for tests,
-so the agent should start only the datastores unless the task needs the running app
-(see `docs/internal/cloud-task-sandbox.md`).
+so the agent should start only the datastores unless the task needs the running app.
 
 Provisioning also fires that helper detached as soon as the sandbox is up (best-effort, only on
 runs that booted the Hoggium-published `posthog-dev-stack` image itself — never a user-authored
@@ -892,7 +891,7 @@ No dedicated evidence tables, prompt archive, or dispatch receipts are required.
 
 To set up sandboxed agents for local development:
 
-1. Create a personal dev GitHub App (see the [Cloud runs setup guide](https://github.com/PostHog/posthog/blob/master/docs/internal/sandboxes-setup-guide.md#github-app) for details)
+1. Create a personal dev GitHub App (see `docs/internal/sandboxes-setup-guide.md` for details)
 2. Run `python manage.py setup_background_agents`
 3. Run `hogli start`
 
@@ -903,7 +902,7 @@ The setup command is idempotent and handles:
 - Enabling the `tasks` feature flag for all teams
 - Building the agent skills bundle
 
-For advanced setup options (Modal sandboxes, local agent packages, MCP), see the [Cloud runs setup guide](https://github.com/PostHog/posthog/blob/master/docs/internal/sandboxes-setup-guide.md).
+For advanced setup options (local agent packages, MCP), see `docs/internal/sandboxes-setup-guide.md`.
 
 **Tip:** Set `SANDBOX_REPO_MOUNT_MAP` to bind-mount local repositories into the Docker container and skip cloning from GitHub. Format: `SANDBOX_REPO_MOUNT_MAP=org/repo:/local/path` (e.g., `SANDBOX_REPO_MOUNT_MAP=PostHog/posthog:~/Developer/posthog`). This can significantly reduce sandbox startup time for large repos.
 

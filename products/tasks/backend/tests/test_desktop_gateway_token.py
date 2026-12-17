@@ -27,13 +27,9 @@ from products.tasks.backend.facade.model_listing_testing import serve_gateway_li
 from products.tasks.backend.logic.services.desktop_gateway_token import (
     DESKTOP_GATEWAY_MINTS,
     desktop_limit_tier,
-    posthog_code_billing_synced,
     posthog_code_plan,
-    posthog_code_trusted,
 )
 from products.tasks.backend.logic.services.gateway_model_pin import FREE_TIER_MODELS, gateway_pin, product_pin
-
-from ee.billing.billing_manager import OrganizationFundingStatus, PrepaidCreditState
 
 _VIEW = "products.tasks.backend.presentation.views.desktop_access"
 _POST = "products.tasks.backend.logic.services.desktop_gateway_token.requests.post"
@@ -401,13 +397,6 @@ class TestDesktopGatewayTokenMint(_GatewayTestBase):
             label: (1 if label == outcome else 0) for label in before
         }
 
-    @parameterized.expand([("configured", 900, 900), ("clamped", 5, 60)])
-    def test_the_mint_caches_the_funding_lookup_for_the_token_lifetime(self, _name, configured, expected) -> None:
-        with override_settings(DESKTOP_GATEWAY_TOKEN_TTL_SECONDS=configured):
-            self._mint()
-        self.mocks["access"].assert_called_once()
-        assert self.mocks["access"].call_args.kwargs == {"funding_cache_seconds": expected}
-
     @parameterized.expand([("valid", "350", "350", 0), ("invalid", "lots", "200", 1)])
     def test_the_default_cap_is_minted_and_only_an_invalid_one_is_reported(
         self, _name, configured, minted, reports
@@ -437,23 +426,6 @@ class TestDesktopGatewayTokenMint(_GatewayTestBase):
         assert response.status_code == status.HTTP_201_CREATED
         assert post.call_args.args[0] == "https://ai-gateway.us.posthog.com/v1/tokens"
         assert response.json()["gateway_url"] == "https://ai-gateway.us.posthog.com"
-
-    def test_a_second_mint_within_the_token_lifetime_skips_the_billing_call(self) -> None:
-        self.gates["access"].stop()
-        with (
-            patch("products.tasks.backend.access.get_feature_flag_or_none", return_value=False),
-            patch(
-                "products.tasks.backend.access._get_funding_status",
-                return_value=OrganizationFundingStatus(
-                    startup_program_label=None, prepaid_credit_state=PrepaidCreditState.NONE
-                ),
-            ) as funding,
-        ):
-            first, _ = self._mint()
-            second, _ = self._mint()
-        self.mocks["access"] = self.gates["access"].start()
-        assert (first.status_code, second.status_code) == (status.HTTP_201_CREATED, status.HTTP_201_CREATED)
-        funding.assert_called_once()
 
     def test_transport_failure_is_503(self) -> None:
         with patch(_POST, side_effect=requests.ReadTimeout("slow")):
@@ -544,94 +516,6 @@ class TestDesktopGatewayTokenMint(_GatewayTestBase):
         capture.assert_called_once()
 
 
-@time_machine.travel("2026-09-23T12:00:00Z", tick=False)
-class TestDesktopUsageEndpoint(_GatewayTestBase):
-    def _usage(self, limited_resources: dict | None = None):
-        with patch(
-            "ee.billing.quota_limiting.get_fresh_team_limited_resources",
-            side_effect=lambda _token: {
-                resource: (limited_resources or {}).get(resource.value, False)
-                for resource in __import__("ee.billing.quota_limiting", fromlist=["QuotaResource"]).QuotaResource
-            },
-        ):
-            return self._client().get(self._url("usage"))
-
-    def test_body_matches_the_legacy_contract_field_by_field(self) -> None:
-        self.organization.usage = {
-            "period": ["2026-09-01T00:00:00Z", "2026-10-01T00:00:00Z"],
-            "posthog_code_credits": {"usage": 1200, "todays_usage": 34, "limit": 5000},
-            "posthog_code_token_credits": {"usage": 900, "todays_usage": 0},
-            "sandbox_compute_credits": {"usage": 334.0},
-            "sandbox_compute_cpu_millicore_seconds": {"usage": 12.5},
-        }
-        self.organization.available_product_features = [
-            {"key": AvailableFeature.POSTHOG_CODE_USAGE, "name": "Hoggium Desktop usage billing"}
-        ]
-        self.organization.save()
-
-        response = self._usage()
-
-        assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "product": "posthog_code",
-            "user_id": self.user.id,
-            "burst": {
-                "used_percent": 0.0,
-                "resets_in_seconds": 86400,
-                "reset_at": "2026-09-24T12:00:00Z",
-                "exceeded": False,
-            },
-            "sustained": {
-                "used_percent": 0.0,
-                "resets_in_seconds": 2592000,
-                "reset_at": "2026-10-23T12:00:00Z",
-                "exceeded": False,
-            },
-            "ai_credits": {
-                "exhausted": False,
-                "used_usd": 12.34,
-                "limit_usd": 50.0,
-                "breakdown": {
-                    "token_credits": 900,
-                    "compute_credits": 334,
-                    # A fractional unit is not a count; legacy reports it as unknown.
-                    "cpu_millicore_seconds": None,
-                    "memory_mib_seconds": None,
-                },
-            },
-            "is_rate_limited": False,
-            "is_pro": False,
-            "code_usage_subscribed": True,
-            "billing_period_end": "2026-10-01T00:00:00Z",
-        }
-
-    def test_unsynced_org_reports_unknown_not_zero(self) -> None:
-        body = self._usage().json()
-        assert body["ai_credits"] == {"exhausted": False, "used_usd": None, "limit_usd": None, "breakdown": None}
-        assert body["billing_period_end"] is None
-        assert body["code_usage_subscribed"] is False
-
-    def test_exhausted_bucket_is_rate_limited(self) -> None:
-        body = self._usage({"posthog_code_credits": True}).json()
-        assert body["ai_credits"]["exhausted"] is True
-        assert body["is_rate_limited"] is True
-
-    def test_ai_credits_limit_does_not_leak_into_the_desktop_bucket(self) -> None:
-        body = self._usage({"ai_credits": True}).json()
-        assert body["ai_credits"]["exhausted"] is False
-        assert body["is_rate_limited"] is False
-
-    @parameterized.expand([("session", False), ("token", True)])
-    def test_deactivated_org_cannot_read_usage(self, _name: str, token_authenticated: bool) -> None:
-        self.organization.is_active = False
-        self.organization.save(update_fields=["is_active"])
-        client = self._client() if token_authenticated else self.client
-        with patch("ee.billing.quota_limiting.get_fresh_team_limited_resources", side_effect=AssertionError("unused")):
-            response = client.get(self._url("usage"))
-        assert response.status_code == status.HTTP_403_FORBIDDEN
-        assert response.json()["code"] == "organization_deactivated"
-
-
 class TestDesktopEndpointsRequireAuthentication(_GatewayTestBase):
     @parameterized.expand([("mint", "post", "gateway_token"), ("usage", "get", "usage")])
     def test_anonymous_request_is_refused(self, _name, method, path) -> None:
@@ -672,10 +556,10 @@ class TestDesktopLimitTier(APIBaseTest):
             ("exempt", {"tier": "exempt"}, "exempt"),
             ("power", {"tier": "power"}, "power"),
             ("json string", '{"tier": "power"}', "power"),
-            ("unknown tier", {"tier": "unlimited"}, "standard"),
+            ("unknown tier", {"tier": "unlimited"}, "provisional"),
             ("standard", {"tier": "standard"}, "standard"),
-            ("not json", "{oops", "standard"),
-            ("no payload", None, "standard"),
+            ("not json", "{oops", "provisional"),
+            ("no payload", None, "provisional"),
         ]
     )
     def test_override_payload(self, _name, payload, expected) -> None:
@@ -717,48 +601,8 @@ class TestDesktopLimitTier(APIBaseTest):
 
     def test_no_distinct_id_skips_the_flag(self) -> None:
         tier, flag = self._tier(payload={"tier": "exempt"}, distinct_id=None)
-        assert tier == "standard"
+        assert tier == "provisional"
         flag.assert_not_called()
-
-    @parameterized.expand(
-        [
-            ("no usage", None, False),
-            ("no period", {"posthog_code_credits": {"limit": 100}}, False),
-            ("no posthog_code entry", {"period": ["a", "b"]}, False),
-            (
-                "empty entry billing writes for an unbilled org",
-                {"period": ["a", "b"], "posthog_code_credits": {}},
-                False,
-            ),
-            ("synced with a limit", {"period": ["a", "b"], "posthog_code_credits": {"limit": 100}}, True),
-            ("synced unlimited", {"period": ["a", "b"], "posthog_code_credits": {"limit": None}}, True),
-            ("synced usage only", {"period": ["a", "b"], "posthog_code_credits": {"usage": 3}}, True),
-        ]
-    )
-    def test_billing_synced(self, _name, usage, expected) -> None:
-        self.organization.usage = usage
-        assert posthog_code_billing_synced(self.organization) is expected
-
-
-class TestPosthogCodeTrusted(APIBaseTest):
-    @parameterized.expand(
-        [
-            ("new org below 7", 2, {"events": 6}, False),
-            ("new org at 7", 2, {"events": 7}, True),
-            ("new org best score of any product", 2, {"recordings": 8, "events": 0}, True),
-            ("credit products score from a spend limit alone", 2, {"ai_credits": 7, "posthog_code_credits": 7}, False),
-            ("new org no score", 2, {}, False),
-            ("new org malformed score", 2, {"events": "9"}, False),
-            ("week-old org subscribed never paid", 10, {"posthog_code_credits": 3}, False),
-            ("month-old org subscribed never paid", 32, {"posthog_code_credits": 3, "events": 3}, False),
-            ("month-old org no score", 31, {}, False),
-            ("month-old org paying", 31, {"events": 7}, True),
-        ]
-    )
-    def test_age_and_trust(self, _name, age_days, scores, expected) -> None:
-        self.organization.created_at = timezone.now() - timedelta(days=age_days)
-        self.organization.customer_trust_scores = scores
-        assert posthog_code_trusted(self.organization) is expected
 
 
 class TestPosthogCodePlan(SimpleTestCase):

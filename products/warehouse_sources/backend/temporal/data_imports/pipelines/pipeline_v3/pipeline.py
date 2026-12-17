@@ -50,12 +50,11 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.common.e
     reset_rows_synced_if_needed,
     resets_table_before_extraction,
     resolve_primary_keys,
-    setup_row_tracking_with_billing_check,
     should_check_shutdown,
     update_incremental_field_values,
-    update_row_tracking_after_batch,
     validate_incremental_sync,
 )
+from products.warehouse_sources.backend.temporal.data_imports.pipelines.common.load import update_job_row_count
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.common.preemption import (
     PreemptionConfig,
     PreemptionDecision,
@@ -947,15 +946,6 @@ class PipelineV3(Generic[ResumableData]):
 
             await persist_primary_keys(self._schema, self._resource, self._is_incremental, self._logger)
 
-            await setup_row_tracking_with_billing_check(
-                self._job.team_id,
-                self._schema,
-                self._resource,
-                self._source,
-                self._logger,
-                billable=self._job.billable,
-            )
-
             py_table = None
             row_count = 0
             chunk_index = 0
@@ -1314,9 +1304,7 @@ class PipelineV3(Generic[ResumableData]):
         self._earliest_incremental_field_value = incremental_values.earliest_value
         await self._advance_handoff_checkpoint(pa_table)
 
-        await update_row_tracking_after_batch(
-            str(self._job.id), self._job.team_id, self._schema.id, tracked_rows, self._logger
-        )
+        await update_job_row_count(str(self._job.id), tracked_rows, self._logger)
 
     async def _stamp_full_run(self) -> None:
         """Record that this run took the full extraction path, for the fast-return valve.

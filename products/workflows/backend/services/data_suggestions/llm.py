@@ -2,30 +2,13 @@ import uuid
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, TypeVar
 
-from django.conf import settings
-
 import anthropic
 import structlog
-from langchain_core.callbacks import BaseCallbackHandler
-from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, ValidationError
 
 from posthog.exceptions_capture import capture_exception
+from posthog.llm.gateway_client import GatewayNotConfiguredError, build_anthropic_client
 from posthog.models import Team, User
-
-if settings.EE_AVAILABLE:
-    from ee.hogai.llm import MaxCallbackHandler, MaxChatAnthropic  # noqa: PLC0415 — ee/ is absent on a free install
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-else:
-    # Without the enterprise gateway and privacy configuration, do not send prompts.
-    MaxCallbackHandler = None
-    MaxChatAnthropic = None
-
-    def is_privacy_mode_enabled(_team: Team) -> bool:
-        # Only the enterprise app can read the setting. Unknown counts as on, so model-written cards stay hidden
-        # rather than be shown to an organization that may have refused them.
-        return True
-
 
 logger = structlog.get_logger(__name__)
 
@@ -47,47 +30,35 @@ def invoke_structured(
     human: str,
     excluded_values: frozenset[str],
     allowed_values: Mapping[str, Sequence[str]] | None = None,
-    analytics_client: Any = None,
 ) -> Schema | None:
-    """One Claude call that answers in `schema`, or None when this build has no model client, the call fails or
+    """One Claude call that answers in `schema`, or None when no AI gateway is configured, the call fails or
     the answer does not fit.
 
-    The generation goes to LLM analytics through `analytics_client`, failed calls included, so a bad rollout
-    shows up there with the model's input and output.
+    The call runs in privacy mode, so the gateway captures no prompt or output from it.
     """
-    if MaxChatAnthropic is None:
-        # A build without the enterprise app has no model to ask, so it answers before any prompt is sent.
+    try:
+        client = build_anthropic_client(
+            ai_product="workflows",
+            trace_id=f"workflows-{feature}-{uuid.uuid4()}",
+            properties={"ai_feature": feature, "team_id": str(team.id)},
+            distinct_id=str(user.distinct_id),
+            team_id=team.id,
+            privacy_mode=True,
+        )
+    except GatewayNotConfiguredError:
         logger.info("workflows.data_suggestions.llm_unavailable", team_id=team.id, feature=feature)
         return None
-    properties = {"ai_product": "workflows", "ai_feature": feature, "team_id": team.id}
-    callbacks: list[BaseCallbackHandler] = []
-    if analytics_client is not None:
-        callbacks.append(
-            MaxCallbackHandler(
-                analytics_client,
-                distinct_id=user.distinct_id,
-                trace_id=f"workflows-{feature}-{uuid.uuid4()}",
-                properties=properties,
-                privacy_mode=is_privacy_mode_enabled(team),
-            )
-        )
     try:
-        llm = MaxChatAnthropic(
+        response = client.messages.create(
             model=model,
-            user=user,
-            team=team,
-            # Hoggium covers these calls, so they do not count toward the customer's AI credits. The gateway still
-            # refuses them once the team has used up its credits.
-            billable=False,
-            inject_context=False,
-            streaming=False,
-            disable_streaming=True,
-            stream_usage=False,
             max_tokens=_MAX_OUTPUT_TOKENS,
-            # Current Claude models only think adaptively, and a forced tool call (langchain's structured output)
-            # does not work with thinking. The API's own JSON schema output does.
+            system=system,
+            messages=[{"role": "user", "content": human}],
+            # Current Claude models only think adaptively, and a forced tool call does not work with thinking.
+            # The API's own JSON schema output does.
             thinking={"type": "adaptive"},
-            model_kwargs={
+            timeout=_TIMEOUT_SECONDS,
+            extra_body={
                 "output_config": {
                     "effort": effort,
                     "format": {
@@ -96,12 +67,7 @@ def invoke_structured(
                     },
                 }
             },
-            default_request_timeout=_TIMEOUT_SECONDS,
-            # Retries would outlast the three minutes the frontend polls for, so a failed call fails the run.
-            max_retries=0,
-            posthog_properties=properties,
         )
-        response = llm.invoke([("system", system), ("human", human)], config=RunnableConfig(callbacks=callbacks))
         return schema.model_validate_json(_response_text(response.content))
     except ValidationError as error:
         # The error's input holds model output, which can carry project content, so only types and paths are logged.
@@ -174,10 +140,6 @@ def _restrict_strings(property_schema: dict[str, Any], values: list[str]) -> Non
             branch["enum"] = values
 
 
-def _response_text(content: str | list[Any]) -> str:
+def _response_text(content: Sequence[Any]) -> str:
     # With thinking on, the answer is the text blocks after the thinking blocks.
-    if isinstance(content, str):
-        return content
-    return "".join(
-        block.get("text", "") for block in content if isinstance(block, dict) and block.get("type") == "text"
-    )
+    return "".join(block.text for block in content if getattr(block, "type", "") == "text")

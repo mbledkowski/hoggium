@@ -4,8 +4,6 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, NoReturn, Optional
 
-from django.conf import settings
-
 import dagster
 from clickhouse_driver import Client
 from clickhouse_driver.errors import ErrorCodes
@@ -139,8 +137,7 @@ ONE_HOUR_IN_SECONDS = 60 * 60
 ONE_GB_IN_BYTES = 1024 * 1024 * 1024
 
 clickhouse_settings = {
-    # see this run which took around 2hrs 10min for 1 day https://posthog.dagster.plus/prod-us/runs/0ba8afaa-f3cc-4845-97c5-96731ec8231d?focusedTime=1762898705269&selection=sessions_v3_backfill&logs=step%3Asessions_v3_backfill
-    # so to give some margin, allow 4 hours per partition
+    # Allow 4 hours per partition to give margin for large backfills.
     "max_execution_time": MAX_PARTITIONS_PER_RUN * 4 * ONE_HOUR_IN_SECONDS,
     "max_memory_usage": 100 * ONE_GB_IN_BYTES,
     "distributed_aggregation_memory_efficient": "1",
@@ -312,7 +309,7 @@ def _do_backfill(
         f"(where='{where_clause}') "
         f"using commit {get_git_commit_short() or 'unknown'}"
     )
-    if debug_url := metabase_debug_query_url(context.run_id):
+    if debug_url := debug_query_url(context.run_id):
         context.log.info(f"Debug query: {debug_url}")
 
     cluster = get_cluster()
@@ -368,12 +365,7 @@ def _do_backfill(
     context.log.info(f"Successfully backfilled sessions_v3 for Dagster partitions {partition_range_str}")
 
 
-def metabase_debug_query_url(run_id: str) -> Optional[str]:
-    cloud_deployment = getattr(settings, "CLOUD_DEPLOYMENT", None)
-    if cloud_deployment == "US":
-        return f"https://metabase.prod-us.posthog.dev/question/1671-get-clickhouse-query-log-for-given-dagster-run-id?dagster_run_id={run_id}"
-    if cloud_deployment == "EU":
-        return f"https://metabase.prod-eu.posthog.dev/question/544-get-clickhouse-query-log-for-given-dagster-run-id?dagster_run_id={run_id}"
+def debug_query_url(run_id: str) -> Optional[str]:
     sql = f"""
 SELECT
     hostName() as host,
@@ -733,7 +725,7 @@ def _do_experimental_backfill(
         f"(where='{where_clause}', chunking={chunking.num_chunks} chunks on {chunking.description}, start_chunk={start_chunk}) "
         f"using commit {get_git_commit_short() or 'unknown'}"
     )
-    if debug_url := metabase_debug_query_url(context.run_id):
+    if debug_url := debug_query_url(context.run_id):
         context.log.info(f"Debug query: {debug_url}")
 
     kwargs = get_http_kwargs(workload=Workload.OFFLINE, team_id=None, readonly=False, ch_user=ClickHouseUser.DEFAULT)

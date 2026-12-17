@@ -451,10 +451,6 @@ def get_scoped_models() -> tuple[dict[str, set[str]], set[str], set[str], set[st
 
     organization_scoped_overrides = {
         "AITrainingConsent",  # Plain organization_id survives organization deletion.
-        # Billing alerts inherit scope through BillingAlertConfiguration; team is an execution context.
-        "BillingAlertConfiguration",
-        "BillingAlertEvaluationClaim",
-        "BillingAlertEvent",
     }
 
     for model in apps.get_models():

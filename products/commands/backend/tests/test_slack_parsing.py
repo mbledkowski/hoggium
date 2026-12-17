@@ -14,13 +14,13 @@ URL = "https://github.com/acme/widgets/pull/7"
 
 @parameterized.expand(
     [
-        ("options_then_url", f"review --deep {URL}", "review", "--deep"),
-        ("url_with_a_path", f"stamp {URL}/files", "stamp", ""),
+        ("options_then_url", f"qa --deep {URL}", "qa", "--deep"),
+        ("url_with_a_path", f"qa {URL}/files", "qa", ""),
         ("focus_text_after_url", f"qa {URL} the signup form", "qa", "the signup form"),
-        ("options_on_two_lines", f"review --deep\n--no-resolve {URL}", "review", "--deep --no-resolve"),
-        ("dashed_option", f"review \u2014deep {URL}", "review", "\u2014deep"),
-        ("url_first", f"{URL} review --deep", "review", "--deep"),
-        ("option_after_url", f"review {URL} --deep", "review", "--deep"),
+        ("options_on_two_lines", f"qa --deep\n--no-resolve {URL}", "qa", "--deep --no-resolve"),
+        ("dashed_option", f"qa \u2014deep {URL}", "qa", "\u2014deep"),
+        ("url_first", f"{URL} qa --deep", "qa", "--deep"),
+        ("option_after_url", f"qa {URL} --deep", "qa", "--deep"),
     ]
 )
 def test_reads_a_pull_request_command(_name: str, text: str, verb: str, argument: str) -> None:
@@ -31,11 +31,11 @@ def test_reads_a_pull_request_command(_name: str, text: str, verb: str, argument
 
 @parameterized.expand(
     [
-        ("text_before_url", f"review this {URL}"),
+        ("text_before_url", f"qa this {URL}"),
         ("url_alone", URL),
-        ("no_url", "review --deep"),
-        ("issue_url", "review https://github.com/acme/widgets/issues/7"),
-        ("other_host", "review https://gitlab.com/acme/widgets/pull/7"),
+        ("no_url", "qa --deep"),
+        ("issue_url", "qa https://github.com/acme/widgets/issues/7"),
+        ("other_host", "qa https://gitlab.com/acme/widgets/pull/7"),
         ("prose_first", f"please look at {URL}"),
         ("someone_else_mentioned_first", f"<@UALICE> qa {URL} the signup form"),
     ]

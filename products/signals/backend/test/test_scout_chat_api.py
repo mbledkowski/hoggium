@@ -14,7 +14,7 @@ from posthog.models.utils import generate_random_token_personal, hash_key_value
 
 from products.signals.backend.scout_chat import SCOUT_CHAT_TEMPLATES, ScoutChatTaskCreateSerializer
 from products.signals.backend.scout_harness.suggestions import ScoutSuggestionItem, persist_suggestion_batch
-from products.tasks.backend.logic.services.code_usage_gate import CodeUsageStatus
+from products.tasks.backend.logic.services.compute_quota import ORGANIZATION_DEACTIVATED_DENIAL_CODE
 from products.tasks.backend.models import Task, TaskRun
 
 
@@ -45,13 +45,9 @@ class TestScoutChatTaskAPI(APIBaseTest):
         self.assertEqual(run.state.get("pending_user_message"), prompt)
         mock_workflow.assert_called_once()
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
+    @patch("products.tasks.backend.logic.services.code_usage_gate.organization_deactivated", return_value=True)
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    def test_over_limit_team_gets_429_and_no_task(self, mock_workflow, mock_gate):
-        mock_gate.return_value = CodeUsageStatus(
-            is_rate_limited=True, limit_type="burst", reset_at="2026-06-09T00:00:00Z", is_pro=False
-        )
-
+    def test_deactivated_organization_gets_429_and_no_task(self, mock_workflow, _mock_deactivated):
         response = self.client.post(
             f"/api/projects/{self.team.id}/signals/scout/chat_tasks/",
             {"chat_type": "recent_signals"},
@@ -59,7 +55,7 @@ class TestScoutChatTaskAPI(APIBaseTest):
         )
 
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
+        self.assertEqual(response.json()["code"], ORGANIZATION_DEACTIVATED_DENIAL_CODE)
         self.assertFalse(Task.objects.filter(origin_product=Task.OriginProduct.SIGNALS_CHAT).exists())
         mock_workflow.assert_not_called()
 

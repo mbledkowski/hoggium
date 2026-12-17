@@ -9,7 +9,6 @@ from rest_framework.response import Response
 from rest_framework_dataclasses.serializers import DataclassSerializer
 
 from posthog.api.mixins import ValidatedRequest, validated_request
-from posthog.exceptions import QuotaLimitExceeded
 from posthog.rate_limit import (
     AEOKeywordReportBurstRateThrottle,
     AEOKeywordReportSustainedRateThrottle,
@@ -50,7 +49,6 @@ from products.aeo.backend.facade.contracts import (
     KeywordSuggestionJobNotFoundError,
     KeywordSuggestionRequest,
     ModifierEngineCount,
-    OutOfAICreditsError,
 )
 from products.aeo.backend.presentation.views import (
     BRANDED_PROMPT_HELP,
@@ -485,8 +483,6 @@ class AEOKeywordViewSet(_AEOFlagGateMixin, viewsets.GenericViewSet):
             )
         except KeywordLimitError as error:
             raise ValidationError(str(error))
-        except OutOfAICreditsError as error:
-            raise QuotaLimitExceeded(str(error))
         return Response(AEOKeywordSuggestionJobSerializer(job).data, status=status.HTTP_202_ACCEPTED)
 
     @validated_request(

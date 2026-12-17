@@ -43,7 +43,7 @@ export function QuillNewFeatureFlagMenu({
     rulesV2DisabledReason?: string | null
 }): JSX.Element {
     const { featureFlags } = useValues(enabledFeaturesLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setActiveGroup } = useActions(maxLogic({ panelId: SIDE_PANEL_PANEL_ID }))
     const { openSidePanel } = useActions(sidePanelLogic)
@@ -202,28 +202,30 @@ export function QuillNewFeatureFlagMenu({
                     <IconFlask />
                     Experiment
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                    data-attr="new-feature-flag-ai-menu-item"
-                    data-attr-flag-type="ai"
-                    description={
-                        aiChatBackendAvailable ? 'Not sure? Ask AI to do it for you' : AI_CHAT_UNAVAILABLE_REASON
-                    }
-                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
-                    onClick={() => {
-                        setActiveGroup(
-                            createSuggestionGroup(
-                                AI_TOOL_DEFINITION.name,
-                                React.createElement(IconWrench),
-                                AI_SUGGESTIONS
+                {aiChatRenderable && <DropdownMenuSeparator />}
+                {aiChatRenderable && (
+                    <DropdownMenuItem
+                        data-attr="new-feature-flag-ai-menu-item"
+                        data-attr-flag-type="ai"
+                        description={
+                            aiChatBackendAvailable ? 'Not sure? Ask AI to do it for you' : AI_CHAT_UNAVAILABLE_REASON
+                        }
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                        onClick={() => {
+                            setActiveGroup(
+                                createSuggestionGroup(
+                                    AI_TOOL_DEFINITION.name,
+                                    React.createElement(IconWrench),
+                                    AI_SUGGESTIONS
+                                )
                             )
-                        )
-                        openSidePanel(SidePanelTab.Max, 'Create a feature flag for ')
-                    }}
-                >
-                    <IconSparkles />
-                    Ask AI
-                </DropdownMenuItem>
+                            openSidePanel(SidePanelTab.Max, 'Create a feature flag for ')
+                        }}
+                    >
+                        <IconSparkles />
+                        Ask AI
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     )

@@ -65,7 +65,6 @@ NODE_WRAPPER_PEERS = (
 PYTHON_PINS = (
     ("pyproject.toml", "posthoganalytics", "uv.lock"),
     ("common/ingestion/acceptance_tests/requirements.txt", "posthoganalytics", None),
-    ("tools/infra-scripts/clitools/requirements.txt", "posthog", None),
 )
 
 # (manifest, TOML path to the dependency table, lockfile). The guard holds only the major.

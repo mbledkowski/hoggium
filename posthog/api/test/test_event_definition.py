@@ -401,7 +401,6 @@ class TestEventDefinitionAPI(APIBaseTest):
             # Postgres applies the stale cutoff with its own clock, which time_machine does not freeze, so every
             # dated fixture is stale and only the never-seen definition remains.
             ("exclude_stale", {"exclude_stale": "true"}, 1, False),
-            ("verified", {"verified": "true"}, 1, False),
             ("names", {"names": "installed_app,purchase"}, 2, False),
             ("tags", {"tags": '["billing"]'}, 2, False),
             ("posthog_events", {"event_type": "event_posthog"}, 1, False),
@@ -708,21 +707,6 @@ class TestEventDefinitionAPI(APIBaseTest):
         assert response.status_code == status.HTTP_200_OK
         assert [r["name"] for r in response.json()["results"]] == [r["name"] for r in baseline.json()["results"]]
 
-    @patch("posthog.settings.EE_AVAILABLE", True)
-    @patch("posthog.models.Organization.is_feature_available", return_value=True)
-    def test_update_event_definition_with_taxonomy_entitlement(self, *mocks):
-        event_definition = EventDefinition.objects.create(team=self.demo_team, name="test_event")
-
-        response = self.client.patch(
-            f"/api/projects/@current/event_definitions/{event_definition.id}",
-            {"verified": True},  # verified field only exists in enterprise serializer
-        )
-
-        assert response.status_code == status.HTTP_200_OK
-
-        # Verify the enterprise-only field was updated
-        assert response.json()["verified"]
-
     def test_create_event_definition_basic(self):
         """Test creating a basic event definition with just a name"""
         response = self.client.post(
@@ -749,7 +733,6 @@ class TestEventDefinitionAPI(APIBaseTest):
         detail = cast(dict[str, Any], activity_log.detail)
         assert detail["name"] == "my_custom_event"
 
-    @patch("posthog.api.event_definition.EE_AVAILABLE", False)
     def test_create_event_definition_rejects_enterprise_metadata_without_ee(self):
         response = self.client.post(
             "/api/projects/@current/event_definitions/",
@@ -851,9 +834,7 @@ class TestEventDefinitionAPI(APIBaseTest):
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {"primary_properties": {}}
 
-    @patch("posthog.settings.EE_AVAILABLE", True)
-    @patch("posthog.models.Organization.is_feature_available", return_value=True)
-    def test_update_event_definition_primary_property(self, *mocks):
+    def test_update_event_definition_primary_property(self):
         event_definition = EventDefinition.objects.create(team=self.demo_team, name="checkout_started")
 
         response = self.client.patch(
@@ -867,9 +848,7 @@ class TestEventDefinitionAPI(APIBaseTest):
         event_definition.refresh_from_db()
         assert event_definition.primary_property == "checkout_id"
 
-    @patch("posthog.settings.EE_AVAILABLE", True)
-    @patch("posthog.models.Organization.is_feature_available", return_value=True)
-    def test_clear_event_definition_primary_property(self, *mocks):
+    def test_clear_event_definition_primary_property(self):
         event_definition = EventDefinition.objects.create(
             team=self.demo_team, name="checkout_started", primary_property="checkout_id"
         )
@@ -1097,17 +1076,11 @@ class TestScoutEventDefinitionWrites(APIBaseTest):
 
 
 class TestCreateEventDefinitionsSql(SimpleTestCase):
-    @parameterized.expand([("enterprise", True), ("open source", False)])
-    def test_selects_columns_in_a_stable_order(self, _name: str, is_enterprise: bool):
-        sql = create_event_definitions_sql(EventDefinitionType.EVENT, is_enterprise=is_enterprise)
+    def test_selects_columns_in_a_stable_order(self):
+        sql = create_event_definitions_sql(EventDefinitionType.EVENT)
         select_clause = sql.split("SELECT ", 1)[1].split("FROM", 1)[0]
         columns = [column.strip() for column in select_clause.split(",")]
         assert columns == sorted(columns)
-
-    def test_joins_the_metadata_table_with_a_left_join(self):
-        sql = create_event_definitions_sql(EventDefinitionType.EVENT, is_enterprise=True)
-        assert "LEFT JOIN event_definitions_eventdefinitionmetadata" in sql
-        assert "FULL OUTER JOIN" not in sql
 
     def test_not_null_sort_keys_carry_no_nulls_clause(self):
         # `name ASC NULLS FIRST` cannot use the unique index, whose default order is NULLS LAST.

@@ -164,7 +164,21 @@ printf '%s\n' "$${ELAPSED}s"
             if "build" in svc and name not in app_services and name not in node_services
         )
         self.assertEqual(app_services, ["temporal-django-worker", "web", "worker"])
-        self.assertTrue(len(node_services) >= 7, node_services)
+        for name in (
+            "ingestion-analytics-processor",
+            "ingestion-heatmaps-processor",
+            "ingestion-clientwarnings-processor",
+        ):
+            self.assertIn(name, node_services)
+        for name in (
+            "ingestion-analytics-main-consumer",
+            "ingestion-analytics-historical-consumer",
+            "ingestion-analytics-overflow-consumer",
+            "ingestion-heatmaps-consumer",
+            "ingestion-clientwarnings-consumer",
+        ):
+            self.assertEqual(default_services[name]["image"], "hoggium-local/ingestion-consumer:local")
+            self.assertIn(name, local_only_buildable)
         self.assertIn("capture", local_only_buildable)
         self.assertIn("feature-flags", local_only_buildable)
         self.assertIn("livestream", local_only_buildable)
@@ -262,7 +276,14 @@ printf '%s\n' "$${ELAPSED}s"
                         self.assertNotIn("build", services[name], f"{name} must not build on bare compose")
                         self.assertEqual(services[name].get("pull_policy"), "missing")
                         self.assertEqual(services[name].get("image"), "ghcr.io/mbledkowski/hoggium:v1.2.3")
-                    for name in ("plugins", "ingestion-ai", "recording-api"):
+                    for name in (
+                        "plugins",
+                        "ingestion-ai",
+                        "recording-api",
+                        "ingestion-analytics-processor",
+                        "ingestion-heatmaps-processor",
+                        "ingestion-clientwarnings-processor",
+                    ):
                         self.assertNotIn("build", services[name], f"{name} must not build on bare compose")
                         self.assertEqual(services[name].get("pull_policy"), "missing")
                         self.assertEqual(services[name].get("image"), "ghcr.io/mbledkowski/hoggium-node:v1.2.3")

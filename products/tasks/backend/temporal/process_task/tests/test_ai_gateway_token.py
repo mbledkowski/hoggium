@@ -55,7 +55,6 @@ from products.tasks.backend.temporal.process_task.ai_gateway_token import (
     AI_CREDITS_BILLED_PRODUCTS,
     INTERACTIVE_MINTABLE_PRODUCTS,
     MINTABLE_PRODUCTS,
-    PRODUCT_CREDIT_BUCKET,
     SANDBOX_BOUND_MINTABLE_PRODUCTS,
     _team_credit_refusal,
     mint_refusal,
@@ -105,12 +104,6 @@ class TestResolveSandboxAiProduct:
     def test_mapping(self, origin_product, ai_stage, expected):
         assert resolve_sandbox_ai_product(origin_product, ai_stage) == expected
 
-    def test_review_hog_requires_the_server_stamped_internal_flag(self):
-        assert resolve_sandbox_ai_product("review_hog", "validation-c1", internal=True) == "review_hog"
-        assert resolve_sandbox_ai_product("review_hog", None, internal=True) == "review_hog"
-        assert resolve_sandbox_ai_product("review_hog", "validation-c1") == "posthog_code"
-        assert resolve_sandbox_ai_product("review_hog", None, internal=False) == "posthog_code"
-
     @pytest.mark.parametrize("origin_product", ["account_audit", "autoresearch"])
     def test_reserved_origin_requires_the_server_stamped_internal_flag(self, origin_product):
         assert resolve_sandbox_ai_product(origin_product, None, internal=True) == origin_product
@@ -124,7 +117,7 @@ class TestResolveSandboxAiProduct:
 
     def test_stage_does_not_split_non_signals_products(self):
         assert resolve_sandbox_ai_product("loop", "implementation") == "posthog_code"
-        assert resolve_sandbox_ai_product("review_hog", "implementation", internal=True) == "review_hog"
+        assert resolve_sandbox_ai_product("account_audit", "implementation", internal=True) == "account_audit"
 
     @pytest.mark.parametrize(
         "origin_product,ai_stage,billing_product,profile_billing_product,expected",
@@ -341,14 +334,14 @@ class TestMintScopedToken:
             else:
                 assert proxies["https"] == proxy
 
-    def test_review_hog_mint_carries_the_model_pin(self, mint_settings):
+    def test_workflows_mint_carries_the_model_pin(self, mint_settings):
         with patch("products.tasks.backend.temporal.process_task.ai_gateway_token.requests.post") as post:
             post.return_value = self._response(201, {"token": "phe_abc"})
-            assert mint_scoped_token(ai_product="review_hog", team_id=2) == "phe_abc"
+            assert mint_scoped_token(ai_product="workflows", team_id=2) == "phe_abc"
         body = post.call_args.kwargs["json"]
-        assert body["product"] == "review_hog"
-        assert body["allowed_models"] == product_pin("review_hog")
-        assert {"claude-haiku-4-5", "claude-opus-5-5", "gpt-6.1-terra"} <= set(body["allowed_models"])
+        assert body["product"] == "workflows"
+        assert body["allowed_models"] == product_pin("workflows")
+        assert {"claude-haiku-4-5", "claude-opus-5-5"} <= set(body["allowed_models"])
 
     def test_onboarding_mint_carries_the_legacy_model_pin(self, mint_settings):
         with patch("products.tasks.backend.temporal.process_task.ai_gateway_token.requests.post") as post:
@@ -615,15 +608,15 @@ class TestMintableGate:
                     ai_gateway_env_vars(team_id=123, origin_product=origin_product, internal=True)
                 mint.assert_not_called()
 
-    def test_routed_review_hog_mints(self, mint_settings):
-        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "review_hog"
+    def test_routed_account_audit_mints(self, mint_settings):
+        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "account_audit"
         with patch(
             "products.tasks.backend.temporal.process_task.utils.mint_scoped_token",
             return_value="phe_abc",
         ) as mint:
-            env = ai_gateway_env_vars(team_id=2, origin_product="review_hog", ai_stage="validation-c1", internal=True)
+            env = ai_gateway_env_vars(team_id=2, origin_product="account_audit", internal=True)
         assert env["AI_GATEWAY_TOKEN"] == "phe_abc"
-        mint.assert_called_once_with(**_mint_call("review_hog", team_id=2, user=None))
+        mint.assert_called_once_with(**_mint_call("account_audit", team_id=2, user=None))
 
     def test_routed_wizard_run_mints_onboarding(self, mint_settings):
         mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "onboarding"
@@ -637,14 +630,14 @@ class TestMintableGate:
         assert env["AI_GATEWAY_PRODUCT"] == "onboarding"
         mint.assert_called_once_with(**_mint_call("onboarding", team_id=2, user=None))
 
-    def test_non_internal_review_hog_does_not_mint(self, mint_settings):
-        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "review_hog"
+    def test_non_internal_account_audit_does_not_mint(self, mint_settings):
+        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "account_audit"
         # Resolves to posthog_code, which is unrouted here.
         with (
             patch("products.tasks.backend.temporal.process_task.utils.mint_scoped_token") as mint,
             pytest.raises(ProcessTaskFatalError, match="isn't configured"),
         ):
-            ai_gateway_env_vars(team_id=2, origin_product="review_hog", ai_stage="validation-c1", internal=False)
+            ai_gateway_env_vars(team_id=2, origin_product="account_audit", internal=False)
         mint.assert_not_called()
 
     @pytest.mark.parametrize("origin_product,ai_stage", sorted(INTERACTIVE_SIGNALS_AI_STAGE_BY_ORIGIN.items()))
@@ -1392,38 +1385,6 @@ class TestSlackAppMint:
         assert _task_has_stamped_slack_run(other, "slack", unstamped) is False
 
     @pytest.mark.django_db
-    @pytest.mark.ee
-    def test_quota_check_reads_the_team_token_and_bucket(self):
-        from ee.billing.quota_limiting import QuotaResource
-
-        organization = Organization.objects.create(name="Quota Org")
-        team = Team.objects.create(organization=organization, name="Quota Team")
-        ai_credits_limited = {QuotaResource.AI_CREDITS: True, QuotaResource.POSTHOG_CODE_CREDITS: False}
-        with patch(
-            "ee.billing.quota_limiting.get_fresh_team_limited_resources", return_value=ai_credits_limited
-        ) as quota:
-            assert _team_credit_refusal(team.id, "ai_credits") == "ai_credits_exhausted"
-            assert _team_credit_refusal(team.id + 10_000, "ai_credits") is None
-            assert _team_credit_refusal(team.id, "posthog_code_credits") is None
-        assert [lookup.args for lookup in quota.call_args_list] == [(team.api_token,), (team.api_token,)]
-
-    @pytest.mark.django_db
-    @pytest.mark.ee
-    def test_quota_check_ignores_a_stale_cached_limit(self):
-        from ee.billing.quota_limiting import QuotaResource
-
-        organization = Organization.objects.create(name="Just Paid Org")
-        team = Team.objects.create(organization=organization, name="Just Paid Team")
-        with (
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=True),
-            patch(
-                "ee.billing.quota_limiting.get_fresh_team_limited_resources",
-                return_value={QuotaResource.AI_CREDITS: False},
-            ),
-        ):
-            assert _team_credit_refusal(team.id, "ai_credits") is None
-
-    @pytest.mark.django_db
     def test_deactivated_org_refuses_before_the_bucket_is_read(self):
         organization = Organization.objects.create(name="Gone Org", is_active=False)
         team = Team.objects.create(organization=organization, name="Gone Team")
@@ -1473,21 +1434,6 @@ class TestMintRefusalScope:
         assert AI_CREDITS_BILLED_PRODUCTS == {"posthog_ai", "slack_app", "workflows"}
         assert AI_CREDITS_BILLED_PRODUCTS <= MINTABLE_PRODUCTS
 
-    @pytest.mark.ee
-    def test_product_credit_buckets_are_quota_resources(self):
-        from ee.billing.quota_limiting import QuotaResource
-
-        assert PRODUCT_CREDIT_BUCKET == {
-            "posthog_ai": "ai_credits",
-            "posthog_code": "posthog_code_credits",
-            "slack_app": "ai_credits",
-            "workflows": "ai_credits",
-        }
-        assert set(PRODUCT_CREDIT_BUCKET.values()) == {
-            QuotaResource.AI_CREDITS.value,
-            QuotaResource.POSTHOG_CODE_CREDITS.value,
-        }
-
     def test_posthog_code_refuses_on_its_own_bucket(self):
         with (
             patch(_POSTHOG_CODE_GATE, return_value=None),
@@ -1524,12 +1470,12 @@ class TestMintRefusalScope:
             == expected
         )
 
-    @pytest.mark.parametrize("product", ["workflows", "review_hog", "signals_scout"])
+    @pytest.mark.parametrize("product", ["workflows", "signals_scout"])
     def test_slack_provenance_gate_leaves_other_products_alone(self, product):
         with patch(_CREDIT_LOOKUP, return_value=None):
             assert mint_refusal(product, team_id=2, state=None, model=None, runtime="acp") is None
 
-    @pytest.mark.parametrize("product", ["workflows", "review_hog", "signals_scout", "posthog_ai"])
+    @pytest.mark.parametrize("product", ["workflows", "signals_scout", "posthog_ai"])
     def test_pi_runs_of_other_products_never_mint(self, product):
         assert mint_refusal(product, team_id=2, state=None, model=None, runtime="pi") == "pi_runtime"
 
@@ -1551,7 +1497,7 @@ class TestMintRefusalScope:
             == expected
         )
 
-    @pytest.mark.parametrize("product", ["posthog_ai", "workflows", "review_hog", "onboarding", "conversations"])
+    @pytest.mark.parametrize("product", ["posthog_ai", "workflows", "onboarding", "conversations"])
     def test_pinned_products_refuse_an_off_pin_model(self, product):
         refusal = mint_refusal(
             product,
@@ -1564,7 +1510,7 @@ class TestMintRefusalScope:
         )
         assert refusal == "model_outside_pin"
 
-    @pytest.mark.parametrize("product", ["posthog_ai", "workflows", "review_hog"])
+    @pytest.mark.parametrize("product", ["posthog_ai", "workflows"])
     def test_family_products_ask_for_a_retry_while_the_listing_is_unavailable(self, product):
         with serve_gateway_listing(()):
             refusal = mint_refusal(
@@ -1581,9 +1527,7 @@ class TestMintRefusalScope:
     def test_unpinned_products_take_any_model(self):
         assert mint_refusal("signals_scout", team_id=2, state=None, model="zai-org/glm-5.3", runtime="acp") is None
 
-    @pytest.mark.parametrize(
-        "product", ["review_hog", "signals_scout", "signals_implementation", "onboarding", "conversations"]
-    )
+    @pytest.mark.parametrize("product", ["signals_scout", "signals_implementation", "onboarding", "conversations"])
     def test_products_billed_elsewhere_skip_the_credit_check(self, product):
         with patch(_CREDIT_LOOKUP, return_value="ai_credits_exhausted") as quota:
             assert (
@@ -1903,9 +1847,9 @@ class TestPosthogCodeSandboxMint:
         assert post.call_args.kwargs["json"]["ttl_seconds"] == MAX_SANDBOX_TTL_SECONDS + 3600
 
     def test_env_product_caps_merge_onto_the_defaults(self, mint_settings):
-        mint_settings.SANDBOX_AI_GATEWAY_TOKEN_CAP_USD_PRODUCT_OVERRIDES = '{"posthog_ai": "90", "review_hog": "75"}'
-        caps = {product: token_cap_usd(2, product) for product in ("posthog_ai", "review_hog", "posthog_code")}
-        assert caps == {"posthog_ai": "90", "review_hog": "75", "posthog_code": "500"}
+        mint_settings.SANDBOX_AI_GATEWAY_TOKEN_CAP_USD_PRODUCT_OVERRIDES = '{"posthog_ai": "90", "workflows": "75"}'
+        caps = {product: token_cap_usd(2, product) for product in ("posthog_ai", "workflows", "posthog_code")}
+        assert caps == {"posthog_ai": "90", "workflows": "75", "posthog_code": "500"}
 
     @pytest.mark.parametrize(
         "raw",

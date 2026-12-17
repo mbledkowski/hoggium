@@ -190,10 +190,9 @@ class _Import:
                 stack.enter_context(patch(f"{module}.database_sync_to_async_pool", new=_passthrough_pool))
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "persist_primary_keys",
                 "handle_corrupted_delta_log",
-                "update_row_tracking_after_batch",
+                "update_job_row_count",
             ):
                 stack.enter_context(patch(f"{_PIPELINE}.{name}", new_callable=AsyncMock))
             stack.enter_context(patch(f"{_PIPELINE}.handle_reset_or_full_refresh", side_effect=reset_table))

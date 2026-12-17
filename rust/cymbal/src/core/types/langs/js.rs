@@ -217,7 +217,6 @@ impl From<(&RawJSFrame, SourceLocation<'_>, usize)> for Frame {
             // The `$async$` prefix is a Dart/Flutter compiler artifact that appears in
             // JavaScript source maps when Flutter code is compiled to JavaScript (web).
             // This branch normalizes such Flutter-to-JavaScript async function names.
-            // See internal context: https://posthog.slack.com/archives/C07AA937K9A/p1768415443965209
             ScopeLookupResult::NamedScope(name) => {
                 let scope_name = name.to_string();
                 let resolved = if name.starts_with("$async$") {

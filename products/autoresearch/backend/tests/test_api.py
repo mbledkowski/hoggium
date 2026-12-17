@@ -1038,16 +1038,8 @@ class TestAutoresearchPipelineAPI(TeamScopedTestMixin, APIBaseTest):
 
     # ──────────────────────────────────────── train action ────────────────────────────────────────
 
-    @parameterized.expand(
-        [
-            ("standard_organization", None, "none"),
-            ("startup_program_organization", "Startup", "none"),
-            ("prepaid_credits_organization", None, "active"),
-        ]
-    )
-    def test_start_training(self, _name: str, startup_program_label: str | None, prepaid_credit_state: str):
+    def test_start_training(self):
         pipeline = self._make_pipeline(iterations_per_run=8)
-        funding = MagicMock(startup_program_label=startup_program_label, prepaid_credit_state=prepaid_credit_state)
 
         # The run must not exist before the call: the endpoint rejects pipelines that
         # already have a live run, so the mock creates it the way run_training would.
@@ -1061,10 +1053,7 @@ class TestAutoresearchPipelineAPI(TeamScopedTestMixin, APIBaseTest):
                 kickoff_reason=kickoff_reason,
             )
 
-        with (
-            patch("ee.billing.billing_manager.BillingManager.get_funding_status", return_value=funding),
-            patch("products.autoresearch.backend.training.runner.run_training", side_effect=_fake_run_training),
-        ):
+        with patch("products.autoresearch.backend.training.runner.run_training", side_effect=_fake_run_training):
             resp = self.client.post(f"{self.base_url}/{pipeline.id}/train/")
 
         assert resp.status_code == status.HTTP_200_OK, resp.content

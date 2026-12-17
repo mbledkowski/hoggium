@@ -7,25 +7,6 @@
  * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
-export interface PatchedEnvironmentMappingUpdateApi {
-    /** ID of the Hoggium project that receives the Vercel production environment. */
-    production?: number
-    /** ID of the Hoggium project for the Vercel preview environment. Defaults to the production project. */
-    preview?: number
-    /** ID of the Hoggium project for the Vercel development environment. Defaults to the production project. */
-    development?: number
-}
-
-/**
- * * `vercel` - Vercel
- */
-export type OrganizationIntegrationKindEnumApi =
-    (typeof OrganizationIntegrationKindEnumApi)[keyof typeof OrganizationIntegrationKindEnumApi]
-
-export const OrganizationIntegrationKindEnumApi = {
-    Vercel: 'vercel',
-} as const
-
 /**
  * * `human` - Human
  * * `service_account` - Service account
@@ -97,20 +78,6 @@ export interface UserBasicApi {
     /** @nullable */
     readonly hedgehog_config: UserBasicApiHedgehogConfig
     role_at_organization?: RoleAtOrganizationEnumApi | BlankEnumApi | null
-}
-
-/**
- * Serializer for organization-level integrations.
- */
-export interface OrganizationIntegrationApi {
-    readonly id: string
-    readonly kind: OrganizationIntegrationKindEnumApi
-    /** @nullable */
-    readonly integration_id: string | null
-    readonly config: unknown
-    readonly created_at: string
-    readonly updated_at: string
-    readonly created_by: UserBasicApi
 }
 
 export interface RoleExternalReferenceApi {

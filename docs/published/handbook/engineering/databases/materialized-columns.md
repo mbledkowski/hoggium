@@ -4,7 +4,7 @@ sidebar: Handbook
 showTitle: true
 ---
 
-This document outlines what materialized columns in ClickHouse are, how we're making use of them and how to manage them on cloud.
+This document outlines what materialized columns in ClickHouse are and how they speed up property queries.
 
 ## Background
 
@@ -22,22 +22,9 @@ This is why we automatically materialize columns and have tooling for creating t
 
 Note that materialized columns also require backfilling the materialized columns to be effective - an operation best done on a weekend due to extra load it adds to the cluster.
 
-### Automatic materialization
-
-We have a cron-job which analyzes slow queries ran last week and tries to find properties that are used in these slow queries, materializing some of these. Code for this can be found in `ee/clickhouse/materialized_columns/analyze.py`
-
-Note that this cron can often be disabled due to cluster issues or ongoing data migrations.
-
-See [environment variables documentation](https://posthog.com/docs/self-host/configure/environment-variables) + instance settings for toggles which control this.
-
 ### Manual materialization via Dagster
 
-We use Dagster to materialize columns in production. The job is `create_materialized_column` in the `team-clickhouse` location.
-
-- **EU**: https://dagster.cloud/posthog/prod-eu/locations/team-clickhouse/jobs/create_materialized_column/playground
-- **US**: https://dagster.cloud/posthog/prod-us/locations/team-clickhouse/jobs/create_materialized_column/playground
-
-To materialize columns, go to the playground for the relevant region and configure the `create_materialized_columns_op` with the properties you want to materialize:
+You can materialize columns using the Dagster job `create_materialized_column`, configuring `create_materialized_columns_op` with the properties you want to materialize:
 
 ```yaml
 ops:

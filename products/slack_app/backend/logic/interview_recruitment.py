@@ -20,6 +20,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
+from django.conf import settings
 from django.http import HttpResponse
 from django.utils import timezone
 
@@ -138,8 +139,12 @@ def offer_frustration_invite(request: FrustrationInviteRequest) -> bool:
     )
     if thread_count < MIN_INTERACTIONS:
         return False
-    # Deferred like the other ee imports in this product, so ee stays off the import path of every caller.
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+    if settings.EE_AVAILABLE:
+        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
+        privacy_mode = is_privacy_mode_enabled(integration.team)
+    else:
+        privacy_mode = True
 
     if request.signal == "message" and not (
         request.unhappy
@@ -149,7 +154,7 @@ def offer_frustration_invite(request: FrustrationInviteRequest) -> bool:
             team_id=integration.team_id,
             distinct_id=request.posthog_user.distinct_id if request.posthog_user is not None else None,
             trace_id=request.trace_id,
-            privacy_mode=is_privacy_mode_enabled(integration.team),
+            privacy_mode=privacy_mode,
         )
     ):
         return False

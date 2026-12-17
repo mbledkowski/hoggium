@@ -21,7 +21,7 @@ commits, and checks paths are allowed, including fragment links. The host opens 
 without a confirmation dialog, but still requires a user click and applies its existing rate limit.
 Other GitHub paths and other external domains remain blocked.
 
-These APIs require the updated Desktop host and canvas builder. Republish older canvases after
+These APIs require the updated canvas host and builder. Republish older canvases after
 deployment to include the new runtime. An older artifact can have no `ph.navigate`; show an update
 message rather than silently creating a task with the space's default repository.
 Prefilled forms use a separate `compose-task` navigation intent so older hosts reject the request

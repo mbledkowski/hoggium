@@ -45,8 +45,8 @@ RUN --mount=type=cache,id=uv-llm-analytics,target=/root/.cache/uv \
     --mount=type=bind,source=tools/hogli,target=tools/hogli \
     # uv sync validates workspace membership even with --no-dev, so every
     # workspace member must be present in the build context. packages/owners-yaml is also a real install
-    # source here: owners-yaml is a runtime dependency (stamphog's digest reads owners.yaml
-    # through it, and posthog/urls.py imports that chain unconditionally), and --no-editable copies
+    # source here: owners-yaml is a runtime dependency (posthog/ownership
+    # imports it, and posthog/urls.py imports that chain unconditionally), and --no-editable copies
     # it into the venv so the image never depends on this bind mount's path surviving.
     --mount=type=bind,source=packages/owners-yaml,target=packages/owners-yaml \
     --mount=type=bind,source=packages/personhog-proto,target=packages/personhog-proto \

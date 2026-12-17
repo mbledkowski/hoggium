@@ -29,10 +29,10 @@ import {
 } from 'lib/ui/quill'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 import { cn } from 'lib/utils/css-classes'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { projectLogic } from 'scenes/projectLogic'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 
 import { AgentLogo, claudeLogo, cursorLogo, openaiLogo } from './AgentLogo'
@@ -326,9 +326,11 @@ export function AgentPromptButton({
     const [open, setOpen] = useState(defaultOpen)
     const { currentProjectId } = useValues(projectLogic)
     const { isCloudOrDev, mcpServerAvailable } = useValues(preflightLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const isAgentDisabled = (key: AgentPromptDestination): boolean => key === 'posthog-ai' && !aiChatBackendAvailable
-    const availableAgents = AGENTS.filter((agent) => !excludeAgentKeys?.includes(agent.key))
+    const availableAgents = AGENTS.filter(
+        (agent) => !excludeAgentKeys?.includes(agent.key) && (agent.key !== 'posthog-ai' || aiChatRenderable)
+    )
     // The Lemon menu renders its overlay directly, so it wires LemonMenu's arrow-key focus handling itself.
     const lemonKeyboard = useKeyboardNavigation<HTMLButtonElement>(
         (actions.length > 1 ? actions.length : 0) + availableAgents.length

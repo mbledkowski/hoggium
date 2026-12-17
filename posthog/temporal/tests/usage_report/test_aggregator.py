@@ -23,7 +23,6 @@ from posthog.tasks.usage_report import (
     UsageReportCounters,
     iter_reports_with_usage_counter_metadata,
 )
-from posthog.temporal.tests.usage_report.test_aggregate_activity import _instance_metadata
 from posthog.temporal.usage_report.aggregator import (
     add_pre_ai_overage_bytes_patch_defaults,
     add_pre_business_knowledge_usage_patch_defaults,
@@ -67,6 +66,29 @@ def _ctx(run_id: str = "abc", report_completeness: ReportCompleteness = "partial
         period_end=datetime(2026, 5, 4, 23, 59, 59, 999999, tzinfo=UTC),
         date_str="2026-05-04",
         report_completeness=report_completeness,
+    )
+
+
+def _instance_metadata() -> InstanceMetadata:
+    return InstanceMetadata(
+        deployment_infrastructure="test",
+        realm="cloud",
+        period={
+            "start_inclusive": "2026-05-04T00:00:00+00:00",
+            "end_inclusive": "2026-05-04T23:59:59.999999+00:00",
+        },
+        site_url="https://us.posthog.com",
+        product="cloud",
+        helm=None,
+        clickhouse_version=None,
+        users_who_logged_in=None,
+        users_who_logged_in_count=None,
+        users_who_signed_up=None,
+        users_who_signed_up_count=None,
+        table_sizes=None,
+        plugins_installed=None,
+        plugins_enabled=None,
+        instance_tag="test-tag",
     )
 
 

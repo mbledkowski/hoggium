@@ -19,7 +19,7 @@ The Django caller also caps the requests in flight across the region with the `T
 
 ### Query tags
 
-Every statement carries `/* service='personhog-replica', operation='<name>' */` in front, the SQLCommenter shape both pganalyze and pgcollector parse, so load and latency can be cut by code path.
+Every statement carries `/* service='personhog-replica', operation='<name>' */` in front, so load and latency can be cut by code path.
 Compile-time checked queries write the tag at the start of the SQL literal; statements built at runtime wrap their SQL in `personhog_common::query_tag!("<name>", sql)`.
 The operation is the storage method's name:
 
@@ -28,7 +28,6 @@ The operation is the storage method's name:
 - A `SET` statement is named after its setting, for example `lock_timeout`.
 
 A unit test in `src/storage/postgres/mod.rs` fails when a `.sqlx` entry lacks the tag.
-See `rust/pgcollector/docs/query-tags.md` for the key vocabulary.
 
 ### Follower mode
 

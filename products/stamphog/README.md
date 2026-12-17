@@ -363,4 +363,3 @@ Details and invariants: [AGENTS.md](AGENTS.md).
 - [AGENTS.md](AGENTS.md) - the invariants that keep approvals and the sandbox sound.
 - [`packages/pr-approval-agent/README.md`](packages/pr-approval-agent/README.md) - the engine: gates, tiers, policy file formats, evidence bundle.
 - [`docs/digest.md`](docs/digest.md) - the digest design note.
-- [`.stamphog/README.md`](../../.stamphog/README.md) - what the Hoggium monorepo itself configures.

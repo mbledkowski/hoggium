@@ -33,9 +33,9 @@ const ICON_TAB_BUTTON = {
     className: cn(PRESSED_CLASS, 'text-muted-foreground hover:text-foreground'),
 } as const
 
-export function TodayTopBarPanelTab({ tab }: { tab: SidePanelTab }): JSX.Element {
+export function TodayTopBarPanelTab({ tab }: { tab: SidePanelTab }): JSX.Element | null {
     const { activeTab, docked, floatingOpen, launcherHintVisible } = useValues(todayContextPanelLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { togglePanelTab, hideLauncherHint } = useActions(todayContextPanelLogic)
     const { unreadCount } = useValues(sidePanelNotificationsLogic)
     const { commentCount } = useValues(sidePanelDiscussionLogic)
@@ -43,6 +43,10 @@ export function TodayTopBarPanelTab({ tab }: { tab: SidePanelTab }): JSX.Element
     const [hovered, setHovered] = useState(false)
     const isAi = tab === SidePanelTab.Max
     const aiUnavailable = isAi && !aiChatBackendAvailable
+    // Production builds omit the unavailable Hoggium AI tab; development builds keep it disabled.
+    if (isAi && !aiChatRenderable) {
+        return null
+    }
     const launcherHint = isAi && launcherHintVisible && aiChatBackendAvailable
 
     const { label: tabLabel } = SIDE_PANEL_TABS[tab]

@@ -227,7 +227,7 @@ class TestHogFunctionAPIWithoutAvailableFeature(ClickhouseTestMixin, APIBaseTest
         )
         self.assertEqual(delete_response.status_code, status.HTTP_200_OK, delete_response.json())
 
-    @parameterized.expand([("$billing_alert_firing",), ("$logs_alert_incident_closed",), ("$metrics_alert_broken",)])
+    @parameterized.expand([("$example_alert_firing",), ("$logs_alert_incident_closed",), ("$metrics_alert_broken",)])
     def test_generic_api_cannot_subscribe_to_managed_alert_events(self, event_id):
         response = self.client.post(
             f"/api/projects/{self.team.id}/hog_functions/",
@@ -376,7 +376,7 @@ class TestHogFunctionAPIWithoutAvailableFeature(ClickhouseTestMixin, APIBaseTest
         self.assertFalse(managed.deleted)
         self.assertEqual({key: (managed.filters or {})[key] for key in ("events", "properties")}, _alert_filters())
 
-    @parameterized.expand([("$billing_alert_firing",), ("$replay_vision_alert_match",)])
+    @parameterized.expand([("$example_alert_firing",), ("$replay_vision_alert_match",)])
     def test_generic_api_cannot_edit_another_alert_products_destination(self, event_id):
         managed = self._create_internal_destination(_alert_filters(event_id))
 

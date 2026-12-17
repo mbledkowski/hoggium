@@ -16,7 +16,6 @@ from posthog.temporal.schedule import (
     cleanup_non_cloud_ai_observability_schedules,
     cleanup_replay_count_metrics_schedule,
     cleanup_retired_evaluation_clustering_schedules,
-    cleanup_retired_ingestion_acceptance_test_turbo_schedule,
     create_wa_digest_notification_schedule,
     create_wa_weekly_digest_schedule,
     schedules,
@@ -99,7 +98,6 @@ async def test_cleanup_non_cloud_ai_observability_schedules(cloud_deployment, de
             cleanup_retired_evaluation_clustering_schedules,
             {"llma-evaluation-sampler-schedule", "llma-evaluation-clustering-coordinator-schedule"},
         ),
-        (cleanup_retired_ingestion_acceptance_test_turbo_schedule, {"ingestion-acceptance-test-turbo-schedule"}),
     ],
 )
 async def test_retired_schedules_are_removed(

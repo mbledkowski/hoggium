@@ -22,12 +22,6 @@ Dagster is an open-source data orchestration tool designed to help you define an
 
 Each individual product can also define their own DAGs on `products/<product>/dags`. They will be instantiated into a location in here. We'll eventually move all of the individual DAGs from this folder to inside one of the products but that's WIP.
 
-### Cloud access for posthog employees
-
-Production Dagster runs on Dagster+ at https://posthog.dagster.cloud, with one deployment per region: https://posthog.dagster.cloud/prod-us and https://posthog.dagster.cloud/prod-eu.
-
-Ask someone on the #team-infrastructure or #team-clickhouse to add you to Dagster+. You might also want to join the #dagster-posthog slack channel.
-
 ### Adding a New Team
 
 To set up a new team with their own Dagster definitions and Slack alerts, follow these steps:

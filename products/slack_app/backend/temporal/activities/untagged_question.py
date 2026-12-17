@@ -8,6 +8,7 @@ information. A missed message costs the author one @Hoggium, which they can stil
 A message that tags another app is that app's to answer, so it never reaches the model.
 """
 
+from django.conf import settings
 from django.core.cache import cache
 
 import structlog
@@ -201,8 +202,12 @@ def classify_untagged_question_activity(inputs: PostHogCodeSlackMentionWorkflowI
     if user is None:
         return False
 
-    # Deferred like the other ee imports in this product, so ee stays off the import path of every caller.
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+    if settings.EE_AVAILABLE:
+        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
+        privacy_mode = is_privacy_mode_enabled(integration.team)
+    else:
+        privacy_mode = True
 
     slack = SlackIntegration(integration)
     user_info = memoized_slack_user_info(slack, integration)
@@ -226,7 +231,7 @@ def classify_untagged_question_activity(inputs: PostHogCodeSlackMentionWorkflowI
             distinct_id=user.distinct_id,
             trace_id=_thread_trace_id(inputs.slack_team_id, inputs.event.get("ts")),
             task_instructions=instructions,
-            privacy_mode=is_privacy_mode_enabled(integration.team),
+            privacy_mode=privacy_mode,
         )
     except SystemOneNotConfigured:
         logger.info("slack_app_untagged_question_system_one_not_configured")

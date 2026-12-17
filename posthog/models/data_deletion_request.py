@@ -1140,8 +1140,6 @@ def discover_affected_mat_columns(properties: list[str], table_column: str, tabl
     from posthog.clickhouse.client import sync_execute
     from posthog.clickhouse.client.connection import ClickHouseUser
 
-    from ee.clickhouse.materialized_columns.columns import MaterializedColumnDetails
-
     rows = sync_execute(
         """
         SELECT name, comment, type LIKE 'Nullable(%%)'
@@ -1156,10 +1154,10 @@ def discover_affected_mat_columns(properties: list[str], table_column: str, tabl
         ch_user=ClickHouseUser.META,
     )
     target = set(properties)
+    prefix = f"column_materializer::{table_column}::"
     result: list[tuple[str, bool]] = []
     for name, comment, is_nullable in rows:
-        details = MaterializedColumnDetails.from_column_comment(comment)
-        if details.table_column == table_column and details.property_name in target:
+        if comment.startswith(prefix) and comment[len(prefix) :] in target:
             result.append((name, bool(is_nullable)))
     return result
 

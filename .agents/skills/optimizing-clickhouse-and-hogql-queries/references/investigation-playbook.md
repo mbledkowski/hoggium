@@ -5,8 +5,7 @@ This is the deep-dive behind the main skill's [Step 2 (smells)](../SKILL.md) and
 explain _why_ it is slow before you reach for a fix. Where Step 2 scans the SQL for known-bad shapes,
 this reference works the other way round, from the runtime cost back to the cause.
 
-It is written for a query you pulled from production (via `/querying-production-databases` against
-`posthog.query_log_archive`, since the slowest real example beats a synthesized one), but the reasoning
+It is written for a slow query pulled from `system.query_log`, since the slowest real example beats a synthesized one, and the reasoning
 applies to any slow query. You do not need certainty: a concrete, falsifiable hypothesis ("the sort key
 is function-wrapped, so the date filter can't prune granules") is what drives the next step. Always state
 one, then test it.
@@ -169,13 +168,12 @@ Signals to read off the plan:
 
 ## Codebase map (in `../posthog` or the public repo)
 
-| Path                                            | What it explains                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `posthog/hogql/printer/base.py`                 | HogQL → SQL; the materialization decision tree (`mat_*` → `dmat_*` → property groups → JSONExtract fallback) |
-| `posthog/hogql/transforms/property_types.py`    | Whether a property access uses a materialized column or JSON extraction                                      |
-| `posthog/hogql/property.py`                     | How property filters become AST (person properties → `["person","properties"]` chain)                        |
-| `posthog/hogql/database/schema/events.py`       | Events table schema; lazy joins to person, pdi, sessions, groups                                             |
-| `posthog/hogql/database/database.py`            | Person-on-events mode: how `person_id` resolves via overrides vs pdi2                                        |
-| `products/experiments/backend/hogql_queries/`   | How experiment queries build exposure CTEs and resolve persons                                               |
-| `ee/clickhouse/materialized_columns/analyze.py` | Auto-materialization logic (properties in 10+ slow queries reading >20GB or >5M rows)                        |
-| `posthog/clickhouse/query_tagging.py`           | The `QueryTags` model behind the `lc_*` columns                                                              |
+| Path                                          | What it explains                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `posthog/hogql/printer/base.py`               | HogQL → SQL; the materialization decision tree (`mat_*` → `dmat_*` → property groups → JSONExtract fallback) |
+| `posthog/hogql/transforms/property_types.py`  | Whether a property access uses a materialized column or JSON extraction                                      |
+| `posthog/hogql/property.py`                   | How property filters become AST (person properties → `["person","properties"]` chain)                        |
+| `posthog/hogql/database/schema/events.py`     | Events table schema; lazy joins to person, pdi, sessions, groups                                             |
+| `posthog/hogql/database/database.py`          | Person-on-events mode: how `person_id` resolves via overrides vs pdi2                                        |
+| `products/experiments/backend/hogql_queries/` | How experiment queries build exposure CTEs and resolve persons                                               |
+| `posthog/clickhouse/query_tagging.py`         | The `QueryTags` model behind the `lc_*` columns                                                              |

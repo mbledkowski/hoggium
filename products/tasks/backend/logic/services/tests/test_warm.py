@@ -9,7 +9,6 @@ from django.utils import timezone
 from parameterized import parameterized
 from rest_framework.exceptions import PermissionDenied, Throttled
 
-from posthog.exceptions import QuotaLimitExceeded
 from posthog.models.team import Team
 from posthog.temporal.oauth import PosthogMcpScopes
 
@@ -107,7 +106,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
         with (
             patch.dict("products.tasks.backend.facade.profiles._profiles", profiles),
             patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.captureOnCommitCallbacks(execute=True),
         ):
             result = warm_task_run(
@@ -144,7 +142,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
 
         with (
             patch.dict("products.tasks.backend.facade.profiles._profiles", {profile.key: profile}),
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.assertRaises(PermissionDenied),
         ):
             SandboxWarmer(task, user=self.user).warm(posthog_mcp_scopes="full")
@@ -160,7 +157,7 @@ class TestSandboxWarmerWarm(APIBaseTest):
             mode="interactive",
             extra_state={"await_user_message": True, "pending_dispatch": {"posthog_mcp_scopes": existing_scopes}},
         )
-        with patch(f"{WARM}.is_team_limited", return_value=False), self.assertRaises(WarmSourceChanged):
+        with self.assertRaises(WarmSourceChanged):
             SandboxWarmer(task, user=self.user).warm(posthog_mcp_scopes=requested_scopes)
 
         assert task.runs.count() == 1
@@ -174,7 +171,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
 
         with (
             patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.captureOnCommitCallbacks(execute=True),
         ):
             result = SandboxWarmer(task, user=self.user).warm()
@@ -200,7 +196,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
 
         with (
             patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.captureOnCommitCallbacks(execute=True),
         ):
             result = SandboxWarmer(task, user=self.user).warm()
@@ -225,7 +220,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
 
         with (
             patch(f"{WARM}.execute_task_processing_workflow"),
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.captureOnCommitCallbacks(execute=True),
         ):
             first = SandboxWarmer(task, user=self.user).warm(
@@ -255,7 +249,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
         task = self._task()
         with (
             patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=False),
             patch("products.tasks.backend.models.settings.TEST", False),
         ):
             result = SandboxWarmer(task, user=self.user).warm()
@@ -264,26 +257,11 @@ class TestSandboxWarmerWarm(APIBaseTest):
         assert result.just_created is True
         assert task.runs.count() == 1
 
-    @parameterized.expand(
-        [
-            ("over_quota", PostHogAIAccessDecision.GRANDFATHERED, True, QuotaLimitExceeded),
-            ("posthog_ai_denied", PostHogAIAccessDecision.BETA_OFF, False, PermissionDenied),
-        ]
-    )
-    def test_refused_warm_creates_no_run(
-        self,
-        _name: str,
-        access: PostHogAIAccessDecision,
-        over_quota: bool,
-        expected_error: type[Exception],
-    ):
-        self.posthog_ai_access = access
+    def test_refused_warm_creates_no_run(self):
+        self.posthog_ai_access = PostHogAIAccessDecision.BETA_OFF
         task = self._task()
-        with (
-            patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=over_quota),
-        ):
-            with self.assertRaises(expected_error):
+        with patch(f"{WARM}.execute_task_processing_workflow") as m_workflow:
+            with self.assertRaises(PermissionDenied):
                 SandboxWarmer(task, user=self.user).warm()
 
         assert task.runs.count() == 0
@@ -313,7 +291,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
         task = self._task()
         with (
             patch(f"{WARM}.execute_task_processing_workflow") as m_workflow,
-            patch(f"{WARM}.is_team_limited", return_value=False),
         ):
             with self.assertRaises(Throttled):
                 SandboxWarmer(task, user=self.user).warm()
@@ -380,7 +357,6 @@ class TestSandboxWarmerWarm(APIBaseTest):
         task = self._task(origin=task_origin or Task.OriginProduct.POSTHOG_AI)
         with (
             patch(f"{WARM}.execute_task_processing_workflow"),
-            patch(f"{WARM}.is_team_limited", return_value=False),
             self.captureOnCommitCallbacks(execute=True),
         ):
             if throttled:
@@ -628,7 +604,6 @@ class TestSandboxWarmerProfilePolicy(APIBaseTest):
                 "profile_without_warm_denies_a_warmable_origin",
                 Task.OriginProduct.POSTHOG_AI,
                 None,
-                False,
                 True,
                 PermissionDenied,
             ),
@@ -636,23 +611,13 @@ class TestSandboxWarmerProfilePolicy(APIBaseTest):
                 "profile_warm_allows_an_origin_the_registry_denies",
                 Task.OriginProduct.ERROR_TRACKING,
                 WarmPolicy(quota=WarmQuota.AI_CREDITS, per_user_cap=2, per_org_cap=10, feature_flag=None),
-                False,
                 True,
                 None,
             ),
             (
-                "profile_ai_credits_quota_blocks_a_limited_team",
-                Task.OriginProduct.ERROR_TRACKING,
-                WarmPolicy(quota=WarmQuota.AI_CREDITS, per_user_cap=2, per_org_cap=10, feature_flag=None),
-                True,
-                True,
-                QuotaLimitExceeded,
-            ),
-            (
-                "profile_without_a_quota_ignores_the_credit_limit",
+                "profile_without_a_quota_allows_the_origin",
                 Task.OriginProduct.POSTHOG_AI,
                 WarmPolicy(quota=WarmQuota.NONE, per_user_cap=2, per_org_cap=10, feature_flag=None),
-                True,
                 True,
                 None,
             ),
@@ -661,27 +626,15 @@ class TestSandboxWarmerProfilePolicy(APIBaseTest):
                 Task.OriginProduct.POSTHOG_AI,
                 WarmPolicy(quota=WarmQuota.POSTHOG_AI, per_user_cap=2, per_org_cap=10, feature_flag=None),
                 False,
-                False,
                 PermissionDenied,
-            ),
-            (
-                "profile_posthog_ai_quota_still_checks_credits",
-                Task.OriginProduct.POSTHOG_AI,
-                WarmPolicy(quota=WarmQuota.POSTHOG_AI, per_user_cap=2, per_org_cap=10, feature_flag=None),
-                True,
-                True,
-                QuotaLimitExceeded,
             ),
         ]
     )
-    def test_enforce_quota_follows_the_profile(self, _name, origin, warm, team_limited, access_allowed, expected_error):
+    def test_enforce_quota_follows_the_profile(self, _name, origin, warm, access_allowed, expected_error):
         profile = self._profile(origin, warm)
         access = MagicMock(allowed=access_allowed)
 
-        with (
-            patch(f"{WARM}.is_team_limited", return_value=team_limited),
-            patch(f"{WARM}.get_posthog_ai_access_decision", return_value=access),
-        ):
+        with patch(f"{WARM}.get_posthog_ai_access_decision", return_value=access):
             if expected_error is None:
                 SandboxWarmer.enforce_quota(origin, self.team, self.user, profile=profile)
             else:

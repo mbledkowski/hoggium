@@ -1,7 +1,0 @@
-# This fork has no team-specific reviewers. Keep CODEOWNERS comment-only: a
-# path->team entry naming an upstream or internal team makes GitHub request
-# reviews that nobody here can give, and can block a merge indefinitely.
-
-# Do not reintroduce entries for paths or teams that do not exist in this
-# repository. Branch protection and required checks are configured per
-# repository, not here.

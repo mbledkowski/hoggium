@@ -11,21 +11,20 @@ Do not treat this set as a substitute for the source code, binding rule guides, 
 When two sources disagree, follow the higher authority:
 
 1. **Source code, configs, and invariant tests**: code always wins over documentation.
-2. **Root [AGENTS.md](../../AGENTS.md) and nested `AGENTS.md` files**: a directory's own `AGENTS.md` wins inside that subtree (for example, `posthog/temporal/AGENTS.md`, `rust/AGENTS.md`, `frontend/src/AGENTS.md`, `products/*/AGENTS.md`).
+2. **[`.agents/AGENTS.md`](../AGENTS.md) and nested `AGENTS.md` files**: a directory's own `AGENTS.md` wins inside that subtree (for example, `posthog/temporal/AGENTS.md`, `rust/AGENTS.md`, `frontend/src/AGENTS.md`, `products/*/AGENTS.md`).
 3. **Binding topic guides under `.agents/`**: open every guide whose area your diff touches before you edit or review.
-4. **Skills under `.agents/skills/`**: invoke the matching skill first when its trigger fires (mandatory triggers live in [AGENTS.md](../../AGENTS.md)).
+4. **Skills under `.agents/skills/`**: invoke the matching skill first when its trigger fires (mandatory triggers live in [AGENTS.md](../AGENTS.md)).
 5. **This documentation set (`.agents/docs/`)**: operational map and recipes derived from code.
 
 ### Binding topic guides
 
-| Guide                                                        | Read before you write or review                                                                                                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [../architecture.md](../architecture.md)                     | App or dev-stack code in any language: entrypoints, `team_id` scoping, personhog, transactions, API schemas, async work, egress, storage, Django settings, Django admin, LLM gateway |
-| [../code-style.md](../code-style.md)                         | Python, frontend components, kea logics, UI library choice (LemonUI vs quill), comments, tests, Markdown                                                                             |
-| [../security.md](../security.md)                             | Auth, secrets, encryption/signing, service-to-service calls, raw SQL, HogQL strings, external origins, CSP inline scripts, security fixes or reviews                                 |
-| [../ci.md](../ci.md)                                         | GitHub Actions workflows, `.nvmrc`, publish jobs, event ingestion tests, new-events-schema targets, flaky CI                                                                         |
-| [../feature-usage-tracking.md](../feature-usage-tracking.md) | User-facing actions, menu items, scenes, or feature removals                                                                                                                         |
-| [../agent-automation.md](../agent-automation.md)             | Automating conventions, hooks, `.claude/settings.json`, `lint-staged`, pre-commit checks                                                                                             |
+| Guide                                            | Read before you write or review                                                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [../architecture.md](../architecture.md)         | App or dev-stack code in any language: entrypoints, `team_id` scoping, personhog, transactions, API schemas, async work, egress, storage, Django settings, Django admin, LLM gateway |
+| [../code-style.md](../code-style.md)             | Python, frontend components, kea logics, UI library choice (LemonUI vs quill), comments, tests, Markdown                                                                             |
+| [../security.md](../security.md)                 | Auth, secrets, encryption/signing, service-to-service calls, raw SQL, HogQL strings, external origins, CSP inline scripts, security fixes or reviews                                 |
+| [../ci.md](../ci.md)                             | GitHub Actions workflows, `.nvmrc`, publish jobs, event ingestion tests, new-events-schema targets, flaky CI                                                                         |
+| [../agent-automation.md](../agent-automation.md) | Automating conventions, agent environment setup, `lint-staged`, pre-commit checks                                                                                                    |
 
 ## Fork identity
 
@@ -36,10 +35,8 @@ Key fork invariants:
 
 - **No `ee/` directory**: the enterprise package does not exist in this repository.
   Do not create files under `ee/`.
-  `.github/scripts/check-no-new-ee-files.py` blocks new `ee/` files.
 - **`EE_AVAILABLE = False`**: hardcoded in [posthog/settings/**init**.py](../../posthog/settings/__init__.py).
   Every code branch guarded by `settings.EE_AVAILABLE` resolves to its open-source path.
-- **Empty `ee_urlpatterns`**: [posthog/ee_urls.py](../../posthog/ee_urls.py) exports an empty list.
 - **Historical `ee` app label**: owned by `products.access_control.backend.ee_label.apps.EeLabelConfig` in [posthog/settings/web.py](../../posthog/settings/web.py), so shared access-control models keep their migration history without an `ee/` tree.
 - **Cloud and billing surfaces removed or disabled**: preflight reports proprietary features unavailable, and no built-in PostHog Cloud API keys exist in [posthog/apps.py](../../posthog/apps.py).
 - **Two CI workflows only**: only [docker-image-publish.yml](../../.github/workflows/docker-image-publish.yml) and [sync-upstream.yml](../../.github/workflows/sync-upstream.yml) run in this fork (see [../ci.md](../ci.md)).
@@ -51,10 +48,9 @@ Key fork invariants:
 Some upstream-inherited docs still contain outdated notes.
 Follow the code instead of these stale lines:
 
-- [docs/internal/monorepo-layout.md](../../docs/internal/monorepo-layout.md) lists an `ee/` directory: `ee/` does not exist in Hoggium.
-- [AGENTS.md](../../AGENTS.md) calls `posthog/api/__init__.py` the URL routing skeleton: `posthog/api/__init__.py` is now a lazy `__getattr__` shim over [posthog/api/rest_router.py](../../posthog/api/rest_router.py).
+- [AGENTS.md](../AGENTS.md) calls `posthog/api/__init__.py` the URL routing skeleton: `posthog/api/__init__.py` is now a lazy `__getattr__` shim over [posthog/api/rest_router.py](../../posthog/api/rest_router.py).
 - `posthog/temporal/README.md` mentions `ee/` paths, Temporal Cloud, and an older `worker.py` layout: the real worker lives in `posthog/temporal/common/worker.py` and `posthog/management/commands/start_temporal_worker.py`.
-- `rust/README.md` lists a partial crate set and retired names (`cyclotron`, `hogvm`): use [rust/Cargo.toml](../../rust/Cargo.toml) and [.github/rust-images.yml](../../.github/rust-images.yml) as ground truth.
+- `rust/README.md` lists a partial crate set and retired names (`cyclotron`, `hogvm`): use [rust/Cargo.toml](../../rust/Cargo.toml) as ground truth.
 
 ## Documentation index
 
@@ -101,7 +97,7 @@ Open the listed doc, binding guide, and skill before writing code.
 | Change `cli/` (`posthog-cli`) or `hog/` (`hog` CLI)             | [11-testing-ci-and-verification.md](11-testing-ci-and-verification.md)                                 | [../architecture.md](../architecture.md)                                                                           | `developing-the-cli`                                                                                             |
 | Handle secrets, CSP, re-auth, egress, or inbound webhooks       | [12-security-and-config.md](12-security-and-config.md)                                                 | [../security.md](../security.md)                                                                                   | `gating-sensitive-actions`, `routing-outbound-api-calls`, `adding-inbound-webhooks`, `using-redis-token-buckets` |
 | Add a staff admin tool or panel                                 | [02-backend-core.md](02-backend-core.md)                                                               | [../architecture.md](../architecture.md), [posthog/admin/console/AGENTS.md](../../posthog/admin/console/AGENTS.md) | `extending-the-admin-console`                                                                                    |
-| Look up a recipe or repo term                                   | [13-playbooks-and-glossary.md](13-playbooks-and-glossary.md)                                           | [AGENTS.md](../../AGENTS.md)                                                                                       | `writing-pr-descriptions`, `writing-code-comments`                                                               |
+| Look up a recipe or repo term                                   | [13-playbooks-and-glossary.md](13-playbooks-and-glossary.md)                                           | [AGENTS.md](../AGENTS.md)                                                                                          | `writing-pr-descriptions`, `writing-code-comments`                                                               |
 
 ## How to keep these docs true
 
@@ -109,8 +105,8 @@ Documentation rots when code moves without updating the map.
 Follow these maintenance rules:
 
 1. **Fix drift in the same diff**: when you move a file, rename a symbol, change a command, or discover a factual error in `.agents/docs/`, fix the affected doc in the same PR.
-2. **Do not duplicate binding rules**: link to [AGENTS.md](../../AGENTS.md) or `.agents/*.md` instead of copying rule paragraphs into `.agents/docs/`.
-3. **Keep `docs/` rules intact**: do not create new files under top-level `docs/` unless a human requests that exact document (see [AGENTS.md](../../AGENTS.md)).
+2. **Do not duplicate binding rules**: link to [AGENTS.md](../AGENTS.md) or `.agents/*.md` instead of copying rule paragraphs into `.agents/docs/`.
+3. **Keep `docs/` rules intact**: do not create new files under top-level `docs/` unless a human requests that exact document (see [AGENTS.md](../AGENTS.md)).
 4. **Verify before editing counts or paths**: check file paths, symbols, and counts against the working tree instead of guessing from memory.
 5. **Keep links relative and valid**: test every changed link target from `.agents/docs/`.
 

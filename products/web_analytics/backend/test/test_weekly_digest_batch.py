@@ -9,7 +9,6 @@ from posthog.test.base import (
     _create_person,
     create_person_id_override_by_distinct_id,
     flush_persons_and_events,
-    materialized,
 )
 from unittest.mock import MagicMock, patch
 
@@ -214,20 +213,6 @@ class TestWeeklyDigestBatchParity(ClickhouseTestMixin, APIBaseTest):
     @override_settings(WEB_ANALYTICS_NO_JOIN_ROLLOUT_PERCENT=100)
     def test_batched_digest_matches_the_runners(self, seed: str) -> None:
         self._assert_parity(getattr(self, f"_{seed}"))
-
-    @parameterized.expand(
-        [
-            (f"{column}_{seed}", nullable, seed)
-            for column, nullable in (("non_nullable", False), ("nullable", True))
-            for seed in ("plain_traffic", "sessionless_and_non_v7")
-        ]
-    )
-    @override_settings(WEB_ANALYTICS_NO_JOIN_ROLLOUT_PERCENT=100)
-    def test_batched_digest_matches_the_runners_with_a_materialized_pathname(
-        self, _name: str, nullable: bool, seed: str
-    ):
-        with materialized("events", "$pathname", is_nullable=nullable):
-            self._assert_parity(getattr(self, f"_{seed}"))
 
 
 class TestBatchEligibility(APIBaseTest):

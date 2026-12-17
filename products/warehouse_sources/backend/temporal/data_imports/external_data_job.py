@@ -96,7 +96,6 @@ from products.warehouse_sources.backend.temporal.data_imports.retry_limits impor
     MAX_RESUMABLE_SOURCE_RETRIES_PRODUCTION,
     import_retry_budget,
 )
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import finish_row_tracking, get_rows
 from products.warehouse_sources.backend.temporal.data_imports.sources import SourceRegistry
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.base import (
     ResumableSource,
@@ -127,10 +126,6 @@ from products.warehouse_sources.backend.temporal.data_imports.workflow_activitie
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.calculate_table_size import (
     CalculateTableSizeActivityInputs,
     calculate_table_size_activity,
-)
-from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits import (
-    CheckBillingLimitsActivityInputs,
-    check_billing_limits_activity,
 )
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.compute_table_statistics import (
     ComputeTableStatisticsInputs,
@@ -179,7 +174,7 @@ IMPORT_HANDOFF_MAX_DELAY = dt.timedelta(seconds=60)
 IMPORT_HANDOFF_SETTLED_AFTER = dt.timedelta(minutes=5)
 FREE_IMPORT_HANDOFFS_PATCH_ID = "data-imports-free-handoffs-2026-10"
 
-IMPORT_NON_RETRYABLE_ERROR_TYPES = ["NonRetryableException", "BillingLimitsWillBeReachedException"]
+IMPORT_NON_RETRYABLE_ERROR_TYPES = ["NonRetryableException"]
 
 MISSING_INTEGRATION_MESSAGE = (
     "The connected account for this source is no longer available — it may have been disconnected. "
@@ -364,7 +359,7 @@ SYNC_RUN_TOO_LONG_MESSAGE = (
 )
 
 # An activity that stopped heartbeating, that no worker picked up in time, or a bookkeeping activity
-# (job creation, billing check) that ran past its one-minute budget. All are Hoggium-side and clear
+# (job creation) that ran past its one-minute budget. All are Hoggium-side and clear
 # on their own, so the copy asks nothing of the customer.
 SYNC_RUN_STALLED_MESSAGE = (
     "This sync stopped making progress on Hoggium's side and did not finish. The next sync runs on schedule."
@@ -654,17 +649,6 @@ async def update_external_data_job_model(inputs: UpdateExternalDataJobStatusInpu
 
 
 async def _update_job_status(inputs: UpdateExternalDataJobStatusInputs, logger: FilteringBoundLogger) -> None:
-    rows_tracked = await get_rows(inputs.team_id, inputs.schema_id)
-    if rows_tracked > 0 and inputs.status == ExternalDataJob.Status.COMPLETED:
-        # `rows_tracked` is decremented by rows actually written, but incremented by
-        # `resource.rows_to_sync`, a pre-extraction COUNT(*) probe (see e.g. `_get_rows_to_sync`)
-        # that can race with concurrent changes on a live source table. A small positive leftover
-        # here is an expected consequence of that estimate rather than a pipeline bug, so log it
-        # instead of capture_exception; finish_row_tracking below clears the key regardless.
-        logger.warning(f"Rows tracked is greater than 0 on a COMPLETED job. rows_tracked={rows_tracked}")
-
-    await finish_row_tracking(inputs.team_id, inputs.schema_id)
-
     if inputs.job_id is None:
 
         def _resolve_job() -> ExternalDataJob | None:
@@ -980,7 +964,7 @@ def _reads_complete_table(
 # DETERMINISM: adding, removing, or reordering activities / child-workflow starts in `run` breaks
 # every in-flight execution with a non-deterministic replay error on deploy. Gate new commands with
 # `workflow.patched("...")`, or on a new `create_job_model` output field that defaults to the skip
-# value — see .claude/rules/temporal-workflow-versioning.md.
+# value — see `posthog/temporal/AGENTS.md`, section "Workflow versioning".
 @workflow.defn(name="external-data-job")
 class ExternalDataJobWorkflow(PostHogWorkflow):
     @staticmethod
@@ -1222,8 +1206,6 @@ class ExternalDataJobWorkflow(PostHogWorkflow):
                 fast_return_eligible = False
                 scheduled_full_refresh = False
                 repartition_needed = True
-                billing_limit_checked = False
-                hit_billing_limit = False
                 source_templates_needed = True
                 import_handoffs_are_free = False
             else:
@@ -1239,31 +1221,10 @@ class ExternalDataJobWorkflow(PostHogWorkflow):
                 fast_return_eligible = create_job_result.fast_return_eligible
                 scheduled_full_refresh = create_job_result.scheduled_full_refresh
                 repartition_needed = create_job_result.repartition_needed
-                billing_limit_checked = create_job_result.billing_limit_checked
-                hit_billing_limit = create_job_result.hit_billing_limit
                 source_templates_needed = create_job_result.source_templates_needed
                 import_handoffs_are_free = create_job_result.import_handoffs_are_free
                 failed_runs_in_a_row = create_job_result.failed_runs_in_a_row
             update_inputs.job_id = str(job_id) if job_id is not None else None
-
-            # The job-creation activity answers the billing question in the same round trip. The
-            # separate check stays for a payload that predates that answer: a history that recorded
-            # it must replay it.
-            if not billing_limit_checked:
-                hit_billing_limit = await workflow.execute_activity(
-                    check_billing_limits_activity,
-                    CheckBillingLimitsActivityInputs(job_id=job_id, team_id=inputs.team_id),
-                    start_to_close_timeout=dt.timedelta(minutes=1),
-                    retry_policy=RetryPolicy(
-                        initial_interval=dt.timedelta(seconds=10),
-                        maximum_interval=dt.timedelta(seconds=60),
-                        maximum_attempts=3,
-                    ),
-                )
-
-            if hit_billing_limit:
-                update_inputs.status = ExternalDataJob.Status.BILLING_LIMIT_REACHED
-                return
 
             # Pre-extraction, in-place repartition of any table flagged on a prior run. Runs here — sole
             # writer, lock held, before the merge — so the subsequent merge uses the memory-safe layout.
@@ -1624,12 +1585,6 @@ class ExternalDataJobWorkflow(PostHogWorkflow):
         except exceptions.ActivityError as e:
             if isinstance(e.cause, exceptions.ApplicationError) and e.cause.type == "WorkerShuttingDownError":
                 await self._fail_for_worker_restarts(inputs, update_inputs, is_v3=is_v3, internal_error=str(e.cause))
-            elif (
-                isinstance(e.cause, exceptions.ApplicationError)
-                and e.cause.type == "BillingLimitsWillBeReachedException"
-            ):
-                # Check if this is a BillingLimitsWillBeReachedException - update the job status
-                update_inputs.status = ExternalDataJob.Status.BILLING_LIMIT_TOO_LOW
             elif isinstance(e.cause, exceptions.ApplicationError) and e.cause.type == "NonRetryableException":
                 update_inputs.status = ExternalDataJob.Status.FAILED
                 update_inputs.internal_error = str(e.cause.cause)

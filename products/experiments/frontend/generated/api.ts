@@ -20,8 +20,6 @@ import type {
     ExperimentFlagCleanupTargetApi,
     ExperimentFlagCleanupTaskApi,
     ExperimentHealthApi,
-    ExperimentHoldoutApi,
-    ExperimentHoldoutsListParams,
     ExperimentInSessionExposureApi,
     ExperimentMatchingIdsResponseApi,
     ExperimentMetricsRecalculationJobApi,
@@ -48,9 +46,7 @@ import type {
     ExperimentsSessionContextRetrieveParams,
     ExperimentsTimeseriesResultsRetrieveParams,
     PaginatedExperimentBasicListApi,
-    PaginatedExperimentHoldoutListApi,
     PaginatedExperimentSavedMetricListApi,
-    PatchedExperimentHoldoutApi,
     PatchedExperimentSavedMetricApi,
     PatchedExperimentWriteApi,
     RecalculateMetricsRequestApi,
@@ -76,134 +72,6 @@ type NonReadonly<T> = [T] extends [UnionToIntersection<T>]
           [P in keyof Writable<T>]: T[P] extends object ? NonReadonly<NonNullable<T[P]>> : T[P]
       }
     : DistributeReadOnlyOverUnions<T>
-
-export const getExperimentHoldoutsListUrl = (projectId: string, params?: ExperimentHoldoutsListParams) => {
-    const normalizedParams = new URLSearchParams()
-
-    Object.entries(params || {}).forEach(([key, value]) => {
-        if (value !== undefined) {
-            normalizedParams.append(key, value === null ? 'null' : String(value))
-        }
-    })
-
-    const stringifiedParams = normalizedParams.toString()
-
-    return stringifiedParams.length > 0
-        ? `/api/projects/${projectId}/experiment_holdouts/?${stringifiedParams}`
-        : `/api/projects/${projectId}/experiment_holdouts/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsList = async (
-    projectId: string,
-    params?: ExperimentHoldoutsListParams,
-    options?: RequestInit
-): Promise<PaginatedExperimentHoldoutListApi> => {
-    return apiMutator<PaginatedExperimentHoldoutListApi>(getExperimentHoldoutsListUrl(projectId, params), {
-        ...options,
-        method: 'GET',
-    })
-}
-
-export const getExperimentHoldoutsCreateUrl = (projectId: string) => {
-    return `/api/projects/${projectId}/experiment_holdouts/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsCreate = async (
-    projectId: string,
-    experimentHoldoutApi: NonReadonly<ExperimentHoldoutApi>,
-    options?: RequestInit
-): Promise<ExperimentHoldoutApi> => {
-    return apiMutator<ExperimentHoldoutApi>(getExperimentHoldoutsCreateUrl(projectId), {
-        ...options,
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(experimentHoldoutApi),
-    })
-}
-
-export const getExperimentHoldoutsRetrieveUrl = (projectId: string, id: number) => {
-    return `/api/projects/${projectId}/experiment_holdouts/${id}/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsRetrieve = async (
-    projectId: string,
-    id: number,
-    options?: RequestInit
-): Promise<ExperimentHoldoutApi> => {
-    return apiMutator<ExperimentHoldoutApi>(getExperimentHoldoutsRetrieveUrl(projectId, id), {
-        ...options,
-        method: 'GET',
-    })
-}
-
-export const getExperimentHoldoutsUpdateUrl = (projectId: string, id: number) => {
-    return `/api/projects/${projectId}/experiment_holdouts/${id}/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsUpdate = async (
-    projectId: string,
-    id: number,
-    experimentHoldoutApi: NonReadonly<ExperimentHoldoutApi>,
-    options?: RequestInit
-): Promise<ExperimentHoldoutApi> => {
-    return apiMutator<ExperimentHoldoutApi>(getExperimentHoldoutsUpdateUrl(projectId, id), {
-        ...options,
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(experimentHoldoutApi),
-    })
-}
-
-export const getExperimentHoldoutsPartialUpdateUrl = (projectId: string, id: number) => {
-    return `/api/projects/${projectId}/experiment_holdouts/${id}/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsPartialUpdate = async (
-    projectId: string,
-    id: number,
-    patchedExperimentHoldoutApi?: NonReadonly<PatchedExperimentHoldoutApi>,
-    options?: RequestInit
-): Promise<ExperimentHoldoutApi> => {
-    return apiMutator<ExperimentHoldoutApi>(getExperimentHoldoutsPartialUpdateUrl(projectId, id), {
-        ...options,
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(patchedExperimentHoldoutApi),
-    })
-}
-
-export const getExperimentHoldoutsDestroyUrl = (projectId: string, id: number) => {
-    return `/api/projects/${projectId}/experiment_holdouts/${id}/`
-}
-
-/**
- * Create, read, update and delete experiment holdouts.
- */
-export const experimentHoldoutsDestroy = async (
-    projectId: string,
-    id: number,
-    options?: RequestInit
-): Promise<void> => {
-    return apiMutator<void>(getExperimentHoldoutsDestroyUrl(projectId, id), {
-        ...options,
-        method: 'DELETE',
-    })
-}
 
 export const getExperimentSavedMetricsListUrl = (projectId: string, params?: ExperimentSavedMetricsListParams) => {
     const normalizedParams = new URLSearchParams()

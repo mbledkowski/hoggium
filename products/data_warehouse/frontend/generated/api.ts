@@ -43,7 +43,6 @@ import type {
     DeleteWarehouseOrgResponseApi,
     DeprovisionWarehouseResponseApi,
     FileUploadResponseApi,
-    FixHogqlListParams,
     HoglakeCredentialCreateRequestApi,
     HoglakeCredentialIssuedApi,
     HoglakeCredentialListResponseApi,
@@ -969,8 +968,8 @@ export const getDataWarehouseTotalRowsStatsRetrieveUrl = (projectId: string) => 
 }
 
 /**
- * Returns this team's data warehouse rows processed within the organization's current billing period.
- * Used by the frontend data warehouse scene to display usage information.
+ * Reports data warehouse row usage for a billing period. This instance has no billing service, so billing is
+ * always reported as unavailable and every count is zero.
  */
 export const dataWarehouseTotalRowsStatsRetrieve = async (
     projectId: string,
@@ -996,88 +995,6 @@ export const dataWarehouseWarehouseStatusRetrieve = async (
     return apiMutator<WarehouseStatusResponseApi>(getDataWarehouseWarehouseStatusRetrieveUrl(projectId), {
         ...options,
         method: 'GET',
-    })
-}
-
-export const getFixHogqlListUrl = (projectId: string, params?: FixHogqlListParams) => {
-    const normalizedParams = new URLSearchParams()
-
-    Object.entries(params || {}).forEach(([key, value]) => {
-        if (value !== undefined) {
-            normalizedParams.append(key, value === null ? 'null' : String(value))
-        }
-    })
-
-    const stringifiedParams = normalizedParams.toString()
-
-    return stringifiedParams.length > 0
-        ? `/api/projects/${projectId}/fix_hogql/?${stringifiedParams}`
-        : `/api/projects/${projectId}/fix_hogql/`
-}
-
-export const fixHogqlList = async (
-    projectId: string,
-    params?: FixHogqlListParams,
-    options?: RequestInit
-): Promise<void> => {
-    return apiMutator<void>(getFixHogqlListUrl(projectId, params), {
-        ...options,
-        method: 'GET',
-    })
-}
-
-export const getFixHogqlCreateUrl = (projectId: string) => {
-    return `/api/projects/${projectId}/fix_hogql/`
-}
-
-export const fixHogqlCreate = async (projectId: string, options?: RequestInit): Promise<void> => {
-    return apiMutator<void>(getFixHogqlCreateUrl(projectId), {
-        ...options,
-        method: 'POST',
-    })
-}
-
-export const getFixHogqlRetrieveUrl = (projectId: string, id: string) => {
-    return `/api/projects/${projectId}/fix_hogql/${id}/`
-}
-
-export const fixHogqlRetrieve = async (projectId: string, id: string, options?: RequestInit): Promise<void> => {
-    return apiMutator<void>(getFixHogqlRetrieveUrl(projectId, id), {
-        ...options,
-        method: 'GET',
-    })
-}
-
-export const getFixHogqlUpdateUrl = (projectId: string, id: string) => {
-    return `/api/projects/${projectId}/fix_hogql/${id}/`
-}
-
-export const fixHogqlUpdate = async (projectId: string, id: string, options?: RequestInit): Promise<void> => {
-    return apiMutator<void>(getFixHogqlUpdateUrl(projectId, id), {
-        ...options,
-        method: 'PUT',
-    })
-}
-
-export const getFixHogqlPartialUpdateUrl = (projectId: string, id: string) => {
-    return `/api/projects/${projectId}/fix_hogql/${id}/`
-}
-
-export const fixHogqlPartialUpdate = async (projectId: string, id: string, options?: RequestInit): Promise<void> => {
-    return apiMutator<void>(getFixHogqlPartialUpdateUrl(projectId, id), {
-        ...options,
-        method: 'PATCH',
-    })
-}
-
-export const getFixHogqlDestroyUrl = (projectId: string, id: string) => {
-    return `/api/projects/${projectId}/fix_hogql/${id}/`
-}
-
-export const fixHogqlDestroy = async (projectId: string, id: string, options?: RequestInit): Promise<void> => {
-    return apiMutator<void>(getFixHogqlDestroyUrl(projectId, id), {
-        ...options,
-        method: 'DELETE',
     })
 }
 

@@ -8,7 +8,7 @@
 //! lets the two unify.
 //!
 //! `op = "name"` prefixes both expansions with the query tag
-//! `/* service='<crate>', operation='name' */` that pganalyze and pgcollector read.
+//! `/* service='<crate>', operation='name' */`.
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;

@@ -2,7 +2,6 @@ import json
 import asyncio
 import datetime as dt
 from enum import StrEnum
-from uuid import UUID
 
 import temporalio.common
 import temporalio.workflow
@@ -53,8 +52,6 @@ from posthog.temporal.common.errors import MAX_ERROR_MESSAGE_CHARS, truncate_for
 
 with temporalio.workflow.unsafe.imports_passed_through():
     from django.conf import settings
-
-    from posthog.temporal.ai.anomaly_investigation import AnomalyInvestigationWorkflowInputs
 
 
 # Runs started before the deploy replay the fan-out; drop the gate once no such run is left.
@@ -326,24 +323,6 @@ class CheckAlertWorkflow(PostHogWorkflow):
                     start_to_close_timeout=timeouts.notify_start_to_close,
                     schedule_to_close_timeout=timeouts.activity_schedule_to_close,
                     retry_policy=ALERT_NOTIFY_RETRY_POLICY,
-                )
-
-            # Phase 4 — kick off the anomaly investigation as an abandoned child
-            # so it lives independently of this workflow's lifetime. Runs on the
-            # AI task queue and uses a deterministic ID per AlertCheck so retries
-            # of CheckAlertWorkflow don't double-start the investigation.
-            if evaluation.should_start_investigation:
-                await temporalio.workflow.start_child_workflow(
-                    "anomaly-investigation",
-                    AnomalyInvestigationWorkflowInputs(
-                        team_id=inputs.team_id,
-                        alert_id=UUID(inputs.alert_id),
-                        alert_check_id=UUID(evaluation.alert_check_id),
-                        user_id=evaluation.investigation_user_id,
-                    ),
-                    id=f"anomaly-investigation-{evaluation.alert_check_id}",
-                    task_queue=settings.MAX_AI_TASK_QUEUE,
-                    parent_close_policy=temporalio.workflow.ParentClosePolicy.ABANDON,
                 )
 
             # Phase 5 — inbox signal for a new firing episode. Last, so the send never delays the

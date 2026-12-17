@@ -9,12 +9,6 @@ Tool names missing from the cached registry are re-listed before use and refused
 
 This is unrelated to `products/*/mcp/tools.yaml`, which exposes Hoggium's own endpoints as MCP tools.
 
-## Hoggium Desktop
-
-Hoggium Desktop is no longer maintained, so web app changes here do not need a Desktop counterpart.
-Desktop still builds against this backend in CI: it hand-writes its gateway API types in `products/desktop/packages/api-client/src/mcp-gateway.ts` as mirrors of the serializers in `backend/presentation/gateway_views.py`.
-When you change a serializer the gateway UI consumes, keep those mirrors compiling.
-
 ## Settings experience and rollout
 
 The `mcp-gateway` feature flag (`MCP_GATEWAY`) gates both surfaces:
@@ -164,9 +158,9 @@ A later successful refresh clears the flag.
 
 OAuth catalog entries can set `oauth_scope_allowlist` to limit registration and authorization to reviewed scopes. Without an allowlist, the client requests every scope advertised by the server. Shared clients derive their token endpoint authentication method from discovered metadata unless `oauth_credentials.token_endpoint_auth_method` overrides it.
 
-Slack uses the existing `SLACK_APP_CLIENT_ID` and `SLACK_APP_CLIENT_SECRET` settings. Its catalog entry remains suspended until the production Slack app supports MCP and its regional callbacks are live. After the suspension is removed, catalog sync activates Slack only when both settings exist and the shared-client probe passes. Each Desktop user still completes a separate OAuth grant for the catalog's reviewed MCP scopes.
+Slack uses the existing `SLACK_APP_CLIENT_ID` and `SLACK_APP_CLIENT_SECRET` settings. Its catalog entry remains suspended until the production Slack app supports MCP and its regional callbacks are live. After the suspension is removed, catalog sync activates Slack only when both settings exist and the shared-client probe passes. Each user still completes a separate OAuth grant for the catalog's reviewed MCP scopes.
 
-For a project-restricted connection through a separate Slack app, see [Slack MCP development app setup](../../docs/internal/slack-local-setup-guide.md#use-a-development-slack-app-from-production-desktop).
+For a project-restricted connection through a separate Slack app, see [Slack MCP development app setup](../../docs/internal/slack-local-setup-guide.md).
 This uses separate OAuth credentials and does not change the Slack bot or its webhook settings.
 
 ## Operator runbook: activating a manually provisioned shared-creds server
@@ -198,7 +192,7 @@ There are two ways a caller uses a connection, and they differ in who speaks MCP
 
 Agents mount a connection without connecting to it, so an installation's `description` (copied from the catalog entry at install time) travels with the server config and is what the agent's tool search matches on until the first call.
 A connection with no description is only findable by searching its exact name.
-Cloud runs read it through `get_installations_for_sandbox`, which falls back to the template's description; desktop runs read it from the installation serializer.
+Cloud runs read it through `get_installations_for_sandbox`, which falls back to the template's description.
 Either way the description is for pi only, so the agent server drops it before passing servers to claude or codex.
 
 Both paths resolve policy through the same `resolve_call_decision` / `_gateway_decision` in `backend/proxy.py` and write the same `MCPAuditEvent` rows, so approval state and the audit trail cannot diverge between them.

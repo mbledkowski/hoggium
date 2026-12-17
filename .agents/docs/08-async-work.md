@@ -333,7 +333,7 @@ Follow these steps in order.
 
 | Fact           | Value                              |
 | -------------- | ---------------------------------- |
-| Package        | `dags/` (`dagster_cloud.yaml`)     |
+| Package        | `dags/`                            |
 | Core modules   | `posthog/dags/*.py` (28 modules)   |
 | Shared helpers | `posthog/dags/common/`             |
 | Settings       | `posthog/settings/dagster.py`      |

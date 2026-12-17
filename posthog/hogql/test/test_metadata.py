@@ -3,7 +3,6 @@ from typing import Optional
 from posthog.test.base import APIBaseTest, ClickhouseTestMixin
 from unittest.mock import patch
 
-from django.conf import settings
 from django.db import DatabaseError, OperationalError, connection
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
@@ -1500,111 +1499,6 @@ class TestMetadata(ClickhouseTestMixin, APIBaseTest):
             },
         )
 
-    def test_metadata_property_type_notice_debug(self):
-        try:
-            from ee.clickhouse.materialized_columns.analyze import materialize
-        except ModuleNotFoundError:
-            # EE not available? Assume we're good
-            self.assertEqual(1 + 2, 3)
-            return
-        materialize("events", "number")
-
-        PropertyDefinition.objects.create(team=self.team, name="string", property_type="String")
-        PropertyDefinition.objects.create(team=self.team, name="number", property_type="Numeric")
-        metadata = self._expr("properties.string || properties.number")
-        materialized_notice = (
-            "not materialized 🐢." if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA else "materialized (mat_*) ⚡️."
-        )
-        self.assertEqual(
-            metadata.dict(),
-            metadata.dict()
-            | {
-                "isValid": True,
-                "query": "properties.string || properties.number",
-                "notices": [
-                    {
-                        "message": "Event property 'string' is of type 'String'. This property is not materialized 🐢.",
-                        "start": 11,
-                        "end": 17,
-                        "fix": None,
-                        "url": None,
-                    },
-                    {
-                        "message": f"Event property 'number' is of type 'Float'. This property is {materialized_notice}",
-                        "start": 32,
-                        "end": 38,
-                        "fix": None,
-                        "url": None,
-                    },
-                ],
-            },
-        )
-
-    def test_metadata_replaces_variable_placeholders(self):
-        insight_variable = InsightVariable.objects.create(
-            team=self.team,
-            name="Company",
-            code_name="company_name",
-            type=InsightVariable.Type.STRING,
-        )
-        metadata = self._select_with_variables(
-            "SELECT {variables.company_name}",
-            variables={
-                "company_name": {
-                    "code_name": "company_name",
-                    "value": "Acme",
-                    "variableId": str(insight_variable.id),
-                }
-            },
-        )
-
-        self.assertTrue(metadata.isValid)
-        self.assertEqual(metadata.errors, [])
-
-    def test_metadata_variable_placeholder_without_variables(self):
-        metadata = self._select_with_variables("SELECT {variables.company_name}")
-
-        self.assertFalse(metadata.isValid)
-        self.assertEqual(len(metadata.errors), 1)
-        self.assertIn("company_name", metadata.errors[0].message)
-
-    def test_metadata_property_type_notice_no_debug(self):
-        try:
-            from ee.clickhouse.materialized_columns.analyze import materialize
-        except ModuleNotFoundError:
-            # EE not available? Assume we're good
-            self.assertEqual(1 + 2, 3)
-            return
-        materialize("events", "number")
-
-        PropertyDefinition.objects.create(team=self.team, name="string", property_type="String")
-        PropertyDefinition.objects.create(team=self.team, name="number", property_type="Numeric")
-        metadata = self._expr("properties.string || properties.number", debug=False)
-        self.assertEqual(
-            metadata.dict(),
-            metadata.dict()
-            | {
-                "isValid": True,
-                "query": "properties.string || properties.number",
-                "notices": [
-                    {
-                        "message": "Event property 'string' is of type 'String'.",
-                        "start": 11,
-                        "end": 17,
-                        "fix": None,
-                        "url": None,
-                    },
-                    {
-                        "message": "Event property 'number' is of type 'Float'.",
-                        "start": 32,
-                        "end": 38,
-                        "fix": None,
-                        "url": None,
-                    },
-                ],
-            },
-        )
-
     def test_valid_view(self):
         metadata = self._select("select event AS event FROM events")
         self.assertEqual(
@@ -1963,3 +1857,31 @@ class TestMetadata(ClickhouseTestMixin, APIBaseTest):
         )
 
         self.assertFalse(any("very similar" in warning.message for warning in metadata.warnings))
+
+    def test_metadata_replaces_variable_placeholders(self):
+        insight_variable = InsightVariable.objects.create(
+            team=self.team,
+            name="Company",
+            code_name="company_name",
+            type=InsightVariable.Type.STRING,
+        )
+        metadata = self._select_with_variables(
+            "SELECT {variables.company_name}",
+            variables={
+                "company_name": {
+                    "code_name": "company_name",
+                    "value": "Acme",
+                    "variableId": str(insight_variable.id),
+                }
+            },
+        )
+
+        self.assertTrue(metadata.isValid)
+        self.assertEqual(metadata.errors, [])
+
+    def test_metadata_variable_placeholder_without_variables(self):
+        metadata = self._select_with_variables("SELECT {variables.company_name}")
+
+        self.assertFalse(metadata.isValid)
+        self.assertEqual(len(metadata.errors), 1)
+        self.assertIn("company_name", metadata.errors[0].message)

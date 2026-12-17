@@ -29,7 +29,6 @@ import deltalake
 import structlog
 import pytest_asyncio
 import pyarrow.parquet as pq
-import posthoganalytics
 from asgiref.sync import sync_to_async
 from deltalake import DeltaTable
 from dlt.common.configuration.specs.aws_credentials import AwsCredentials
@@ -87,7 +86,6 @@ from products.warehouse_sources.backend.temporal.data_imports.post_import_job im
     PostImportWorkflow,
     build_post_import_workflow_id,
 )
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import get_rows
 from products.warehouse_sources.backend.temporal.data_imports.settings import ACTIVITIES
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.registry import SourceRegistry
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.rest_source.rest_client import (
@@ -138,15 +136,7 @@ from products.warehouse_sources.backend.types import (
     IncrementalSyncBlockedReason,
 )
 
-from ee.billing.quota_limiting import (
-    QuotaLimitingCaches,
-    QuotaResource,
-    add_limited_team_tokens,
-    remove_limited_team_tokens,
-)
-
 BUCKET_NAME = "test-pipeline"
-IS_TEAM_LIMITED = "ee.billing.quota_limiting.is_team_limited"
 SESSION = aioboto3.Session()
 create_test_client = functools.partial(SESSION.client, endpoint_url=settings.OBJECT_STORAGE_ENDPOINT)
 
@@ -974,75 +964,6 @@ async def test_sql_database_incremental_initial_value(team, postgres_config, pos
     assert len(res.results) == 1
 
 
-async def _create_stripe_customer_schema(team: Team) -> tuple[str, ExternalDataSchema, ExternalDataWorkflowInputs]:
-    with time_machine.travel("2024-01-01T12:00:00Z", tick=False):
-        source = await sync_to_async(ExternalDataSource.objects.create)(
-            source_id=uuid.uuid4(),
-            connection_id=uuid.uuid4(),
-            destination_id=uuid.uuid4(),
-            team=team,
-            status="running",
-            source_type="Stripe",
-            job_inputs=_STRIPE_JOB_INPUTS,
-        )
-
-    schema = await sync_to_async(ExternalDataSchema.objects.create)(
-        name="Customer",
-        team_id=team.pk,
-        source_id=source.pk,
-        sync_type=ExternalDataSchemaSyncType.FULL_REFRESH,
-        sync_type_config={},
-    )
-
-    inputs = ExternalDataWorkflowInputs(
-        team_id=team.id,
-        external_data_source_id=source.pk,
-        external_data_schema_id=schema.id,
-    )
-    return str(uuid.uuid4()), schema, inputs
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_billing_limits(team, stripe_customer, mock_stripe_client):
-    workflow_id, schema, inputs = await _create_stripe_customer_schema(team)
-
-    limited_until = int(timezone.now().timestamp()) + 3600
-    add_limited_team_tokens(
-        QuotaResource.ROWS_SYNCED, {team.api_token: limited_until}, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
-    )
-    try:
-        await _execute_run(workflow_id, inputs, stripe_customer["data"])
-    finally:
-        remove_limited_team_tokens(
-            QuotaResource.ROWS_SYNCED, [team.api_token], QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
-        )
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(team_id=team.id, schema_id=schema.pk)
-
-    assert job.status == ExternalDataJobStatus.BILLING_LIMIT_REACHED
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)("SELECT * FROM stripe_customer", team)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_create_external_job_failure(team, stripe_customer, mock_stripe_client):
-    workflow_id, schema, inputs = await _create_stripe_customer_schema(team)
-
-    with mock.patch(IS_TEAM_LIMITED, side_effect=Exception("Ruhoh!")):
-        with pytest.raises(Exception):
-            await _execute_run(workflow_id, inputs, stripe_customer["data"])
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(team_id=team.id, schema_id=schema.pk)
-
-    assert job.status == ExternalDataJobStatus.FAILED
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)("SELECT * FROM stripe_customer", team)
-
-
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
 async def test_create_external_job_failure_no_job_model(team, stripe_customer, mock_stripe_client):
@@ -1092,84 +1013,6 @@ async def test_create_external_job_failure_no_job_model(team, stripe_customer, m
     jobs: list[ExternalDataJob] = await get_jobs()
 
     assert len(jobs) == 0
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)("SELECT * FROM stripe_customer", team)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_non_retryable_error(team, zendesk_brands):
-    with time_machine.travel("2024-01-01T12:00:00Z", tick=False):
-        source = await sync_to_async(ExternalDataSource.objects.create)(
-            source_id=uuid.uuid4(),
-            connection_id=uuid.uuid4(),
-            destination_id=uuid.uuid4(),
-            team=team,
-            status="running",
-            source_type="Zendesk",
-            job_inputs={
-                "subdomain": "test",
-                "api_key": "test_api_key",
-                "email_address": "test@posthog.com",
-            },
-        )
-
-    schema = await sync_to_async(ExternalDataSchema.objects.create)(
-        name="Brands",
-        team_id=team.pk,
-        source_id=source.pk,
-        sync_type=ExternalDataSchemaSyncType.FULL_REFRESH,
-        sync_type_config={},
-    )
-
-    workflow_id = str(uuid.uuid4())
-    inputs = ExternalDataWorkflowInputs(
-        team_id=team.id,
-        external_data_source_id=source.pk,
-        external_data_schema_id=schema.id,
-    )
-
-    with (
-        mock.patch(IS_TEAM_LIMITED, side_effect=Exception("404 Client Error: Not Found for url")),
-        mock.patch.object(posthoganalytics, "capture") as capture_mock,
-    ):
-        with pytest.raises(Exception):
-            await _execute_run(workflow_id, inputs, zendesk_brands["brands"])
-
-        capture_mock.assert_called_once()
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(team_id=team.id, schema_id=schema.pk)
-    await sync_to_async(schema.refresh_from_db)()
-
-    assert job.status == ExternalDataJobStatus.FAILED
-    assert schema.should_sync is False
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)("SELECT * FROM zendesk_brands", team)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_non_retryable_error_with_special_characters(team, stripe_customer, mock_stripe_client):
-    workflow_id, schema, inputs = await _create_stripe_customer_schema(team)
-
-    with (
-        mock.patch(
-            IS_TEAM_LIMITED, side_effect=Exception("401 Client Error:\nUnauthorized for url: https://api.stripe.com")
-        ),
-        mock.patch.object(posthoganalytics, "capture") as capture_mock,
-    ):
-        with pytest.raises(Exception):
-            await _execute_run(workflow_id, inputs, stripe_customer["data"])
-
-        capture_mock.assert_called_once()
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(team_id=team.id, schema_id=schema.pk)
-    await sync_to_async(schema.refresh_from_db)()
-
-    assert job.status == ExternalDataJobStatus.FAILED
-    assert schema.should_sync is False
 
     with pytest.raises(Exception):
         await sync_to_async(execute_hogql_query)("SELECT * FROM stripe_customer", team)
@@ -2660,65 +2503,6 @@ async def test_partition_folders_delta_merge_called_with_partition_predicate(
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.asyncio
-async def test_row_tracking_incrementing(team, postgres_config, postgres_connection):
-    await postgres_connection.execute(
-        "CREATE TABLE IF NOT EXISTS {schema}.row_tracking (id integer)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.execute(
-        "INSERT INTO {schema}.row_tracking (id) VALUES (1)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.commit()
-
-    with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.pipelines.common.extract.decrement_rows"
-        ) as mock_decrement_rows,
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.load.run_completion.finish_row_tracking"
-        ) as mock_finish_row_tracking_consumer,
-    ):
-        _, inputs = await _run(
-            team=team,
-            schema_name="row_tracking",
-            table_name="postgres_row_tracking",
-            source_type="Postgres",
-            job_inputs={
-                "host": postgres_config["host"],
-                "port": postgres_config["port"],
-                "database": postgres_config["database"],
-                "user": postgres_config["user"],
-                "password": postgres_config["password"],
-                "schema": postgres_config["schema"],
-                "ssh_tunnel_enabled": "False",
-            },
-            mock_data_response=[],
-        )
-
-    schema_id = inputs.external_data_schema_id
-
-    mock_decrement_rows.assert_called_once_with(team.id, schema_id, 1)
-    mock_finish_row_tracking_consumer.assert_called_once()
-
-    assert schema_id is not None
-    with override_settings(
-        DATA_WAREHOUSE_REDIS_HOST="localhost",
-        DATA_WAREHOUSE_REDIS_PORT="6379",
-    ):
-        row_count_in_redis = await get_rows(team.id, schema_id)
-
-    assert row_count_in_redis == 1
-
-    res = await sync_to_async(execute_hogql_query)(f"SELECT * FROM postgres_row_tracking", team)
-    columns = res.columns
-
-    assert columns is not None
-    assert len(columns) == 1
-    assert any(x == "id" for x in columns)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
 async def test_postgres_duplicate_primary_key(team, postgres_config, postgres_connection):
     await postgres_connection.execute(
         "CREATE TABLE IF NOT EXISTS {schema}.duplicate_primary_key (id integer)".format(
@@ -2944,159 +2728,6 @@ async def test_worker_shutdown_triggers_schedule_buffer_one(team, zendesk_brands
     assert run is not None
     assert run.status == ExternalDataJobStatus.FAILED
     assert run.latest_error == WORKER_RESTART_ERROR_MESSAGE
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_billing_limits_too_many_rows(team, postgres_config, postgres_connection):
-    from ee.api.test.test_billing import create_billing_customer
-    from ee.models.license import License
-
-    await postgres_connection.execute(
-        "CREATE TABLE IF NOT EXISTS {schema}.billing_limits (id integer)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.execute(
-        "INSERT INTO {schema}.billing_limits (id) VALUES (1)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.execute(
-        "INSERT INTO {schema}.billing_limits (id) VALUES (2)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.commit()
-
-    with (
-        mock.patch("ee.billing.billing_manager.http_session.get") as mock_billing_request,
-        mock.patch("posthog.cloud_utils.is_instance_licensed_cached", None),
-    ):
-        await sync_to_async(License.objects.create)(
-            key="12345::67890",
-            plan="enterprise",
-            valid_until=datetime(2038, 1, 19, 3, 14, 7, tzinfo=ZoneInfo("UTC")),
-        )
-
-        mock_res = create_billing_customer()
-        usage_summary = mock_res.get("usage_summary") or {}
-        mock_billing_request.return_value.status_code = 200
-        mock_billing_request.return_value.json.return_value = {
-            "license": {
-                "type": "scale",
-            },
-            "customer": {
-                **mock_res,
-                "usage_summary": {**usage_summary, "rows_synced": {"limit": 0, "usage": 0}},
-            },
-        }
-
-        await _run(
-            team=team,
-            schema_name="billing_limits",
-            table_name="postgres_billing_limits",
-            source_type="Postgres",
-            job_inputs={
-                "host": postgres_config["host"],
-                "port": postgres_config["port"],
-                "database": postgres_config["database"],
-                "user": postgres_config["user"],
-                "password": postgres_config["password"],
-                "schema": postgres_config["schema"],
-                "ssh_tunnel_enabled": "False",
-            },
-            mock_data_response=[],
-            sync_type=ExternalDataSchemaSyncType.INCREMENTAL,
-            sync_type_config={"incremental_field": "id", "incremental_field_type": "integer"},
-            ignore_assertions=True,
-        )
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(
-        team_id=team.id, schema__name="billing_limits"
-    )
-
-    assert job.status == ExternalDataJobStatus.BILLING_LIMIT_TOO_LOW
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)(f"SELECT * FROM postgres_billing_limits", team)
-
-
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.asyncio
-async def test_billing_limits_too_many_rows_previously(team, postgres_config, postgres_connection):
-    from ee.api.test.test_billing import create_billing_customer
-    from ee.models.license import License
-
-    await postgres_connection.execute(
-        "CREATE TABLE IF NOT EXISTS {schema}.billing_limits (id integer)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.execute(
-        "INSERT INTO {schema}.billing_limits (id) VALUES (1)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.execute(
-        "INSERT INTO {schema}.billing_limits (id) VALUES (2)".format(schema=postgres_config["schema"])
-    )
-    await postgres_connection.commit()
-
-    with (
-        mock.patch("ee.billing.billing_manager.http_session.get") as mock_billing_request,
-        mock.patch("posthog.cloud_utils.is_instance_licensed_cached", None),
-    ):
-        with time_machine.travel("2023-01-01", tick=False):
-            source = await sync_to_async(ExternalDataSource.objects.create)(team=team)
-
-        # A previous job that reached the billing limit
-        await sync_to_async(ExternalDataJob.objects.create)(
-            team=team,
-            rows_synced=10,
-            pipeline=source,
-            finished_at=datetime.now(),
-            billable=True,
-            status=ExternalDataJobStatus.COMPLETED,
-        )
-
-        await sync_to_async(License.objects.create)(
-            key="12345::67890",
-            plan="enterprise",
-            valid_until=datetime(2038, 1, 19, 3, 14, 7, tzinfo=ZoneInfo("UTC")),
-        )
-
-        mock_res = create_billing_customer()
-        usage_summary = mock_res.get("usage_summary") or {}
-        mock_billing_request.return_value.status_code = 200
-        mock_billing_request.return_value.json.return_value = {
-            "license": {
-                "type": "scale",
-            },
-            "customer": {
-                **mock_res,
-                "usage_summary": {**usage_summary, "rows_synced": {"limit": 10, "usage": 0}},
-            },
-        }
-
-        await _run(
-            team=team,
-            schema_name="billing_limits",
-            table_name="postgres_billing_limits",
-            source_type="Postgres",
-            job_inputs={
-                "host": postgres_config["host"],
-                "port": postgres_config["port"],
-                "database": postgres_config["database"],
-                "user": postgres_config["user"],
-                "password": postgres_config["password"],
-                "schema": postgres_config["schema"],
-                "ssh_tunnel_enabled": "False",
-            },
-            mock_data_response=[],
-            sync_type=ExternalDataSchemaSyncType.INCREMENTAL,
-            sync_type_config={"incremental_field": "id", "incremental_field_type": "integer"},
-            ignore_assertions=True,
-        )
-
-    job: ExternalDataJob = await sync_to_async(ExternalDataJob.objects.get)(
-        team_id=team.id, schema__name="billing_limits"
-    )
-
-    assert job.status == ExternalDataJobStatus.BILLING_LIMIT_TOO_LOW
-
-    with pytest.raises(Exception):
-        await sync_to_async(execute_hogql_query)(f"SELECT * FROM postgres_billing_limits", team)
 
 
 @pytest.mark.django_db(transaction=True)

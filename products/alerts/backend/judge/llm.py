@@ -54,7 +54,7 @@ from products.alerts.backend.judge.verdict import LLMDetectionVerdict
 from products.alerts.backend.llm_detector_limits import LLM_DETECTOR_CONSENT_MESSAGE, llm_detector_access_error
 
 if TYPE_CHECKING:
-    from posthog.models.team import Team
+    pass
 
 logger = structlog.get_logger(__name__)
 
@@ -160,19 +160,6 @@ def _access_error(attribution: JudgeAttribution) -> str | None:
     return llm_detector_access_error(
         distinct_id=str(attribution.user.distinct_id), organization=attribution.team.organization
     )
-
-
-def _is_over_ai_credit_budget(team: "Team") -> bool:
-    from ee.billing.quota_limiting import (  # noqa: PLC0415 — keeps the billing query stack off the facade import path
-        is_team_over_ai_credit_budget,
-    )
-
-    try:
-        return is_team_over_ai_credit_budget(team.api_token)
-    except Exception:
-        # A Redis outage must not error every AI alert of a team that has credits, so this fails open.
-        logger.warning("alerts.llm_detector.ai_credit_check_failed", team_id=team.pk, exc_info=True)
-        return False
 
 
 def _is_gateway_credit_refusal(error: Exception) -> bool:
@@ -338,9 +325,6 @@ class LLMSeriesJudge:
         access_error = _access_error(attribution)
         if access_error:
             raise LLMDetectorPausedError(f"{access_error} {LLM_DETECTOR_PAUSED_SUFFIX}")
-        # A call that is not billable charges no credits, so only a billable call needs them.
-        if attribution.is_agent_billable and _is_over_ai_credit_budget(attribution.team):
-            raise LLMDetectorPausedError(LLM_DETECTOR_OUT_OF_CREDITS_MESSAGE)
 
         ask = LLM_DETECTOR_MODELS.get(self.model)
         if ask is None:
@@ -353,15 +337,10 @@ class LLMSeriesJudge:
             logger.info("alerts.llm_detector.verdict_reused", is_anomaly=memoized.is_anomaly)
             return memoized
 
-        from ee.hogai.utils.exceptions import LLM_API_EXCEPTIONS  # noqa: PLC0415
-        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-
         instructions_present = bool(series.instructions)
         extra_headers: dict[str, str] = {}
         if not attribution.is_agent_billable:
             extra_headers["X-PostHog-Billable"] = "false"
-        if is_privacy_mode_enabled(attribution.team):
-            extra_headers["X-PostHog-Privacy-Mode"] = "true"
 
         if not _model_call_slots.acquire(timeout=MODEL_CALL_SLOT_WAIT_SECONDS):
             raise LLMDetectorUnavailableError(
@@ -380,7 +359,7 @@ class LLMSeriesJudge:
             )
         except GatewayNotConfiguredError as error:
             raise LLMDetectorUnavailableError(f"The AI detector could not reach the model: {error}") from error
-        except LLM_API_EXCEPTIONS as error:
+        except (anthropic.APIError, openai.APIError) as error:
             # The in-app budget check above fails open and can read a stale budget, so the gateway's
             # refusal is the backstop and pauses the check the same way.
             if _is_gateway_credit_refusal(error):

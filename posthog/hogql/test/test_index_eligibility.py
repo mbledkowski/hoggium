@@ -45,12 +45,27 @@ from posthog.hogql.property_planner import (
 from posthog.hogql.resolver import resolve_types
 from posthog.hogql.transforms.property_types import build_property_swapper
 
+from posthog.dataclasses import frozen
 from posthog.schema_enums import PredicateFixAction, QueryIndexUsage
 
 from products.event_definitions.backend.facade.enums import PropertyType
 from products.event_definitions.backend.models.property_definition import PropertyDefinition
 
-from ee.clickhouse.materialized_columns.columns import MaterializedColumn, MaterializedColumnDetails
+
+@frozen
+class _MatCol:
+    name: str
+    is_nullable: bool = False
+    has_minmax_index: bool = False
+    has_bloom_filter_index: bool = False
+    has_ngram_lower_index: bool = False
+    has_bloom_filter_lower_index: bool = False
+    column_type: str = "String"
+
+    @property
+    def type(self) -> str:
+        return self.column_type
+
 
 Op = ast.CompareOperationOp
 
@@ -494,14 +509,9 @@ class TestIndexEligibilityVerdicts(SimpleTestCase):
         assert report.usage == expected
 
 
-def _materialized(property_name: str, *, minmax: bool = False, bloom: bool = False) -> MaterializedColumn:
-    return MaterializedColumn(
+def _materialized(property_name: str, *, minmax: bool = False, bloom: bool = False) -> _MatCol:
+    return _MatCol(
         name=f"mat_{property_name}",
-        details=MaterializedColumnDetails(
-            table_column="properties",
-            property_name=property_name,
-            is_disabled=False,
-        ),
         is_nullable=False,
         has_minmax_index=minmax,
         has_bloom_filter_index=bloom,

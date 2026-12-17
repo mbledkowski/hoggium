@@ -212,11 +212,9 @@ repo the sync never reads back.
 
 ### The App and its privileges
 
-Registering and installing the App is manual org-admin work in the GitHub UI. Nothing in
-`posthog-cloud-infra` manages App installations, and the env values land through `PostHog/charts`
-(`shared/posthog-django/common.prod-us.yaml` and `common.prod-eu.yaml`, next to the
-`STAMPHOG_GITHUB_APP_*` block, with the private key in `secret_env`). Least privilege is held at
-three layers, and only the last one is code:
+Registering and installing the App is manual org-admin work in the GitHub UI, with the resulting env
+values configured on the Django deployment. Least privilege is held at three layers, and only the
+last one is code:
 
 1. **App registration.** The App declares `Contents: write`, `Pull requests: write`, and
    `Metadata: read`, and nothing else. No webhook, no user-authorization flow, so it has no client

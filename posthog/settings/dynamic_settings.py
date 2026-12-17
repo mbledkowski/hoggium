@@ -133,16 +133,6 @@ CONSTANCE_CONFIG = {
         "Whether rate limiting is enabled",
         bool,
     ),
-    "GROWTH_SIGNUP_ENRICHMENT_ENABLED": (
-        get_from_env("GROWTH_SIGNUP_ENRICHMENT_ENABLED", False, type_cast=str_to_bool),
-        "Kill switch for signup enrichment (products/growth/backend/enrichment): dispatch at signup, the daily re-enrichment sweep, and the recovery backfill. Every pod reads this row, so it is the one per-region toggle.",
-        bool,
-    ),
-    "GROWTH_ICP_REENRICH_DAILY_CAP": (
-        get_from_env("GROWTH_ICP_REENRICH_DAILY_CAP", 500, type_cast=int),
-        "Max organizations the daily ICP re-enrichment sweep re-fetches from Harmonic per run. The provider spend bound.",
-        int,
-    ),
     "CLICKHOUSE_KILL_SWITCH": (
         get_from_env("CLICKHOUSE_KILL_SWITCH", "off"),
         "ClickHouse overload protection. Values: 'off', 'light' (reduce resources, shed background work), 'full' (aggressive caps on everything).",
@@ -323,8 +313,6 @@ SETTINGS_MOVED_TO_ENV = (
 SETTINGS_ALLOWING_API_OVERRIDE = (
     "STATIC_COHORT_RECONCILIATION_ENABLED",
     "EXPERIMENTS_RECALCULATION_ENABLED",
-    "GROWTH_SIGNUP_ENRICHMENT_ENABLED",
-    "GROWTH_ICP_REENRICH_DAILY_CAP",
     "HOGQL_DEFERRED_REVENUE_VIEWS_ENABLED",
     "HOGQL_PROJECTION_OPTIMIZATION_ENABLED",
     "HOGQL_PROPERTIES_NARROWING_ENABLED",

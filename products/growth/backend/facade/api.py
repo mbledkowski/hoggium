@@ -1,51 +1,6 @@
-from typing import Literal
-
-from django.conf import settings
-
-from posthog.dataclasses import frozen
-from posthog.exceptions_capture import capture_exception
-from posthog.models.instance_setting import get_instance_setting
 from posthog.temporal.health_checks.rollups.store import delete_rollup_rows_for_teams
-from posthog.utils import get_instance_region
 
-from products.growth.backend.models import OrganizationEnrichment, SdkVersionsDaily
-
-WizardStampRescoreSkipReason = Literal["disabled", "no_enrichment_record", "dispatch_backlog_full", "dispatch_failed"]
-
-
-@frozen
-class WizardStampRescoreOutcome:
-    queued: bool
-    reason: WizardStampRescoreSkipReason | None = None
-
-
-def _rescore_enabled() -> bool:
-    try:
-        return bool(get_instance_setting("GROWTH_SIGNUP_ENRICHMENT_ENABLED"))
-    except Exception as e:
-        capture_exception(e)
-        return False
-
-
-def _dispatch_wizard_stamp_rescore(organization_id: str) -> Literal["dispatch_backlog_full", "dispatch_failed"] | None:
-    from products.growth.backend.temporal.signup_enrichment.trigger import (  # noqa: PLC0415
-        dispatch_wizard_stamp_rescore,
-    )
-
-    return dispatch_wizard_stamp_rescore(organization_id)
-
-
-def request_wizard_stamp_rescore(organization_id: str) -> WizardStampRescoreOutcome:
-    if not settings.EE_AVAILABLE or not _rescore_enabled() or get_instance_region() not in ("US", "EU"):
-        return WizardStampRescoreOutcome(queued=False, reason="disabled")
-
-    if not OrganizationEnrichment.objects.filter(organization_id=organization_id).exists():
-        return WizardStampRescoreOutcome(queued=False, reason="no_enrichment_record")
-
-    failure = _dispatch_wizard_stamp_rescore(organization_id)
-    if failure is not None:
-        return WizardStampRescoreOutcome(queued=False, reason=failure)
-    return WizardStampRescoreOutcome(queued=True)
+from products.growth.backend.models import SdkVersionsDaily
 
 
 def delete_sdk_version_rollups_for_teams(team_ids: list[int]) -> None:

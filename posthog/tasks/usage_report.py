@@ -1,9 +1,7 @@
 import os
-import gzip
 import json
 import time
 import uuid
-import base64
 import logging
 import dataclasses
 from collections import Counter, defaultdict
@@ -4196,27 +4194,6 @@ def serialize_full_org_report(org_report: OrgReport, instance_metadata: Instance
     return _get_full_org_usage_report_as_dict(full)
 
 
-def _queue_report(producer: Any, organization_id: str, full_report_dict: dict[str, Any]) -> None:
-    json_data = json.dumps(
-        {"organization_id": organization_id, "usage_report": full_report_dict},
-        separators=(",", ":"),
-    )
-    compressed_bytes = gzip.compress(json_data.encode("utf-8"))
-    compressed_b64 = base64.b64encode(compressed_bytes).decode("ascii")
-
-    message_attributes = {
-        "content_encoding": "gzip",
-        "content_type": "application/json",
-    }
-
-    response = producer.send_message(message_body=compressed_b64, message_attributes=message_attributes)
-
-    if not response:
-        logger.exception(f"Failed to send usage report for organization {organization_id}")
-
-    return
-
-
 @shared_task(**USAGE_REPORT_PARENT_TASK_KWARGS, max_retries=3)
 def send_all_org_usage_reports(
     dry_run: bool = False,
@@ -4233,15 +4210,6 @@ def send_all_org_usage_reports(
     period = get_previous_day(at=at_date)
 
     instance_metadata = get_instance_metadata(period)
-
-    producer = None
-    try:
-        if settings.EE_AVAILABLE:
-            from ee.sqs.SQSProducer import get_sqs_producer
-
-            producer = get_sqs_producer("usage_reports")
-    except Exception:
-        pass
 
     pha_client = get_ph_client(sync_mode=True, max_retries=SYNC_SEND_MAX_RETRIES, timeout=SYNC_SEND_TIMEOUT_SECONDS)
 
@@ -4333,17 +4301,6 @@ def send_all_org_usage_reports(
                     logger.exception(
                         f"Failed to capture report for organization {organization_id}",
                         error=capture_err,
-                    )
-
-            # Then send the reports to billing through SQS (only if the producer is available)
-            if has_non_zero_usage(full_report) and producer:
-                try:
-                    _queue_report(producer, organization_id, full_report_dict)
-                    total_orgs_sent += 1
-                except Exception as err:
-                    logger.exception(
-                        f"Failed to queue report for organization {organization_id}",
-                        error=err,
                     )
 
         except Exception as loop_err:

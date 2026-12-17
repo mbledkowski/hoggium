@@ -405,10 +405,9 @@ export const PlatformAlertOwnerEnumApi = {
  * * `snoozed` - Snoozed
  * * `broken` - Broken
  */
-export type BillingAlertConfigurationStateEnumApi =
-    (typeof BillingAlertConfigurationStateEnumApi)[keyof typeof BillingAlertConfigurationStateEnumApi]
+export type PlatformAlertStateEnumApi = (typeof PlatformAlertStateEnumApi)[keyof typeof PlatformAlertStateEnumApi]
 
-export const BillingAlertConfigurationStateEnumApi = {
+export const PlatformAlertStateEnumApi = {
     NotFiring: 'not_firing',
     Firing: 'firing',
     Errored: 'errored',
@@ -433,7 +432,7 @@ export interface PlatformAlertApi {
      * * `errored` - Errored
      * * `snoozed` - Snoozed
      * * `broken` - Broken */
-    readonly state: BillingAlertConfigurationStateEnumApi
+    readonly state: PlatformAlertStateEnumApi
     /**
      * When the current firing started. Null when the instance is not firing.
      * @nullable
@@ -538,7 +537,7 @@ export interface PlatformAlertStateIntervalApi {
      * * `errored` - Errored
      * * `snoozed` - Snoozed
      * * `broken` - Broken */
-    state: BillingAlertConfigurationStateEnumApi
+    state: PlatformAlertStateEnumApi
     /** Whether the alert was enabled during the interval. */
     enabled: boolean
 }
@@ -2891,7 +2890,7 @@ export interface PlatformAlertEventApi {
      * * `errored` - Errored
      * * `snoozed` - Snoozed
      * * `broken` - Broken */
-    previous_state: BillingAlertConfigurationStateEnumApi
+    previous_state: PlatformAlertStateEnumApi
     /** The alert's state after it.
      *
      * * `not_firing` - Not firing
@@ -2899,7 +2898,7 @@ export interface PlatformAlertEventApi {
      * * `errored` - Errored
      * * `snoozed` - Snoozed
      * * `broken` - Broken */
-    state: BillingAlertConfigurationStateEnumApi
+    state: PlatformAlertStateEnumApi
     /**
      * What a check measured. Null for a change, or a check that measured nothing.
      * @nullable

@@ -16,7 +16,7 @@ Do not duplicate `.agents/security.md`. Use it for full rules and examples.
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Config comes from env vars in `posthog/settings/`, sourced from secret store/charts at deploy time.                | [review] + [../../.agents/architecture.md](../../.agents/architecture.md) | Settings modules live under [`../../posthog/settings/`](../../posthog/settings/).                                                                                                                                       |
 | Never add keys to `posthog/settings/dynamic_settings.py`.                                                          | `[lint: no-new-instance-settings]`                                        | Dynamic settings are plain-text Postgres rows editable by staff and can override env vars. Use env var or feature flag. See [`../../posthog/settings/dynamic_settings.py`](../../posthog/settings/dynamic_settings.py). |
-| Secrets live in `.env.local` with `op://` references (1Password) or deployment secret store. Never commit secrets. | [review], [../../AGENTS.md](../../AGENTS.md) public-repo rule             | `SECRET_KEY` guard exists in settings; local/test fallbacks are explicit.                                                                                                                                               |
+| Secrets live in `.env.local` with `op://` references (1Password) or deployment secret store. Never commit secrets. | [review], [../AGENTS.md](../AGENTS.md) public-repo rule                   | `SECRET_KEY` guard exists in settings; local/test fallbacks are explicit.                                                                                                                                               |
 | Each encryption/signing purpose gets its own key.                                                                  | [review], security.md "Secrets & key management"                          | Do not extend `SECRET_KEY` to new purposes. Do not extend `INTERNAL_API_SECRET` to new service-to-service calls.                                                                                                        |
 | `ENCRYPTION_SALT_KEYS` is only for Django encrypted model fields.                                                  | [review], security.md                                                     | New purpose uses its own `<PURPOSE>_ENCRYPTION_KEYS` / `<PURPOSE>_SIGNING_KEYS`. Support rotation (`new,old`) and fail closed in prod.                                                                                  |
 | `SECRET_KEY` is frozen/load-bearing.                                                                               | [review], security.md                                                     | Existing defaults to `SECRET_KEY` are migration debt; do not copy for new keys.                                                                                                                                         |
@@ -48,7 +48,7 @@ All outbound third-party HTTP calls that need shared budget or telemetry go thro
 
 | Rule                                                                                                                                     | Enforcement / source                                                                      |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Python `requests` calls to GitHub/Slack under `common/`, `ee/`, `posthog/`, `products/` use egress.                                      | `[lint: github-api-calls-go-through-egress, slack-api-calls-go-through-egress]`           |
+| Python `requests` calls to GitHub/Slack under `common/`, `posthog/`, `products/` use egress.                                             | `[lint: github-api-calls-go-through-egress, slack-api-calls-go-through-egress]`           |
 | Other GitHub/Slack call shapes (URL vars, `requests.Session`, `httpx`, `aiohttp`, `urllib.request`, aliased SDK client) also use egress. | `[lint: github-api-calls-go-through-egress-wide, slack-api-calls-go-through-egress-wide]` |
 | New third-party domain that needs rate limiting/telemetry gets a domain package under `posthog/egress/`.                                 | [review] + `/routing-outbound-api-calls`                                                  |
 
@@ -112,7 +112,7 @@ Security notes:
 
 ## Public repository rule
 
-From [../../AGENTS.md](../../AGENTS.md):
+From [../AGENTS.md](../AGENTS.md):
 
 - This repository is public. Branch names, commits, PR text, comments, screenshots, tests, fixtures, and sample data are public forever.
 - Never publish private incidents, customer data, private conversations, unreleased roadmap details, or security-sensitive implementation details.

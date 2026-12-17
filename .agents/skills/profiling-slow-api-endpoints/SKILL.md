@@ -41,9 +41,7 @@ Check for repeated queries, count queries, and work that does not block the resp
 A reduced query can use a different plan.
 Local data and statistics can also produce a different plan.
 
-Use
-[`querying-production-databases-via-metabase`](../querying-production-databases-via-metabase/SKILL.md)
-to inspect the production read replica.
+Inspect the plan on your own database replica.
 Start with `EXPLAIN`.
 Use `EXPLAIN (ANALYZE, BUFFERS)` only when the exact `SELECT` is safe to run.
 Inspect row estimates, indexes, join types, loops, filters, sorts, and buffer use.

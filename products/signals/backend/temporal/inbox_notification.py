@@ -54,7 +54,7 @@ class InboxNotificationState:
     task_terminal: bool
     # Whether the report already notified. Defaults to False so a history written before this field
     # decodes to the old behavior and replays through the same commands (see
-    # .claude/rules/temporal-workflow-versioning.md, the activity-output gating pattern).
+    # `posthog/temporal/AGENTS.md`, section "Workflow versioning", the activity-output gating pattern).
     already_notified: bool = False
 
 

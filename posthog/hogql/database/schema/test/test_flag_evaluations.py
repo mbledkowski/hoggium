@@ -8,13 +8,7 @@ from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
 
 import time_machine
-from posthog.test.base import (
-    BaseTest,
-    ClickhouseTestMixin,
-    _create_event,
-    cleanup_materialized_columns,
-    flush_persons_and_events,
-)
+from posthog.test.base import BaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events
 from unittest.mock import patch
 
 from django.conf import settings
@@ -87,8 +81,6 @@ from products.event_definitions.backend.models import PropertyDefinition
 from products.feature_flags.backend.facade.enums import FlagEvaluationsMode
 from products.feature_flags.backend.models.organization_feature_flags_config import OrganizationFeatureFlagsConfig
 from products.session_replay.backend.facade.testing import produce_replay_summary
-
-from ee.clickhouse.materialized_columns.columns import materialize
 
 EVENT_PROBE = "from-event-properties"
 
@@ -2030,20 +2022,12 @@ class TestFlagEvaluationsTable(ClickhouseTestMixin, BaseTest):
     @parameterized.expand(
         [
             ("no_materialized_column", None, "isNull(properties.$current_url)", True),
-            ("materialized_event_property", ("properties", "$current_url"), "isNull(properties.$current_url)", False),
-            ("materialized_person_property", ("person_properties", "email"), "isNull(person.properties.email)", False),
-            # The pin keeps the flag key away from "" and "null", the values a materialized column reads differently.
-            ("materialized_flag_key", ("properties", "$feature_flag"), "isNull(properties.$current_url)", True),
         ]
     )
     @override_settings(CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA=False)
     def test_property_read_from_a_materialized_column_on_events_keeps_reading_events_in_mode_1(
         self, _name: str, materialized_property: tuple[TableColumn, str] | None, condition: str, swaps: bool
     ):
-        if materialized_property is not None:
-            table_column, property_name = materialized_property
-            materialize("events", property_name, table_column=table_column)
-            self.addCleanup(cleanup_materialized_columns)
         for value in ("", "null"):
             row_uuid = uuid.uuid4()
             properties: dict[str, str | int | None] = {"$feature_flag": "parity-flag", "$current_url": value}

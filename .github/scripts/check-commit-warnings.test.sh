@@ -25,17 +25,9 @@ fail() {
     exit 1
 }
 
-# An empty index makes every tracked file read as deleted, so the staged list runs to
-# thousands of paths. A match early in a list that long can close the pipe before git
-# finishes writing it, and under pipefail that has to still produce the warning.
+# An empty index puts every tracked path in the staged list, exercising the
+# access-control check with more output than a grep -q pipeline can consume.
 rm -f "$index"
-stage .claude/hooks/session-start.sh
-output="$(run .github/scripts/check-claude-hooks.sh)"
-case "$output" in
-    *"reserved for env bootstrapping"*) ;;
-    *) fail "a long staged list lost the .claude/hooks warning" ;;
-esac
-
 stage posthog/hogql/ACCESS_CONTROL.md
 output="$(trap '' PIPE; run .github/scripts/check-access-control-doc-sync.sh 2>&1)"
 [ -z "$output" ] || fail "staging the access control doc produced output: $output"
@@ -78,8 +70,6 @@ esac
 
 from_head
 stage posthog/models/team/team.py
-output="$(run .github/scripts/check-claude-hooks.sh)"
-[ -z "$output" ] || fail "hooks warning fired on an unrelated path"
 output="$(run .github/scripts/check-quill-agents-md.sh)"
 [ -z "$output" ] || fail "quill warning fired on an unrelated path"
 

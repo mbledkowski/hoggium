@@ -16,7 +16,7 @@ from rest_framework_dataclasses.serializers import DataclassSerializer
 from posthog.api.mixins import ValidatedRequest, validated_request
 from posthog.api.pagination import PrecountedLimitOffsetPagination
 from posthog.api.routing import TeamAndOrgViewSetMixin
-from posthog.exceptions import Conflict, QuotaLimitExceeded
+from posthog.exceptions import Conflict
 from posthog.models.user import User
 from posthog.permissions import (
     AccessControlPermission,
@@ -142,7 +142,6 @@ from products.aeo.backend.facade.contracts import (
     HeadToHeadTopic,
     InvalidDateRangeError,
     LastRun,
-    OutOfAICreditsError,
     PageMover,
     Prompt,
     PromptAuthor,
@@ -2645,20 +2644,17 @@ class AEOPromptViewSet(_AEOFlagGateMixin, viewsets.GenericViewSet):
                 "Prompt suggestions need AI data processing approved for your organization. An admin can approve it in organization settings."
             )
         data = request.validated_data
-        try:
-            job = start_prompt_suggestions(
-                self.team_id,
-                PromptSuggestionRequest(
-                    domain=data["domain"],
-                    brand=data.get("brand", ""),
-                    description=data.get("description", ""),
-                    competitors=tuple(data.get("competitors", [])),
-                    topics=tuple(data.get("topics", [])),
-                    count=data["count"],
-                ),
-            )
-        except OutOfAICreditsError as error:
-            raise QuotaLimitExceeded(str(error))
+        job = start_prompt_suggestions(
+            self.team_id,
+            PromptSuggestionRequest(
+                domain=data["domain"],
+                brand=data.get("brand", ""),
+                description=data.get("description", ""),
+                competitors=tuple(data.get("competitors", [])),
+                topics=tuple(data.get("topics", [])),
+                count=data["count"],
+            ),
+        )
         return Response(AEOPromptSuggestionJobSerializer(job).data, status=status.HTTP_202_ACCEPTED)
 
     @validated_request(

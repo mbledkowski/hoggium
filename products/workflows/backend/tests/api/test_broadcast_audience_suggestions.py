@@ -76,7 +76,6 @@ class TestBroadcastAudienceSuggestions(ClickhouseTestMixin, APIBaseTest):
         super().setUp()
         for key in (_cache_key, _in_progress_key, _lock_key):
             cache.delete(key(self.team.id))
-        patch(f"{SERVICE}.is_privacy_mode_enabled", return_value=False).start()
         self.addCleanup(patch.stopall)
         self.organization.is_ai_data_processing_approved = True
         self.organization.save()

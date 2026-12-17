@@ -13,7 +13,6 @@ from posthog.admin.console.oauth_application_panels import (
     KIND_LABELS,
     OAUTH_APPLICATIONS_TOOL_KEY,
     app_kind,
-    decision_operation_links,
     provisioning_status,
     review_page_url,
 )
@@ -279,22 +278,10 @@ class OAuthApplicationsTool(ConsoleTool):
         app = review.application
         evidence = _evidence_text(review)
         app_url = RECORD_TYPES["oauth-application"].url(app)
-        decisions = decision_operation_links(app)
         if partner_provisioning_status(app, review) == PartnerProvisioningStatus.WAITING_FOR_STAFF:
-            summary = Notice(
-                text=(
-                    f"{app.name} is waiting for a staff decision. Read the evidence and the timeline below, then "
-                    "decide at the bottom of the page."
-                ),
-                tone=Tone.WARNING,
-            )
+            summary = Notice(text=f"{app.name} is waiting for a staff decision.", tone=Tone.WARNING)
         else:
-            summary = Notice(
-                text=(
-                    f"{app.name} registered for provisioning from {app.client_id}. Change the decision or its "
-                    "capabilities on the app's page."
-                )
-            )
+            summary = Notice(text=f"{app.name} registered for provisioning from {app.client_id}.")
         return Page(
             blocks=(
                 summary,
@@ -312,7 +299,7 @@ class OAuthApplicationsTool(ConsoleTool):
                 *((Notice(text=review.reason),) if review.reason else ()),
                 *((Output(text=evidence),) if evidence else ()),
                 log,
-                Links(items=(*decisions, Link(label="Open the app", href=app_url, primary=not decisions))),
+                Links(items=(Link(label="Open the app", href=app_url, primary=True),)),
                 Table(
                     columns=("Temporal workflow",),
                     rows=(
@@ -337,13 +324,7 @@ class OAuthApplicationsTool(ConsoleTool):
 
         return Page(
             blocks=(
-                Notice(
-                    text=(
-                        "Open an app to manage it. Every app that registers itself as a provisioning partner is "
-                        "reviewed before it can create accounts, and reviews the pipeline cannot settle wait for "
-                        "staff. Staff accept or block a partner on its page, and can change that decision later."
-                    )
-                ),
+                Notice(text="Open an app to view its provisioning status and review."),
                 _review_counts(),
                 Filters(
                     form=form,

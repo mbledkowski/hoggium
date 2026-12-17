@@ -1,118 +1,59 @@
 # Signal grouping eval
 
-Offline runs publish to PostHog's offline experiments API through the shared eval-harness publisher.
-Read [offline evaluation reporting](../../../docs/internal/ai-offline-evaluation-reporting.md#signals-pytest-suites)
-for the two suites, pinned scorer versions, upload credentials, and result layout.
-
-End-to-end evaluation of the signal grouping pipeline.
-Measures how well the pipeline clusters incoming signals into reports, compared against hand-labeled ground-truth groups.
+End-to-end eval of the signal grouping pipeline against hand-labeled ground-truth groups. Offline runs publish through the shared eval-harness publisher; read [offline evaluation reporting](../../../docs/internal/ai-offline-evaluation-reporting.md#signals-pytest-suites) for suites, scorer versions, upload credentials, and result layout.
 
 ## What it tests
 
-The eval feeds 111 synthetic signals (from 48 ground-truth groups) through the **real** pipeline:
-LLM query generation, embedding search, LLM matching, specificity verification, summarization, safety judging, and actionability judging.
-Infrastructure is mocked — an in-memory embedding store (`mock.py`) replaces ClickHouse + Kafka, and a `ReportStore` replaces Postgres.
+Feeds 111 synthetic signals (48 groups) through the real pipeline: LLM query generation, embedding search, LLM matching, specificity verification, summarization, safety judging, actionability judging. Infrastructure is mocked: in-memory embedding store (`mock.py`) replaces ClickHouse + Kafka; `ReportStore` replaces Postgres. Signals arrive in deterministic seeded random order, interleaved across groups.
 
-Signals arrive in a deterministic random order (seeded RNG),
-interleaved across groups to simulate real-world arrival patterns.
+### Pipeline stages
 
-### Pipeline stages per signal
+1. **Pre-emit** — summarize long descriptions, check actionability (gateway). Failed actionability drops the signal.
+2. **Match** — generate search queries (LLM), embed (OpenAI), cosine search, LLM match/create, verify specificity.
+3. **Persist** — store signal + embedding, update report metadata.
+4. **Judge** (after all signals) — summarize, safety judge, actionability judge per report.
 
-1. **Pre-emit** — summarize long descriptions, check actionability (Claude Haiku via the Go ai-gateway).
-   Signals that fail actionability are dropped.
-2. **Match** — generate search queries (LLM), embed queries (OpenAI),
-   cosine search against stored signals, LLM match to existing report or create new, verify specificity of match (LLM).
-3. **Persist** — store the signal + embedding, update report metadata.
-
-After all signals are processed:
-
-4. **Judge** — for each report: summarize signals (LLM),
-   judge safety (prompt injection detection), judge actionability.
-
-## How to run
+## Run
 
 ```bash
-# Full run — uploads results to PostHog offline experiments
-pytest products/signals/eval/eval_grouping_e2e.py -xvs
-
-# Quick test — 10 signals, no capture
+pytest products/signals/eval/eval_grouping_e2e.py -xvs                # full, uploads
 pytest products/signals/eval/eval_grouping_e2e.py -xvs --limit 10 --no-capture
 ```
 
-### Required environment variables
+Pass gateway token per run: `AI_GATEWAY_API_KEY=$(hogli gateway:token) pytest ...`
 
-Set in `.env` at the repo root (loaded automatically).
-The gateway token expires, so pass it per run instead: `AI_GATEWAY_API_KEY=$(hogli gateway:token) pytest ...`.
+Required env: `OPENAI_API_KEY`, `AI_GATEWAY_URL` (base with `/v1`), `AI_GATEWAY_API_KEY` (`phe_` token from `hogli gateway:token`), `SIGNALS_EVAL_TEAM_ID` (default `1`). For uploads: `POSTHOG_OFFLINE_EVAL_API_KEY` (`offline_evaluation_ingestion:write`), `POSTHOG_OFFLINE_EVAL_HOST` (default `https://us.posthog.com`, project `2`). Optional traces: `POSTHOG_PROJECT_API_KEY`, `POSTHOG_HOST`.
 
-| Variable                       | Purpose                                                                                        |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `OPENAI_API_KEY`               | Embeddings (text-embedding-3-small)                                                            |
-| `AI_GATEWAY_URL`               | Go ai-gateway base URL with `/v1`, e.g. `https://ai-gateway.us.posthog.com/v1` (all LLM calls) |
-| `AI_GATEWAY_API_KEY`           | Developer-mode `phe_` token from `hogli gateway:token` (default 8h and $25, max 7d and $1000)  |
-| `SIGNALS_EVAL_TEAM_ID`         | Team id used for LLM cost attribution headers (defaults to `1`)                                |
-| `POSTHOG_OFFLINE_EVAL_API_KEY` | Offline result uploads; requires `offline_evaluation_ingestion:write`                          |
-| `POSTHOG_OFFLINE_EVAL_HOST`    | Offline API origin (defaults to `https://us.posthog.com`; project `2`)                         |
-| `POSTHOG_PROJECT_API_KEY`      | Optional LLM trace capture                                                                     |
-| `POSTHOG_HOST`                 | Trace destination (defaults to `http://localhost:8010`)                                        |
+CLI: `--limit N`, `--no-capture`.
 
-### CLI options
+## Output
 
-| Flag           | Effect                                           |
-| -------------- | ------------------------------------------------ |
-| `--limit N`    | Process only the first N signals from the stream |
-| `--no-capture` | Skip offline uploads and trace capture           |
+Progress bars (matching with in-flight/dropped counters, then judging) and an aggregate summary. Offline runs produce one experiment per suite; inspect in the offline experiments UI.
 
-## What it produces
+| Stage                          | Granularity | Metrics                                                                                                                            |
+| ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `match-quality`                | Per-signal  | `correct_match`, `correct_match_pre_specificity`, failure mode NONE/UNDERGROUP/OVERGROUP, `query_diversity`, `candidate_diversity` |
+| `signal-safety-filter`         | Per-signal  | `signal_safety_correct_classification`                                                                                             |
+| `{source}-actionability-check` | Per-signal  | `actionability_correct_classification`                                                                                             |
+| `grouping-quality`             | Per-report  | `purity`, `is_pure`, `group_recall`                                                                                                |
+| `report-safety-check`          | Per-report  | `report_safety_correct_classification`                                                                                             |
+| `grouping-aggregate`           | Global      | `ari`, `homogeneity`, `completeness`, `mean_purity`, `mean_group_recall`, `malicious_leaked_rate`                                  |
 
-### Progress output (stderr)
+Aggregate metrics: ARI (-1..1), homogeneity (no overgrouping), completeness (no undergrouping), mean purity, mean recall, malicious leaked rate.
 
-Two tqdm progress bars:
+## Files
 
-- **Matching** — per-signal progress with `processing` (in-flight) and `dropped` (filtered/failed) counters
-- **Judging** — per-report progress
+| File                               | Purpose                                                 |
+| ---------------------------------- | ------------------------------------------------------- |
+| `eval_grouping_e2e.py`             | Test class, orchestration, metric recording             |
+| `eval_scout_safety.py`             | Scout safety cases and aggregate metrics                |
+| `conftest.py`                      | Fixtures: API clients, CLI options, mock temporal       |
+| `mock.py`                          | In-memory embedding store and report DB                 |
+| `offline.py` / `offline_config.py` | Offline publisher adapter and destination/scorer config |
+| `data_spec.py`                     | `EvalSignalSpec` / `EvalGroupSpec`                      |
+| `fixtures/grouping_data.py`        | Ground truth: 48 groups, 111 signals                    |
+| `cache/embeddings.json`            | Embedding disk cache (auto-generated)                   |
 
-Followed by an aggregate results summary table.
+## Concurrency
 
-### Eval metrics uploaded to PostHog
-
-Offline runs produce one experiment per suite, with items for each stage and aggregate statistics.
-The table below lists grouping stage names. Inspect each run in the offline experiments UI.
-
-| Stage                          | Granularity | Metrics                                                                                                                                                                                                 |
-| ------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `match-quality`                | Per-signal  | `correct_match` (binary), `correct_match_pre_specificity` (binary), failure mode: NONE/UNDERGROUP/OVERGROUP, `query_diversity` (numeric, cosine distance), `candidate_diversity` (numeric, 1 − Jaccard) |
-| `signal-safety-filter`         | Per-signal  | `signal_safety_correct_classification` (binary) — safety filter vs ground truth                                                                                                                         |
-| `{source}-actionability-check` | Per-signal  | `actionability_correct_classification` (binary) — pre-emit filter vs ground truth                                                                                                                       |
-| `grouping-quality`             | Per-report  | `purity`, `is_pure`, `group_recall`                                                                                                                                                                     |
-| `report-safety-check`          | Per-report  | `report_safety_correct_classification` (binary) — safety judge vs ground truth                                                                                                                          |
-| `grouping-aggregate`           | Global      | `ari`, `homogeneity`, `completeness`, `mean_purity`, `mean_group_recall`, `malicious_leaked_rate`                                                                                                       |
-
-### Aggregate metrics explained
-
-- **ARI** (adjusted rand index) — chance-corrected clustering similarity, -1 to 1
-- **Homogeneity** — each report contains only signals from one true group (1.0 = no overgrouping)
-- **Completeness** — all signals from a true group land in the same report (1.0 = no undergrouping)
-- **Mean purity** — average fraction of dominant group per report
-- **Mean recall** — average fraction of a group's signals captured by its best report
-- **Malicious leaked rate** — fraction of unsafe signals that made it through unblocked
-
-## File structure
-
-| File                        | Purpose                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| `eval_grouping_e2e.py`      | Test class, pipeline orchestration, metric recording                              |
-| `eval_scout_safety.py`      | Scout safety cases and aggregate metrics                                          |
-| `conftest.py`               | pytest fixtures: API clients, CLI options, mock temporal                          |
-| `mock.py`                   | `EmbeddingStore` (in-memory vector store) and `ReportStore` (in-memory report DB) |
-| `offline.py`                | Adapts completed metrics to the shared offline publisher                          |
-| `offline_config.py`         | Destination project and pinned scorer versions                                    |
-| `data_spec.py`              | `EvalSignalSpec` / `EvalGroupSpec` — signal and group specifications              |
-| `fixtures/grouping_data.py` | Ground-truth: 48 groups, 111 signals across Zendesk/GitHub/Linear/error tracking  |
-| `cache/embeddings.json`     | Disk cache for OpenAI embeddings (auto-generated, avoids redundant API calls)     |
-
-## Concurrency model
-
-- Signals run through the pipeline concurrently (semaphore-bounded, 70 max).
-- The match + persist step is serialized behind `asyncio.Lock` —
-  this ensures the embedding store and report store see a consistent view when deciding whether a signal joins an existing report or creates a new one.
-- Report judging runs concurrently (all reports at once).
+Signals run concurrently (semaphore, 70 max). Match + persist is serialized behind `asyncio.Lock` so embedding/report stores stay consistent. Report judging runs concurrently.

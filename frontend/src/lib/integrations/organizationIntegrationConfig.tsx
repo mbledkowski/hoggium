@@ -1,7 +1,5 @@
 import { IntegrationKind, IntegrationType } from '~/types'
 
-import { VercelIntegrationSuffix } from './VercelIntegrationSuffix'
-
 export type OrganizationIntegrationConfig = {
     getSuffix: (integration: IntegrationType) => JSX.Element | undefined
     getDisplayName: (integration: IntegrationType) => string
@@ -9,7 +7,7 @@ export type OrganizationIntegrationConfig = {
 
 const INTEGRATION_CONFIGS: Partial<Record<IntegrationKind, OrganizationIntegrationConfig>> = {
     vercel: {
-        getSuffix: (integration) => <VercelIntegrationSuffix integration={integration} />,
+        getSuffix: () => undefined,
         getDisplayName: (integration) => integration.config?.account?.name || integration.display_name || 'Vercel',
     },
 }

@@ -9,7 +9,6 @@ from posthog.test.base import (
     ClickhouseTestMixin,
     _create_event,
     _create_person,
-    also_test_with_materialized_columns,
     flush_persons_and_events,
     override_settings,
     snapshot_clickhouse_queries,
@@ -377,7 +376,6 @@ class TestEvents(ClickhouseTestMixin, APIBaseTest):
         response = self.client.get(f"/api/projects/{self.team.id}/events/values/?key=custom_event").json()
         assert sorted(events) == sorted(event["name"] for event in response["results"])
 
-    @also_test_with_materialized_columns(["random_prop"])
     @snapshot_clickhouse_queries
     def test_event_property_values(self):
         with time_machine.travel("2020-01-10", tick=False):
@@ -530,7 +528,6 @@ class TestEvents(ClickhouseTestMixin, APIBaseTest):
             assert args[0] == ExecutionMode[expected_mode_name]
             assert "analytics_props" in kwargs
 
-    @also_test_with_materialized_columns(["test_prop"])
     @time_machine.travel("2020-01-20 20:00:00", tick=False)
     @snapshot_clickhouse_queries
     def test_event_property_values_without_hidden_properties(self):
@@ -563,7 +560,6 @@ class TestEvents(ClickhouseTestMixin, APIBaseTest):
         assert "another_visible" in keys
         assert len(response["results"]) == 3
 
-    @also_test_with_materialized_columns(["hidden_prop", "visible_prop"])
     @time_machine.travel("2020-01-20 20:00:00", tick=False)
     @snapshot_clickhouse_queries
     def test_event_property_values_with_hidden_properties(self):

@@ -41,9 +41,6 @@ from products.warehouse_sources.backend.temporal.data_imports.workflow_activitie
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.calculate_table_size import (
     CalculateTableSizeActivityInputs,
 )
-from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits import (
-    CheckBillingLimitsActivityInputs,
-)
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.create_job_model import (
     CreateExternalDataJobModelActivityInputs,
     CreateExternalDataJobModelActivityOutputs,
@@ -68,8 +65,6 @@ def _stub_activities(
     source_has_new_data: bool = True,
     scheduled_full_refresh: bool = False,
     repartition_needed: bool = True,
-    billing_limit_checked: bool = True,
-    hit_billing_limit: bool = False,
     source_templates_needed: bool = True,
 ) -> list:
     @activity.defn(name="check_pipeline_version_activity")
@@ -102,15 +97,8 @@ def _stub_activities(
             fast_return_eligible=fast_return_eligible,
             scheduled_full_refresh=scheduled_full_refresh,
             repartition_needed=repartition_needed,
-            billing_limit_checked=billing_limit_checked,
-            hit_billing_limit=hit_billing_limit,
             source_templates_needed=source_templates_needed,
         )
-
-    @activity.defn(name="check_billing_limits_activity")
-    async def check_billing(inputs: CheckBillingLimitsActivityInputs) -> bool:
-        executed.append("check_billing_limits_activity")
-        return False
 
     @activity.defn(name="maybe_repartition_table_activity")
     async def maybe_repartition(inputs: RepartitionActivityInputs) -> None:
@@ -153,7 +141,6 @@ def _stub_activities(
         acquire_lock,
         release_lock,
         create_job,
-        check_billing,
         maybe_repartition,
         import_data,
         create_templates,
@@ -170,8 +157,6 @@ async def _run_workflow(
     source_has_new_data: bool = True,
     scheduled_full_refresh: bool = False,
     repartition_needed: bool = True,
-    billing_limit_checked: bool = True,
-    hit_billing_limit: bool = False,
     source_templates_needed: bool = True,
 ) -> tuple[list[str], list[str]]:
     """Run the workflow with stubbed activities; return (executed activities + child starts in
@@ -204,8 +189,6 @@ async def _run_workflow(
                     source_has_new_data=source_has_new_data,
                     scheduled_full_refresh=scheduled_full_refresh,
                     repartition_needed=repartition_needed,
-                    billing_limit_checked=billing_limit_checked,
-                    hit_billing_limit=hit_billing_limit,
                     source_templates_needed=source_templates_needed,
                 ),
                 workflow_runner=UnsandboxedWorkflowRunner(),
@@ -331,32 +314,6 @@ async def test_repartition_activity_is_scheduled_only_when_job_creation_finds_wo
 
     assert ("maybe_repartition_table_activity" in executed) is repartition_needed
     assert "import_data_activity_sync" in executed
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "billing_limit_checked,hit_billing_limit,expect_check_activity,expect_import",
-    [
-        pytest.param(True, False, False, True, id="answered_under_limit_syncs"),
-        pytest.param(True, True, False, False, id="answered_over_limit_stops_the_run"),
-        pytest.param(False, False, True, True, id="legacy_payload_runs_the_check_activity"),
-    ],
-)
-async def test_billing_limit_answered_by_job_creation_skips_the_check_activity(
-    billing_limit_checked: bool, hit_billing_limit: bool, expect_check_activity: bool, expect_import: bool
-) -> None:
-    executed, _ = await _run_workflow(
-        consumer_manages_job_status=False,
-        billing_limit_checked=billing_limit_checked,
-        hit_billing_limit=hit_billing_limit,
-    )
-
-    assert ("check_billing_limits_activity" in executed) is expect_check_activity
-    assert ("import_data_activity_sync" in executed) is expect_import
-    expected_status = (
-        ExternalDataJob.Status.COMPLETED if expect_import else ExternalDataJob.Status.BILLING_LIMIT_REACHED
-    )
-    assert f"update_external_data_job_model:status={expected_status}" in executed
 
 
 @pytest.mark.asyncio

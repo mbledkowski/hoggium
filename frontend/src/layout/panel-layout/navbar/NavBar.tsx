@@ -68,10 +68,13 @@ export const NavBar = memo(function NavBar(): JSX.Element {
         visitedNavTabs,
     } = useValues(panelLayoutLogic)
     const { mobileLayout: isMobileLayout } = useValues(navigation3000Logic)
-    const { aiChatBackendAvailable, isPhaiSandboxFlagOn } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable, isPhaiSandboxFlagOn } = useValues(aiShellLogic)
     const tasksEnabled = useFeatureFlag('TASKS') || isPhaiSandboxFlagOn
     // Chat keeps a working home for task history and filters, so only an empty Chat tab is disabled.
+    // A production build without the chat backend (and without tasks) omits the tab entirely; a
+    // development build keeps it as a disabled placeholder.
     const isChatTabDisabled = !aiChatBackendAvailable && !tasksEnabled
+    const showChatTab = tasksEnabled || aiChatRenderable
     const selectedTab: NavExperimentTab = isChatTabDisabled && activeTab === 'chat' ? 'home' : activeTab
     const { toggleCommand } = useActions(commandLogic)
     const isOverlayOpen = isNavCollapsed && isNavOverlayOpen
@@ -178,7 +181,7 @@ export const NavBar = memo(function NavBar(): JSX.Element {
                                 isLayoutNavCollapsed && 'flex-col'
                             )}
                         >
-                            {TAB_CONFIG.map((tab) => {
+                            {TAB_CONFIG.filter((tab) => tab.id !== 'chat' || showChatTab).map((tab) => {
                                 const isDisabled = tab.id === 'chat' && isChatTabDisabled
                                 return (
                                     <Tabs.Tab

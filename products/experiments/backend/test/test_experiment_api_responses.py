@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 import time_machine
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from parameterized import parameterized
@@ -19,8 +20,6 @@ from products.authorization.backend.facade.enums import ResourceType
 from products.authorization.backend.presentation.querysets import filter_queryset
 from products.experiments.backend.models.experiment import Experiment, ExperimentHoldout, ExperimentSavedMetric
 from products.experiments.backend.test.test_facade_experiments import _CASES, ExperimentFixtures
-
-from ee.api.test.base import APILicensedTest
 
 _RECORDED_AT = datetime(2026, 3, 2, 9, 30, tzinfo=UTC)
 _RUN_SPECIFIC_NUMBERS = frozenset({"id", "team_id", "experiment", "saved_metric", "exposure_cohort", "holdout_id"})
@@ -52,7 +51,7 @@ def _stable_json(body: Any) -> str:
 
 
 @pytest.mark.usefixtures("unittest_snapshot")
-class TestExperimentApiResponses(ExperimentFixtures, APILicensedTest):
+class TestExperimentApiResponses(ExperimentFixtures, APIBaseTest):
     snapshot: Any
 
     @parameterized.expand(_CASES)
@@ -144,7 +143,7 @@ class TestExperimentApiResponses(ExperimentFixtures, APILicensedTest):
         assert _stable_json({name: response.json() for name, response in responses.items()}) == self.snapshot
 
 
-class TestExperimentListAccess(ExperimentFixtures, APILicensedTest):
+class TestExperimentListAccess(ExperimentFixtures, APIBaseTest):
     def _experiment(
         self,
         name: str,

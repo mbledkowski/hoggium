@@ -1026,7 +1026,7 @@ account_email_threads_lazy_join: LazyJoin = LazyJoin(
 account_relationship_definitions: PostgresTable = PostgresTable(
     name="account_relationship_definitions",
     postgres_table_name="customer_analytics_accountrelationshipdefinition",
-    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend CLAUDE.md).
+    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend AGENTS.md).
     access_scope="account",
     # Team-level definitions shared by every account, so a per-account grant never keys these rows.
     resource_level_access_only=True,
@@ -1060,7 +1060,7 @@ account_relationship_definitions: PostgresTable = PostgresTable(
 account_relationships: PostgresTable = PostgresTable(
     name="account_relationships",
     postgres_table_name="customer_analytics_accountrelationship",
-    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend CLAUDE.md).
+    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend AGENTS.md).
     access_scope="account",
     # Child rows expose per-account data: object-level denies must filter the account FK,
     # not the assignment's own id, or a denied account's relationships leak.
@@ -1349,7 +1349,7 @@ feature_request_history: PostgresTable = PostgresTable(
 custom_property_definitions: PostgresTable = PostgresTable(
     name="custom_property_definitions",
     postgres_table_name="customer_analytics_custompropertydefinition",
-    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend CLAUDE.md).
+    # Sub-resource of accounts; gated at the account resource level (see customer_analytics backend AGENTS.md).
     access_scope="account",
     # Team-level definitions shared by every account, so a per-account grant never keys these rows.
     resource_level_access_only=True,

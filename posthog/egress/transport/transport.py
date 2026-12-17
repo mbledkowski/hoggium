@@ -10,8 +10,8 @@ budget-exhausted exception). See :mod:`posthog.egress.github.transport` for the 
 :class:`RecordedEgressClient` is the same transport without the gate, for an API Hoggium observes but
 does not budget, because the API publishes no request limit that a rate budget can model.
 
-:class:`AsyncEgressClient` is the gated algorithm for an aiohttp-based domain (see
-:mod:`posthog.egress.harmonic.transport`): ``request``/``_consume`` are coroutines and the transport
+:class:`AsyncEgressClient` is the gated algorithm for an aiohttp-based domain:
+``request``/``_consume`` are coroutines and the transport
 returns/catches aiohttp's types instead of ``requests``'. The sync and async bases share the
 priority-based denial rule via :func:`_raise_if_denied` rather than each encoding it themselves.
 """
@@ -359,8 +359,8 @@ class EgressClient(_SyncEgressTransport, ABC):
 
 
 class AsyncEgressClient(_EgressHooks, ABC):
-    """The aiohttp counterpart to :class:`EgressClient`, for a domain whose client is async (see
-    :mod:`posthog.egress.harmonic.transport`). Same gate → request → record algorithm, same hooks,
+    """The aiohttp counterpart to :class:`EgressClient`, for a domain whose client is async.
+    Same gate → request → record algorithm, same hooks,
     and the same ``scope``/priority semantics; only the transport is async and speaks aiohttp's types
     instead of ``requests``'.
     """

@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import Callable
 
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from django.db import connection
@@ -22,10 +23,8 @@ from posthog.models.utils import hash_key_value
 
 from products.access_control.backend.models.role import Role, RoleMembership
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestSCIMGroupsAPI(APILicensedTest):
+class TestSCIMGroupsAPI(APIBaseTest):
     def setUp(self):
         super().setUp()
 

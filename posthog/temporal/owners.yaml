@@ -25,8 +25,6 @@ rules:
       owners: team-platform-features
     - match: '/proxy_service/'
       owners: team-platform-features
-    - match: '/quota_limiting/'
-      owners: team-billing
     - match: '/sync_person_distinct_ids/'
       owners: team-ingestion
     - match: '/tests/test_clickhouse_client_routing.py'
@@ -40,7 +38,6 @@ rules:
     - match: '/weekly_digest/'
       owners: team-growth
     - match:
-          - '/tests/salesforce_enrichment/test_*.py'
           - '/tests/usage_report/test_*.py'
       owners: team-billing
     - match:
@@ -48,10 +45,8 @@ rules:
           - '/health_checks/tests/test_*.py'
       owners: team-growth
     - match:
-          - '/ingestion_acceptance_test/test_*.py'
           - '/tests/backfill_group_type_created_at/test_*.py'
           - '/tests/delete_persons/test_*.py'
-          - '/tests/ingestion_acceptance_test/test_*.py'
       owners: team-ingestion
     - match:
           - '/tests/delete_teams/test_*.py'

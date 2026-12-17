@@ -4,7 +4,7 @@ import { urls } from 'scenes/urls'
 import { FileSystemIconType } from '~/queries/schema/schema-general'
 
 import {
-    BillingAlertConfigurationStateEnumApi as PlatformAlertStateApi,
+    PlatformAlertStateEnumApi as PlatformAlertStateApi,
     CalendarUnitEnumApi,
     GroupingModeEnumApi,
     PlatformAlertApi,

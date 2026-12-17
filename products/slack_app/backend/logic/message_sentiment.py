@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from django.conf import settings
 from django.core.cache import caches
 
 import structlog
@@ -204,10 +205,13 @@ class SentimentResponseRequest:
 
 def respond_to_sentiment(request: SentimentResponseRequest) -> SentimentResult | None:
     """React to how the person feels. ``None`` means no attempt, because there is no message."""
-    # Deferred like the other ee imports in this product, so ee stays off the import path of every caller.
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-
     integration = request.integration
+    if settings.EE_AVAILABLE:
+        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
+        privacy_mode = is_privacy_mode_enabled(integration.team)
+    else:
+        privacy_mode = True
     distinct_id = request.posthog_user.distinct_id if request.posthog_user is not None else None
     if not request.person_message:
         return None
@@ -217,7 +221,7 @@ def respond_to_sentiment(request: SentimentResponseRequest) -> SentimentResult |
             team_id=integration.team_id,
             distinct_id=distinct_id,
             trace_id=request.trace_id,
-            privacy_mode=is_privacy_mode_enabled(integration.team),
+            privacy_mode=privacy_mode,
         )
     except Exception:
         logger.warning("slack_app_sentiment_classifier_failed", exc_info=True)

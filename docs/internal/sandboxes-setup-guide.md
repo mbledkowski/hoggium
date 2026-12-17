@@ -11,10 +11,6 @@ The setup command is idempotent — re-run it anytime. It writes the dev JWT key
 to your `.env`, creates the Array OAuth application, enables the `tasks` feature
 flag for every team, and builds the agent skills bundle.
 
-> To trigger runs from Slack (`@PostHog <task>`) instead of the UI, set up a dev Slack
-> workspace and app once this guide is working — see
-> [slack-local-setup-guide.md](./slack-local-setup-guide.md).
-
 ## Test egress identity
 
 Run `go -C products/tasks/services/egress-proxy test -race ./...` from the repository root.
@@ -302,6 +298,28 @@ A gateway-billed run fails at provisioning with `gateway_token_unavailable` when
 `SANDBOX_AI_GATEWAY_PRODUCTS`, when `SANDBOX_AI_GATEWAY_URL` or `SANDBOX_AI_GATEWAY_MINT_KEY` is unset,
 or when the worker refuses the mint. The `tasks.gateway_token.refused` metric carries the refusal reason.
 
+### Agent run telemetry (optional)
+
+To ship agent-server run metadata to PostHog Logs, set both of the first two; the third additionally produces one APM trace per run (root `task_run` span, a `turn` span per prompt, a `tool_call:<kind>` span per tool call) with trace/span ids stamped on the log records:
+
+```bash
+SANDBOX_AGENT_OTEL_LOGS_URL=http://localhost:8000/i/v1/logs  # or https://us.i.posthog.com/i/v1/logs
+SANDBOX_AGENT_OTEL_LOGS_TOKEN=<project API key of the telemetry project>
+SANDBOX_AGENT_OTEL_TRACES_URL=http://localhost:8000/i/v1/traces  # optional, enables APM spans
+```
+
+In cloud, dispatch stamps each run as telemetry-enabled in run state, and the scout run-log mirror only mirrors stamped runs. `DEBUG` skips the stamp, so locally these settings are the only switch. They're injected into the sandbox as `POSTHOG_AGENT_OTEL_LOGS_URL`/`_TOKEN`/`POSTHOG_AGENT_OTEL_TRACES_URL` (deliberately not standard `OTEL_*` names, so OTel SDKs in user code don't auto-export into the telemetry project).
+The agent-server exports run/turn/tool lifecycle metadata (never message content or tool arguments), tagged with `run_id`/`task_id`/`team_id`/`user_id`/`distinct_id` resource attributes and `service.name=posthog-code-agent`.
+Telemetry stays off when either of the first two vars is unset.
+For local Docker sandboxes the localhost URLs are rewritten to `host.docker.internal` automatically; local ingestion requires the `capture-logs` service to be running.
+
+The trace id of a run is its run UUID without dashes, so `/tracing?trace=<run UUID without dashes>` in the telemetry project opens the run.
+The agent-server spans, the mirrored run logs and the `process-task` Temporal workflow spans all carry that trace id.
+The workflow spans carry it only when the run has the telemetry flag on.
+Those runs are also marked as sampled, so a parent-based sampler on the worker keeps every one of them.
+They show up in the same trace only if the Temporal worker's collector forwards to the telemetry project.
+The workflow and the agent-server share a trace id but no parent span, so the workflow spans sit under a `<parent span missing>` row beside `task_run`.
+
 ### ReviewHog project access
 
 The boolean `review-hog` feature flag controls the Code review UI and all project ReviewHog APIs,
@@ -361,7 +379,7 @@ The control's help explains when fixes are paused. Review skill descriptions sum
 To run Flash locally, use `run_review --review-mode flash` from the repository root:
 
 ```bash
-.codex/with-mise python manage.py run_review \
+.agents/with-mise python manage.py run_review \
   --pr-url https://github.com/PostHog/posthog/pull/PR_NUMBER \
   --team-id 1 --user-id 1 --review-mode flash
 ```
@@ -382,28 +400,6 @@ Full findings retain report-level model attribution, and findings without readab
 When recovering a failed publish with `python manage.py publish_review`, the command infers Full or Flash from the completed turn's findings.
 Legacy findings without a stored mode default to Full, and an explicit `--review-mode` must match the stored mode.
 Recovery uses the completed turn's commit when recorded, even if a newer unfinished turn has fetched another commit.
-
-### Agent run telemetry (optional)
-
-To ship agent-server run metadata to PostHog Logs, set both of the first two; the third additionally produces one APM trace per run (root `task_run` span, a `turn` span per prompt, a `tool_call:<kind>` span per tool call) with trace/span ids stamped on the log records:
-
-```bash
-SANDBOX_AGENT_OTEL_LOGS_URL=http://localhost:8000/i/v1/logs  # or https://us.i.posthog.com/i/v1/logs
-SANDBOX_AGENT_OTEL_LOGS_TOKEN=<project API key of the telemetry project>
-SANDBOX_AGENT_OTEL_TRACES_URL=http://localhost:8000/i/v1/traces  # optional, enables APM spans
-```
-
-In cloud, dispatch stamps each run as telemetry-enabled in run state, and the scout run-log mirror only mirrors stamped runs. `DEBUG` skips the stamp, so locally these settings are the only switch. They're injected into the sandbox as `POSTHOG_AGENT_OTEL_LOGS_URL`/`_TOKEN`/`POSTHOG_AGENT_OTEL_TRACES_URL` (deliberately not standard `OTEL_*` names, so OTel SDKs in user code don't auto-export into the telemetry project).
-The agent-server exports run/turn/tool lifecycle metadata (never message content or tool arguments), tagged with `run_id`/`task_id`/`team_id`/`user_id`/`distinct_id` resource attributes and `service.name=posthog-code-agent`.
-Telemetry stays off when either of the first two vars is unset.
-For local Docker sandboxes the localhost URLs are rewritten to `host.docker.internal` automatically; local ingestion requires the `capture-logs` service to be running.
-
-The trace id of a run is its run UUID without dashes, so `/tracing?trace=<run UUID without dashes>` in the telemetry project opens the run.
-The agent-server spans, the mirrored run logs and the `process-task` Temporal workflow spans all carry that trace id.
-The workflow spans carry it only when the run has the telemetry flag on.
-Those runs are also marked as sampled, so a parent-based sampler on the worker keeps every one of them.
-They show up in the same trace only if the Temporal worker's collector forwards to the telemetry project.
-The workflow and the agent-server share a trace id but no parent span, so the workflow spans sit under a `<parent span missing>` row beside `task_run`.
 
 ### MCP server `.env`
 
@@ -427,7 +423,7 @@ Codex trusts only the PostHog memory hooks through session configuration. It doe
 
 Common build, test, and typecheck commands share a sandbox-wide lock, including commands started in the background. When another validation command holds the lock, the shell returns exit code 75 and asks the agent to wait. After the same shell command fails twice during observed watchdog interventions, the session rejects another unchanged attempt. This retry limit applies to every command, not only validation. Codex includes final background results in this limit. Claude background-result tools deliver warnings but lack the command text needed to count retries. Reduce the command's scope or concurrency, or report the memory limit. Validation recognition is best-effort and controls only the lock. It is not a resource limit for arbitrary shell programs.
 
-The guard recognizes validation through `timeout`, `npx`, `hogli`, and `.codex/with-mise`.
+The guard recognizes validation through `timeout`, `npx`, `hogli`, and `.agents/with-mise`.
 It preserves the command's directory, arguments, and inline shell body when identifying retries.
 Script names such as `backend:test` and `build-storybook`, shell continuations, and command substitutions are recognized. Heredoc bodies are skipped before scanning subsequent commands.
 It does not inspect script files: invoke validation directly or through a supported wrapper instead of hiding it in `bash script.sh`.
@@ -626,4 +622,4 @@ cd packages/agent/packages/agent && pnpm build
 | MCP Store connectors don't mount in local sandbox runs (agent lists only `posthog` and `posthog-code-tools`) | Known local-dev gap: store-connector proxy URLs are built from `SANDBOX_API_URL`/`SITE_URL` and, unlike sandbox env vars, are not rewritten to `host.docker.internal` for Docker. The agent SDK drops unreachable servers silently. Affects loop and workflow connectors locally; prod URLs are public so it never applies there                                                                   |
 | `DEBUG` not set                                                                                              | `SANDBOX_PROVIDER=docker` requires `DEBUG=1`. Re-run `python manage.py setup_background_agents` to write it                                                                                                                                                                                                                                                                                        |
 | `... sandbox is for local development only` (RuntimeError at import)                                         | The `docker` / `MODAL_DOCKER` providers require `DEBUG=1` (or `TEST=1`, which pytest sets). `DEBUG=1` is normally exported by the mise environment (`mise.toml` `[env]`) — this fires when you're outside it or explicitly unset `DEBUG` (e.g. to escape the cloud-DEBUG guard). Keep `DEBUG` on and use `CLOUD_DEPLOYMENT=E2E` for cloud-mode dev instead. See [dev-env-vars.md](dev-env-vars.md) |
-| `git commit is disabled in PostHog Desktop`                                                                  | A PATH shim (`git-guard.sh` at `/opt/posthog/bin/git`) blocks `git commit` and `git push` so unsigned commits can't leave the sandbox. Stage changes with `git add`, then use the `git_signed_commit` tool. To bypass during debugging, set `POSTHOG_ALLOW_UNSIGNED_GIT=1`                                                                                                                         |
+| `git commit` disabled in sandbox                                                                             | A PATH shim (`git-guard.sh` at `/opt/posthog/bin/git`) blocks `git commit` and `git push` so unsigned commits can't leave the sandbox. Stage changes with `git add`, then use the `git_signed_commit` tool. To bypass during debugging, set `POSTHOG_ALLOW_UNSIGNED_GIT=1`                                                                                                                         |

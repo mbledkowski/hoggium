@@ -13,10 +13,8 @@ from posthog.test.base import (
     flush_persons_and_events,
     snapshot_clickhouse_queries,
 )
-from unittest import skipUnless
 from unittest.mock import ANY, MagicMock, patch
 
-from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
 from nanoid import generate
@@ -8218,31 +8216,6 @@ class TestSurveyResponsesList(ClickhouseTestMixin, APIBaseTest):
         data = response.json()
         self.assertEqual(len(data["results"]), 1)
         self.assertEqual(data["results"][0]["distinct_id"], "kept")
-
-
-class TestSurveySummarizeDispatchesToHeadline(APIBaseTest):
-    def setUp(self):
-        super().setUp()
-        self.survey = Survey.objects.create(
-            team=self.team,
-            name="Test",
-            type="popover",
-            questions=[{"id": "q1", "type": "open", "question": "Why?"}],
-        )
-
-    @skipUnless(settings.EE_AVAILABLE, "Survey headline generation uses the enterprise backend")
-    @patch("products.surveys.backend.api.survey.generate_survey_headline")
-    def test_summarize_with_no_question_delegates_to_headline(self, mock_headline):
-        mock_headline.return_value = {"headline": "Users love it", "responses_sampled": 12, "has_more": False}
-        self.team.organization.is_ai_data_processing_approved = True
-        self.team.organization.save()
-
-        response = self.client.post(f"/api/projects/{self.team.id}/surveys/{self.survey.id}/summarize_responses/")
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        data = response.json()
-        self.assertEqual(data["headline"], "Users love it")
-        self.assertEqual(data["responses_sampled"], 12)
-        mock_headline.assert_called_once()
 
 
 class TestSurveySummarizeByQuestionId(APIBaseTest):

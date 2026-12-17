@@ -185,6 +185,7 @@ def agent_models(listing: Iterable[GatewayModel]) -> tuple[GatewayModel, ...]:
         listed
         for listed in _without_variants(listing)
         if any(_admits(product, listed) for product in PRODUCT_MODEL_FAMILIES)
+        or bool(_RESERVED_MODEL_PRODUCTS.get(normalize_model_id(listed.id)))
     )
 
 

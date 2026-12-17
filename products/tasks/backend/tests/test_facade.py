@@ -6,13 +6,12 @@ from datetime import datetime, timedelta
 from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
-from unittest import skipUnless
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from django.apps import apps
-from django.conf import settings
 from django.db import close_old_connections, connection, transaction
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone as django_timezone
 
 from parameterized import parameterized
@@ -76,7 +75,6 @@ FACADE_MODULES = [
     "products.tasks.backend.facade.repo_selection",
     "products.tasks.backend.facade.streams",
     "products.tasks.backend.facade.temporal",
-    "products.tasks.backend.facade.max_tools",
 ]
 
 
@@ -1192,11 +1190,21 @@ class TestFacadeReadsAndMappers(TestCase):
         TaskRun.objects.create(
             task=task, team=self.team, status=TaskRun.Status.COMPLETED, output={"final_message": "done"}
         )
+        control = self._make_task(title="no prior pr")
+        TaskRun.objects.create(
+            task=control, team=self.team, status=TaskRun.Status.COMPLETED, output={"final_message": "done"}
+        )
+
+        with CaptureQueriesContext(connection) as control_queries:
+            facade.get_task_detail(control.id, self.team.id, self.user.id)
+        with CaptureQueriesContext(connection) as resumed_queries:
+            dto = facade.get_task_detail(task.id, self.team.id, self.user.id)
 
         # The runs this path prefetches already carry the earlier PR, so finding it costs
-        # no second trip to the database. One of the four is the read exclusion Hoggium AI registers.
-        with self.assertNumQueries(4):
-            dto = facade.get_task_detail(task.id, self.team.id, self.user.id)
+        # no second trip to the database: the resumed task issues no more queries than a
+        # task with no prior PR to inherit. Comparing counts cancels constant queries
+        # unrelated to the inheritance (such as a registered read exclusion).
+        self.assertEqual(len(resumed_queries.captured_queries), len(control_queries.captured_queries))
 
         assert dto is not None and dto.latest_run is not None and dto.latest_run.output is not None
         output = dto.latest_run.output
@@ -1436,8 +1444,8 @@ class TestFacadeReadsAndMappers(TestCase):
         self.assertIsNone(summary.pr_state)
 
     def test_list_tasks_resolves_inherited_prs_in_one_query(self):
-        tasks = [self._make_task(title=f"pr-task-{i}") for i in range(4)]
-        for index, task in enumerate(tasks):
+        def make_resumed_task(index: int) -> Task:
+            task = self._make_task(title=f"pr-task-{index}")
             TaskRun.objects.create(
                 task=task,
                 team=self.team,
@@ -1445,11 +1453,20 @@ class TestFacadeReadsAndMappers(TestCase):
                 output={"pr_url": f"https://x/pull/{index}"},
             )
             TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.COMPLETED)
+            return task
 
-        # The page costs one inherited-PR query, whatever the number of tasks on it. One of the
-        # seven is the read exclusion Hoggium AI registers.
-        with self.assertNumQueries(7):
+        tasks = [make_resumed_task(index) for index in range(4)]
+        with CaptureQueriesContext(connection) as four_task_queries:
+            facade.list_tasks(self.team.id, self.user.id, filters={})
+
+        tasks += [make_resumed_task(index) for index in range(4, 8)]
+        with CaptureQueriesContext(connection) as eight_task_queries:
             dtos = facade.list_tasks(self.team.id, self.user.id, filters={})
+
+        # Doubling the tasks on the page must not add queries: the inherited PRs resolve in
+        # one query for the page, not one per task. Comparing counts cancels constant
+        # queries unrelated to the inheritance (such as a registered read exclusion).
+        self.assertEqual(len(eight_task_queries.captured_queries), len(four_task_queries.captured_queries))
 
         by_title = {dto.title: dto for dto in dtos}
         for index, task in enumerate(tasks):
@@ -1502,12 +1519,11 @@ class TestFacadeReadsAndMappers(TestCase):
                 self.assertIsNotNone(dtos[task.id].latest_run_id)
 
     @patch("products.tasks.backend.logic.services.warm.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.warm.is_team_limited", return_value=False)
     @patch(
         "products.tasks.backend.logic.services.warm.get_posthog_ai_access_decision",
         return_value=PostHogAIAccessDecision.GRANDFATHERED,
     )
-    def test_warm_task_run_returns_contract(self, _mock_access, _mock_quota, mock_workflow):
+    def test_warm_task_run_returns_contract(self, _mock_access, mock_workflow):
         task = self._make_task(origin_product=Task.OriginProduct.POSTHOG_AI)
 
         with self.captureOnCommitCallbacks(execute=True):
@@ -2936,89 +2952,6 @@ class TestSelfDrivingQuotaFacadeGates(TestCase):
                 },
             )
         self.assertEqual(Task.objects.get(id=dto.id).signal_report_id, report.id)
-
-
-class TestSelfDrivingQuotaRefreshDispatch(TestCase):
-    organization: ClassVar[Organization]
-    team: ClassVar[Team]
-    user: ClassVar[User]
-
-    @classmethod
-    def setUpTestData(cls):
-        cls.organization = Organization.objects.create(name="Refresh Org")
-        cls.team = Team.objects.create(organization=cls.organization, name="Refresh Team")
-        cls.user = User.objects.create(email="refresh@test.com", distinct_id="refresh-distinct")
-
-    def _self_driving_run(self) -> TaskRun:
-        task = Task.objects.create(
-            team=self.team,
-            title="Implementation: t",
-            description="d",
-            origin_product=Task.OriginProduct.SIGNAL_REPORT,
-            created_by=self.user,
-        )
-        return TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.IN_PROGRESS)
-
-    @override_settings(EE_AVAILABLE=False)
-    def test_self_hosted_first_pr_skips_billing_refresh(self):
-        run = self._self_driving_run()
-        run.output = {"pr_url": "https://github.com/x/y/pull/1"}
-        with self.assertNumQueries(0):
-            facade._refresh_self_driving_quota_for_pr(run, None)
-
-    @parameterized.expand(
-        [
-            # First PR URL on a self-driving-origin run is the billable moment: re-evaluate now.
-            ("first_pr_dispatches", None, {"pr_url": "https://github.com/x/y/pull/1"}, True),
-            # A repeat write for the same PR must not spam the quota task.
-            (
-                "repeat_write_skipped",
-                "https://github.com/x/y/pull/1",
-                {"pr_url": "https://github.com/x/y/pull/1"},
-                False,
-            ),
-            # No PR in the output: nothing billable happened.
-            ("no_pr_skipped", None, {"summary": "wip"}, False),
-            # Billing only counts GitHub PR URLs; anything else must not enqueue a refresh.
-            ("non_github_pr_url_skipped", None, {"pr_url": "https://evil.example/pr/1"}, False),
-        ]
-    )
-    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
-    @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
-    def test_refresh_dispatch_on_first_pr(self, _name, old_pr_url, output, expect_dispatch, task_mock):
-        run = self._self_driving_run()
-        run.output = output
-        run.save(update_fields=["output"])
-        with self.captureOnCommitCallbacks(execute=True):
-            facade._refresh_self_driving_quota_for_pr(run, old_pr_url)
-        self.assertEqual(task_mock.delay.call_count, 1 if expect_dispatch else 0)
-        if expect_dispatch:
-            self.assertEqual(task_mock.delay.call_args.args, (str(self.organization.id),))
-
-    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
-    @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
-    def test_refresh_swallows_lookup_failure(self, task_mock):
-        # The refresh is best-effort (the quota cron is the backstop): a transient DB fault must
-        # not propagate, or it would 500 an already-committed run write and abort the completion
-        # signaling that follows at both call sites.
-        run = self._self_driving_run()
-        run.output = {"pr_url": "https://github.com/x/y/pull/1"}
-        run.save(update_fields=["output"])
-        with patch("products.tasks.backend.facade.api.Team.objects.filter", side_effect=RuntimeError("db down")):
-            facade._refresh_self_driving_quota_for_pr(run, None)
-        task_mock.delay.assert_not_called()
-
-    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
-    @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
-    def test_refresh_dispatch_skipped_for_other_origins(self, task_mock):
-        run = self._self_driving_run()
-        run.task.origin_product = Task.OriginProduct.USER_CREATED
-        run.task.save(update_fields=["origin_product"])
-        run.output = {"pr_url": "https://github.com/x/y/pull/1"}
-        run.save(update_fields=["output"])
-        with self.captureOnCommitCallbacks(execute=True):
-            facade._refresh_self_driving_quota_for_pr(run, None)
-        task_mock.delay.assert_not_called()
 
 
 class TestApplyTaskRunModelConfig(TestCase):

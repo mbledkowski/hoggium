@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -12,7 +13,6 @@ from parameterized import parameterized
 from posthog.schema import HogQLQueryModifiers, PersonsOnEventsMode, PropertyGroupsMode
 
 from posthog.models.event.new_events_schema import events_route_scope
-from posthog.models.property import TableColumn
 from posthog.schema_enums import MaterializationMode
 
 from products.actions.backend.facade.testing import create_action
@@ -20,8 +20,6 @@ from products.experiments.backend.health.context import ExposureFilterSource
 from products.experiments.backend.health.exposure_columns import load_filters_without_column
 from products.experiments.backend.models.experiment import Experiment
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
-
-from ee.clickhouse.materialized_columns.columns import MaterializedColumn, MaterializedColumnDetails
 
 ON_EVENTS = PersonsOnEventsMode.PERSON_ID_OVERRIDE_PROPERTIES_ON_EVENTS
 JOINED = PersonsOnEventsMode.PERSON_ID_OVERRIDE_PROPERTIES_JOINED
@@ -32,18 +30,27 @@ _SOURCE_LABELS = {
 }
 
 
-def _column(table_column: TableColumn, key: str) -> MaterializedColumn:
-    return MaterializedColumn(
-        name=f"mat_{key}", details=MaterializedColumnDetails(table_column, key, is_disabled=False), is_nullable=False
-    )
+@dataclass(frozen=True)
+class _MaterializedColumn:
+    name: str
+    is_nullable: bool = False
+    has_minmax_index: bool = False
+    has_bloom_filter_index: bool = False
+    has_ngram_lower_index: bool = False
+    has_bloom_filter_lower_index: bool = False
+    type: str = "String"
+
+
+def _column(key: str) -> _MaterializedColumn:
+    return _MaterializedColumn(name=f"mat_{key}")
 
 
 MATERIALIZED_COLUMNS = {
     "events": {
-        ("plan", "properties"): _column("properties", "plan"),
-        ("tier", "person_properties"): _column("person_properties", "tier"),
+        ("plan", "properties"): _column("plan"),
+        ("tier", "person_properties"): _column("tier"),
     },
-    "person": {("tier", "properties"): _column("properties", "tier")},
+    "person": {("tier", "properties"): _column("tier")},
 }
 
 

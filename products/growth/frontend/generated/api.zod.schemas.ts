@@ -29,12 +29,12 @@ export const ProductPushCampaignApi = zod.object({
 export type ProductPushCampaignApi = zod.input<typeof ProductPushCampaignApi>
 export type ProductPushCampaignApiOutput = zod.output<typeof ProductPushCampaignApi>
 
-export const IdentityMatchingLinkTierEnumApi = zod
+export const ConfidenceTierEnumApi = zod
     .enum(['high', 'medium', 'low'])
     .describe('\* `high` - high\n\* `medium` - medium\n\* `low` - low')
 
-export type IdentityMatchingLinkTierEnumApi = zod.input<typeof IdentityMatchingLinkTierEnumApi>
-export type IdentityMatchingLinkTierEnumApiOutput = zod.output<typeof IdentityMatchingLinkTierEnumApi>
+export type ConfidenceTierEnumApi = zod.input<typeof ConfidenceTierEnumApi>
+export type ConfidenceTierEnumApiOutput = zod.output<typeof ConfidenceTierEnumApi>
 
 export const IdentityMatchingPersonApi = zod
     .object({
@@ -468,6 +468,7 @@ export const LibEnumApi = zod
         'posthog-node',
         'posthog-python',
         'posthog-php',
+        'posthog-laravel',
         'posthog-ruby',
         'posthog-go',
         'posthog-flutter',
@@ -475,9 +476,26 @@ export const LibEnumApi = zod
         'posthog-kmp',
         'posthog-dotnet',
         'posthog-elixir',
+        'posthog-unity',
+        'posthog-node-mcp',
+        'posthog-python-mcp',
+        'posthog-edge',
+        'posthog-convex',
+        'posthog-rails',
+        'posthog-aspnetcore',
+        'posthog-rs',
+        'posthog-rs-mcp',
+        'posthog-rs-ffi',
+        'posthog-electron',
+        'posthog-godot',
+        'posthog-unreal',
+        'posthog-go-mcp',
+        'posthog-ruby-mcp',
+        'posthog-roblox',
+        'js',
     ])
     .describe(
-        '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir'
+        '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-laravel` - posthog-laravel\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir\n\* `posthog-unity` - posthog-unity\n\* `posthog-node-mcp` - posthog-node-mcp\n\* `posthog-python-mcp` - posthog-python-mcp\n\* `posthog-edge` - posthog-edge\n\* `posthog-convex` - posthog-convex\n\* `posthog-rails` - posthog-rails\n\* `posthog-aspnetcore` - posthog-aspnetcore\n\* `posthog-rs` - posthog-rs\n\* `posthog-rs-mcp` - posthog-rs-mcp\n\* `posthog-rs-ffi` - posthog-rs-ffi\n\* `posthog-electron` - posthog-electron\n\* `posthog-godot` - posthog-godot\n\* `posthog-unreal` - posthog-unreal\n\* `posthog-go-mcp` - posthog-go-mcp\n\* `posthog-ruby-mcp` - posthog-ruby-mcp\n\* `posthog-roblox` - posthog-roblox\n\* `js` - js'
     )
 
 export type LibEnumApi = zod.input<typeof LibEnumApi>
@@ -554,6 +572,7 @@ export const SdkAssessmentApi = zod.object({
             'posthog-node',
             'posthog-python',
             'posthog-php',
+            'posthog-laravel',
             'posthog-ruby',
             'posthog-go',
             'posthog-flutter',
@@ -561,12 +580,29 @@ export const SdkAssessmentApi = zod.object({
             'posthog-kmp',
             'posthog-dotnet',
             'posthog-elixir',
+            'posthog-unity',
+            'posthog-node-mcp',
+            'posthog-python-mcp',
+            'posthog-edge',
+            'posthog-convex',
+            'posthog-rails',
+            'posthog-aspnetcore',
+            'posthog-rs',
+            'posthog-rs-mcp',
+            'posthog-rs-ffi',
+            'posthog-electron',
+            'posthog-godot',
+            'posthog-unreal',
+            'posthog-go-mcp',
+            'posthog-ruby-mcp',
+            'posthog-roblox',
+            'js',
         ])
         .describe(
-            '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir'
+            '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-laravel` - posthog-laravel\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir\n\* `posthog-unity` - posthog-unity\n\* `posthog-node-mcp` - posthog-node-mcp\n\* `posthog-python-mcp` - posthog-python-mcp\n\* `posthog-edge` - posthog-edge\n\* `posthog-convex` - posthog-convex\n\* `posthog-rails` - posthog-rails\n\* `posthog-aspnetcore` - posthog-aspnetcore\n\* `posthog-rs` - posthog-rs\n\* `posthog-rs-mcp` - posthog-rs-mcp\n\* `posthog-rs-ffi` - posthog-rs-ffi\n\* `posthog-electron` - posthog-electron\n\* `posthog-godot` - posthog-godot\n\* `posthog-unreal` - posthog-unreal\n\* `posthog-go-mcp` - posthog-go-mcp\n\* `posthog-ruby-mcp` - posthog-ruby-mcp\n\* `posthog-roblox` - posthog-roblox\n\* `js` - js'
         )
         .describe(
-            "SDK identifier, e.g. 'web', 'posthog-python', 'posthog-node', 'posthog-ios'.\n\n\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir"
+            "SDK identifier, e.g. 'web', 'posthog-python', 'posthog-node', 'posthog-ios'.\n\n\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-laravel` - posthog-laravel\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir\n\* `posthog-unity` - posthog-unity\n\* `posthog-node-mcp` - posthog-node-mcp\n\* `posthog-python-mcp` - posthog-python-mcp\n\* `posthog-edge` - posthog-edge\n\* `posthog-convex` - posthog-convex\n\* `posthog-rails` - posthog-rails\n\* `posthog-aspnetcore` - posthog-aspnetcore\n\* `posthog-rs` - posthog-rs\n\* `posthog-rs-mcp` - posthog-rs-mcp\n\* `posthog-rs-ffi` - posthog-rs-ffi\n\* `posthog-electron` - posthog-electron\n\* `posthog-godot` - posthog-godot\n\* `posthog-unreal` - posthog-unreal\n\* `posthog-go-mcp` - posthog-go-mcp\n\* `posthog-ruby-mcp` - posthog-ruby-mcp\n\* `posthog-roblox` - posthog-roblox\n\* `js` - js"
         ),
     readable_name: zod
         .string()
@@ -697,6 +733,7 @@ export const SdkHealthReportApi = zod.object({
                         'posthog-node',
                         'posthog-python',
                         'posthog-php',
+                        'posthog-laravel',
                         'posthog-ruby',
                         'posthog-go',
                         'posthog-flutter',
@@ -704,12 +741,29 @@ export const SdkHealthReportApi = zod.object({
                         'posthog-kmp',
                         'posthog-dotnet',
                         'posthog-elixir',
+                        'posthog-unity',
+                        'posthog-node-mcp',
+                        'posthog-python-mcp',
+                        'posthog-edge',
+                        'posthog-convex',
+                        'posthog-rails',
+                        'posthog-aspnetcore',
+                        'posthog-rs',
+                        'posthog-rs-mcp',
+                        'posthog-rs-ffi',
+                        'posthog-electron',
+                        'posthog-godot',
+                        'posthog-unreal',
+                        'posthog-go-mcp',
+                        'posthog-ruby-mcp',
+                        'posthog-roblox',
+                        'js',
                     ])
                     .describe(
-                        '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir'
+                        '\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-laravel` - posthog-laravel\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir\n\* `posthog-unity` - posthog-unity\n\* `posthog-node-mcp` - posthog-node-mcp\n\* `posthog-python-mcp` - posthog-python-mcp\n\* `posthog-edge` - posthog-edge\n\* `posthog-convex` - posthog-convex\n\* `posthog-rails` - posthog-rails\n\* `posthog-aspnetcore` - posthog-aspnetcore\n\* `posthog-rs` - posthog-rs\n\* `posthog-rs-mcp` - posthog-rs-mcp\n\* `posthog-rs-ffi` - posthog-rs-ffi\n\* `posthog-electron` - posthog-electron\n\* `posthog-godot` - posthog-godot\n\* `posthog-unreal` - posthog-unreal\n\* `posthog-go-mcp` - posthog-go-mcp\n\* `posthog-ruby-mcp` - posthog-ruby-mcp\n\* `posthog-roblox` - posthog-roblox\n\* `js` - js'
                     )
                     .describe(
-                        "SDK identifier, e.g. 'web', 'posthog-python', 'posthog-node', 'posthog-ios'.\n\n\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir"
+                        "SDK identifier, e.g. 'web', 'posthog-python', 'posthog-node', 'posthog-ios'.\n\n\* `web` - web\n\* `posthog-ios` - posthog-ios\n\* `posthog-android` - posthog-android\n\* `posthog-java` - posthog-java\n\* `posthog-server` - posthog-server\n\* `posthog-node` - posthog-node\n\* `posthog-python` - posthog-python\n\* `posthog-php` - posthog-php\n\* `posthog-laravel` - posthog-laravel\n\* `posthog-ruby` - posthog-ruby\n\* `posthog-go` - posthog-go\n\* `posthog-flutter` - posthog-flutter\n\* `posthog-react-native` - posthog-react-native\n\* `posthog-kmp` - posthog-kmp\n\* `posthog-dotnet` - posthog-dotnet\n\* `posthog-elixir` - posthog-elixir\n\* `posthog-unity` - posthog-unity\n\* `posthog-node-mcp` - posthog-node-mcp\n\* `posthog-python-mcp` - posthog-python-mcp\n\* `posthog-edge` - posthog-edge\n\* `posthog-convex` - posthog-convex\n\* `posthog-rails` - posthog-rails\n\* `posthog-aspnetcore` - posthog-aspnetcore\n\* `posthog-rs` - posthog-rs\n\* `posthog-rs-mcp` - posthog-rs-mcp\n\* `posthog-rs-ffi` - posthog-rs-ffi\n\* `posthog-electron` - posthog-electron\n\* `posthog-godot` - posthog-godot\n\* `posthog-unreal` - posthog-unreal\n\* `posthog-go-mcp` - posthog-go-mcp\n\* `posthog-ruby-mcp` - posthog-ruby-mcp\n\* `posthog-roblox` - posthog-roblox\n\* `js` - js"
                     ),
                 readable_name: zod
                     .string()

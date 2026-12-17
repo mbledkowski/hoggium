@@ -240,9 +240,6 @@ const DESKTOP = 'desktop'
 // from services/mcp sources. The same pair STANDALONE_TREES gives cli/ itself.
 const CLI_ARTIFACTS = 'cli-artifacts'
 
-// The hogbox preview-environment workflows, which read the hogbox tooling.
-const HOGBOX_PREVIEW = 'hogbox-preview'
-
 // Bot, report, sync, and canary workflows plus the scripts they run. None of
 // them is a required check, so a break costs a bot action rather than a merge
 // gate, and one shared lane keeps a script and the workflow that runs it
@@ -387,14 +384,6 @@ const TRIPWIRE_RULES = [
     ['.github/workflows/rust-docker-build.yml', DEPLOY],
     ['.github/workflows/release-cli.yml', DEPLOY],
     ['.github/workflows/publish-hogli.yml', DEPLOY],
-    // Also read by rust-compute-affected in ci-rust and ci-nodejs, so it takes
-    // the rust lanes on top of deploy: those PR checks parse it, even though
-    // only the image builds act on what it maps.
-    ['.github/rust-images.yml', [RUST, DEPLOY]],
-    // The hogbox preview environment gates no check, and its deploys read the
-    // hogbox tooling, which owns a lane already.
-    ['.github/workflows/hogbox-preview-env.yml', HOGBOX_PREVIEW],
-    ['.github/workflows/hogbox-preview-cleanup.yml', HOGBOX_PREVIEW],
     // CI scripts held to the workflows that run them: the backend test-timing
     // pair and the IDOR coverage check run only in ci-backend and its timing
     // workflow, while report_test_timings is read by the backend, frontend,
@@ -458,7 +447,6 @@ const TRIPWIRE_RULES = [
     ['.github/workflows/livestream-docker-image.yml', 'livestream-suite'],
     ['.github/workflows/build-phrocs.yml', 'phrocs-suite'],
     ['.github/workflows/ci-phrocs.yml', 'phrocs-suite'],
-    ['.github/workflows/terragrunt-posthog.yaml', 'terraform-suite'],
     ['.github/workflows/build-hobby-installer.yml', HOBBY],
     ['.github/workflows/ci-credentials-service.yml', 'service:credentials-service'],
     ['.github/workflows/ci-openapi-codegen.yml', PRODUCT_SURFACE],
@@ -478,8 +466,6 @@ const TRIPWIRE_RULES = [
     ['.github/workflows/ci-survey-sdk-check.yml', [JAVASCRIPT, PROSE_SUITE]],
     ['.github/workflows/ci-docs-check.yml', [JAVASCRIPT, PROSE_SUITE]],
     // Scripts and config on the automation lane above.
-    ['.github/scripts/assign-reviewers.js', REPO_AUTOMATION],
-    ['.github/scripts/assign-reviewers.test.js', REPO_AUTOMATION],
     ['.github/scripts/codeowners.js', REPO_AUTOMATION],
     ['.github/scripts/label-pr-from-title.js', REPO_AUTOMATION],
     ['.github/scripts/label-pr-from-title.test.js', REPO_AUTOMATION],
@@ -489,13 +475,7 @@ const TRIPWIRE_RULES = [
     ['.github/scripts/weekly-*.mjs', REPO_AUTOMATION],
     ['.github/scripts/eng-analytics-weekly-digest.mjs', REPO_AUTOMATION],
     ['.github/scripts/eng-analytics-weekly-digest.test.mjs', REPO_AUTOMATION],
-    ['.github/scripts/ci-alerts-devex.js', REPO_AUTOMATION],
-    ['.github/scripts/ci-alerts-devex.test.js', REPO_AUTOMATION],
-    ['.github/scripts/report_workflow_run_traces.py', REPO_AUTOMATION],
-    ['.github/scripts/test_report_workflow_run_traces.py', REPO_AUTOMATION],
-    ['.github/auto-assign-labels.json', REPO_AUTOMATION],
     ['.github/dependabot.yml', REPO_AUTOMATION],
-    ['.github/renovate.json5', REPO_AUTOMATION],
     // Scripts run only by ci-backend, ci-python, or ci-dagster.
     ['.github/scripts/check-dagster-paths.py', PYTHON],
     ['.github/scripts/test_check_dagster_paths.py', PYTHON],
@@ -526,8 +506,6 @@ const TRIPWIRE_RULES = [
     ['.github/scripts/check-docs-links.js', PROSE_SUITE],
     ['.github/scripts/trigger-vercel-preview.sh', PROSE_SUITE],
     ['.github/scripts/post-docs-preview-section.mjs', PROSE_SUITE],
-    // Validates the AGENTS.md symlinks that the agents lane's build reads.
-    ['.github/scripts/check-agents-md-symlinks.sh', 'agents-lane'],
     // Run only by the husky pre-commit hook, whose config already sits on the
     // repo-config lane. No CI suite executes them.
     ['.github/scripts/check-access-control-doc-sync.sh', 'repo-config-lane'],
@@ -541,13 +519,13 @@ const TRIPWIRE_RULES = [
     ['.github/actions/commit-snapshots/**', FULLSTACK],
     ['.github/actions/trunk-quarantine-gate/**', FULLSTACK],
     ['.github/actions/setup-emsdk/**', FULLSTACK],
-    ['.github/actions/desktop-build-agent-release/**', DESKTOP],
     ['.github/actions/setup-python-cached/**', PYTHON],
     // Also used by ci-scripts.yml, which is universal, so the node lane is the
     // only radius left to claim.
     ['.github/actions/report-jest-timings/**', NODE],
     ['.github/actions/get-pr-labels/**', APP_IMAGE],
     ['.github/actions/wait-for-check/**', HOBBY],
+    ['.github/actions/desktop-build-agent-release/**', DESKTOP],
     // Problem matchers and coverage config registered only by the Python
     // suites, and the ClickHouse version matrix the backend, dagster, and E2E
     // suites test against.
@@ -559,16 +537,9 @@ const TRIPWIRE_RULES = [
     ['.github/dockerignore-drop-allowlist.txt', FULLSTACK],
     // Issue templates render on github.com and compile into nothing.
     ['.github/ISSUE_TEMPLATE/**', 'repo-config-lane'],
-    // Deployment templates with no in-repo reader; nothing tests them.
-    ['.github/pr-deploy/**', DEPLOY],
-    // Ownership data on the shared ownership lane (see OWNERSHIP): the
-    // CODEOWNERS the review bots read, and .github/'s own tree ownership.
-    ['.github/CODEOWNERS', OWNERSHIP],
-    ['.github/owners.yaml', OWNERSHIP],
     // The vendored paths-filter action and its CI (see CI_TOOLING). The
     // .depot/ shadow of the action follows through canonicalPath.
     ['.github/actions/paths-filter/**', CI_TOOLING],
-    ['.github/actions/shared-image-releases/**', CI_TOOLING],
     ['.github/workflows/ci-paths-filter.yml', CI_TOOLING],
     // Feed turbo-discover's backend product selection, so they take the
     // python lanes the same way the snob selector does.
@@ -831,9 +802,6 @@ const TRIPWIRE_RULES = [
     ['bin/install-hogli-completion', DEV_ENV],
     ['bin/phw', DEV_ENV],
     ['bin/hoggium-worktree', DEV_ENV],
-    ['bin/rust-jumphost', DEV_ENV],
-    ['bin/send-dev-metrics.sh', DEV_ENV],
-    ['bin/setup-gateway-e2e', DEV_ENV],
     ['bin/warm-flags-cache', DEV_ENV],
     // Run by the worktree hooks of local agent apps, never by CI.
     ['bin/devbox-worktree-hook', DEV_ENV],
@@ -845,13 +813,6 @@ const TRIPWIRE_RULES = [
     // pnpm patches resolve inside the JS workspace the same way pnpm-lock.yaml
     // does, and the python suites never execute the patched packages.
     ['patches/**', JAVASCRIPT],
-    // Names the Depot project every container build and runner is billed and
-    // cached against, which is infrastructure routing rather than anything a
-    // suite reads: a wrong project fails its own PR's builds alone, never
-    // jointly with another PR. rust/depot.json is deliberately not here: it
-    // configures builds of that workspace only, and the rust rules below hold
-    // it to them.
-    ['depot.json', 'repo-config-lane'],
     // The toolchain every suite runs inside: mise.toml pins it, so it cannot
     // narrow a lane.
     ['mise.toml', UNIVERSAL],
@@ -886,6 +847,7 @@ const COMMON_FULLSTACK = ['fixtures']
 
 // The pr-approval-agent engine's home inside the stamphog product.
 const PR_APPROVAL_AGENT_DIR = 'products/stamphog/packages/pr-approval-agent'
+
 const AGENT_WORKSPACE_DIR = 'packages/agent'
 
 // Tools that own their whole test story and that no suite imports, so they can
@@ -896,14 +858,7 @@ const AGENT_WORKSPACE_DIR = 'packages/agent'
 // hogli and hogli-commands are deliberately absent: ci-backend.yml drives the
 // suite through hogli, and posthog/conftest.py imports
 // hogli_commands.quarantine.pytest_support on every pytest run.
-const TOOLS_INDEPENDENT = [
-    'phrocs',
-    'hogbox-preview',
-    'traffic-sim',
-    'hedgebox-dummy',
-    'query-performance-ai',
-    'infra-scripts',
-]
+const TOOLS_INDEPENDENT = ['phrocs', 'traffic-sim', 'hedgebox-dummy', 'infra-scripts']
 
 // Top-level trees that hold a lane instead of falling through to ALL, keyed by
 // the first path segment, which is the directory for a tree and the file name
@@ -927,12 +882,6 @@ const STANDALONE_TREES = new Map([
     // Another standalone cargo workspace, and nothing in the dev or CI stack
     // builds it: the UDF binary reaches ClickHouse through its image.
     ['funnel-udf', ['funnel-udf']],
-    // Terragrunt definitions for dashboards and alerts. No suite compiles them,
-    // and terragrunt-posthog.yaml is the only workflow that reads the tree.
-    ['terraform', ['terraform']],
-    // ci-python.yml validates the policy files through the pr-approval-agent
-    // pytest suite, which already owns that lane.
-    ['.stamphog', ['tools:pr-approval-agent']],
 ])
 
 // Editor, IDE, and agent configuration. No suite reads any of it, so one shared
@@ -940,25 +889,10 @@ const STANDALONE_TREES = new Map([
 // genuinely compile into nothing. Two trees stay off both lists: agent-os/ and
 // share/ hold only markdown today, which the prose rule already claims, and
 // anything else appearing there should widen until someone classifies it.
-//
-// .posthog-code is the entry that looks like an exception and is not. The
-// desktop app does parse .posthog-code/environments/*.toml, but it parses
-// whichever repository a user opens, and EnvironmentService's suite writes its
-// fixtures to a temp directory instead of reading this repository's copy. That
-// suite also covers a file being invalid TOML or off-schema, both of which the
-// service skips, so a config and a parser that disagree leave an environment
-// unlisted rather than failing anything. No suite here would catch the pair, so
-// sharing the desktop product's lane would serialize the two for no validation.
 const REPO_CONFIG_DIRS = [
-    '.claude',
-    '.codex',
-    '.cursor',
     '.dagster_home',
-    '.greptile',
     '.husky',
     '.idea',
-    '.interface-design',
-    '.posthog-code',
     '.run',
     // Configures the local Trunk CLI only (merge / status / cancel); linting
     // is deliberately disabled there. The queue's own behavior lives
@@ -970,22 +904,18 @@ const REPO_CONFIG_DIRS = [
 
 // The same class of file, one per root path rather than one per tree: the
 // ignore and rule files belonging to the directories above, the VCS settings,
-// the review bot's config, and the license. No suite reads any of them. The
-// tools that do read them (direnv, watchman, the worktree helpers, the desktop
-// MCP client) either run outside CI or are driven by bin/, which is universal
-// and so overlaps this lane already.
+// and the license. No suite reads any of them. The tools that do read them
+// (direnv, watchman, the worktree helpers) either run outside CI or are driven
+// by bin/, which is universal and so overlaps this lane already.
 //
 // .dockerignore and the .env files are deliberately not here. Both are read by
 // something that every suite runs inside, and both are tripwires above.
 const REPO_CONFIG_FILES = [
-    '.coderabbit.yaml',
-    '.cursorignore',
-    '.cursorrules',
+    '.agentignore',
     '.editorconfig',
     '.git-blame-ignore-revs',
     '.gitattributes',
     '.gitignore',
-    '.mcp.json',
     '.watchmanconfig',
     '.worktreeinclude',
     '.worktreelink',
@@ -1184,8 +1114,7 @@ const WORKSPACE_DECLARATION = 'pnpm-workspace.yaml'
 // repo-root lockfile is a separate file and stays a tripwire in its own right.
 // Neither of these is importable from Python, and neither is a contract
 // declaration, so without this rule they fall through the layout checks below
-// and claim every backend lane: a desktop dependency bump lands in the same
-// lane as all of Python.
+// and claim every backend lane.
 //
 // The self-gating hazard that keeps CONTRACT_DECLARATIONS widening does not
 // transfer here. turbo.json and package.json declare a Python import surface,
@@ -1668,6 +1597,7 @@ function allKnownTargets(context) {
         'repo-automation',
         'dev-env',
         'ownership',
+        'tools:pr-approval-agent',
         'ci-tooling',
         'hoglint-ledger',
     ])
@@ -1719,11 +1649,11 @@ function addPythonLanes(targets, context) {
         targets.add(WAREHOUSE_SOURCE_VENDORS)
     }
     // pyproject.toml roots products, but Python also lives under tools/, and the
-    // pr-approval-agent engine holds a lane of its own through .stamphog.
+    // pr-approval-agent engine holds a lane of its own.
+    targets.add('tools:pr-approval-agent')
     for (const tool of TOOLS_INDEPENDENT) {
         targets.add(`tools:${tool}`)
     }
-    targets.add('tools:pr-approval-agent')
     return true
 }
 
@@ -1886,17 +1816,6 @@ function addHobbyLane(targets) {
     return true
 }
 
-function addHogboxPreviewLane(targets) {
-    targets.add('tools:hogbox-preview')
-    return true
-}
-
-function addCliArtifactLanes(targets) {
-    targets.add('cli')
-    targets.add('svc:mcp')
-    return true
-}
-
 // The desktop-* workflows build and test only products/desktop, so their
 // radius is that product's two lanes. The guard widens when the product is
 // gone, because the lanes would then name targets no other PR can claim.
@@ -1906,6 +1825,12 @@ function addDesktopLanes(targets, context) {
     }
     targets.add(pyProduct('desktop'))
     targets.add(feProduct('desktop'))
+    return true
+}
+
+function addCliArtifactLanes(targets) {
+    targets.add('cli')
+    targets.add('svc:mcp')
     return true
 }
 
@@ -2022,9 +1947,8 @@ const DOMAIN_LANES = new Map([
     [FULLSTACK, addFullstackLanes],
     [DEPLOY, addDeployLane],
     [HOBBY, addHobbyLane],
-    [HOGBOX_PREVIEW, addHogboxPreviewLane],
-    [CLI_ARTIFACTS, addCliArtifactLanes],
     [DESKTOP, addDesktopLanes],
+    [CLI_ARTIFACTS, addCliArtifactLanes],
     [REPO_AUTOMATION, laneOf('repo-automation')],
     [DEV_ENV, laneOf('dev-env')],
     [OWNERSHIP, laneOf('ownership')],
@@ -2034,7 +1958,6 @@ const DOMAIN_LANES = new Map([
     [PROSE_SUITE, laneOf('prose')],
     ['livestream-suite', laneOf('livestream')],
     ['phrocs-suite', laneOf('tools:phrocs')],
-    ['terraform-suite', laneOf('terraform')],
     ['repo-config-lane', laneOf('repo-config')],
     ['agents-lane', laneOf('agents')],
 ])
@@ -2136,12 +2059,10 @@ function computeTargets(changedFiles, context) {
         // a README under posthog/ into the backend lane.
         //
         // The exception is markdown that is a build input: `hogli build:skills`
-        // zips products/*/skills/* (which ci-agent-skills.yml gates), the
-        // skills build syncs .agents/skills/, and ci-python.yml runs the
-        // pr-approval-agent suite over .stamphog/. All of them fall through to
-        // their directory rules below.
-        const isBuildInput =
-            top === '.agents' || top === '.stamphog' || (top === 'products' && segments[2] === 'skills')
+        // zips products/*/skills/* (which ci-agent-skills.yml gates), and the
+        // skills build syncs .agents/skills/. Both fall through to their
+        // directory rules below.
+        const isBuildInput = top === '.agents' || (top === 'products' && segments[2] === 'skills')
 
         // The same suite reads every AGENT_APPROVALS.md wherever it sits, so the
         // file belongs to that lane rather than to the tree holding it. On the
@@ -2152,13 +2073,14 @@ function computeTargets(changedFiles, context) {
             continue
         }
         // The engine sits inside the stamphog product, but no product suite imports it. ci-python
-        // runs its tests directly, and those are the same tests that .stamphog/ and every
-        // AGENT_APPROVALS.md feed into. All three share one lane, so a policy change and an engine
+        // runs its tests directly, and those are the same tests that every
+        // AGENT_APPROVALS.md feeds into. Both share one lane, so a policy change and an engine
         // change cannot merge in parallel against each other.
         if (file.startsWith(`${PR_APPROVAL_AGENT_DIR}/`)) {
             targets.add('tools:pr-approval-agent')
             continue
         }
+
         if (/\.mdx?$/.test(file) && !isBuildInput) {
             inertFiles++
             continue
@@ -3227,7 +3149,6 @@ module.exports = {
     DESKTOP,
     FULLSTACK,
     HOBBY,
-    HOGBOX_PREVIEW,
     JAVASCRIPT,
     NATIVE_BINDING_CONSUMER_LANES,
     NODE,

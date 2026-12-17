@@ -92,8 +92,6 @@ from products.experiments.backend.facade.llm_metric_templates import TEMPLATE_NA
 from products.feature_flags.backend.api.feature_flag import MinimalFeatureFlagSerializer
 from products.feature_flags.backend.models.feature_flag import FeatureFlag, experiment_eligibility_error
 
-from ee.clickhouse.views.experiment_holdouts import ExperimentHoldoutSerializer
-
 
 class _ExperimentApiMetricsList(PydanticRootModel):
     """List wrapper for OpenAPI schema generation — the field stores an array of metrics."""
@@ -658,7 +656,14 @@ class _ObjectAccessLevelField(serializers.SerializerMethodField):
         )
 
 
-class _ExperimentHoldoutViewSerializer(ExperimentHoldoutSerializer):
+class _ExperimentHoldoutViewSerializer(UserAccessControlSerializerMixin, serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    name = serializers.CharField(read_only=True)
+    description = serializers.CharField(read_only=True, allow_null=True)
+    filters = serializers.JSONField(read_only=True)
+    created_by = UserBasicSerializer(read_only=True)
+    created_at = serializers.DateTimeField(read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
     user_access_level = _ObjectAccessLevelField("experiment_holdout")
 
 
@@ -807,7 +812,7 @@ class ExperimentBaseSerializer(UserAccessControlSerializerMixin, serializers.Ser
     def _holdout_serializer(self) -> _ExperimentHoldoutViewSerializer:
         return _ExperimentHoldoutViewSerializer(context=self.context)
 
-    @extend_schema_field(ExperimentHoldoutSerializer)
+    @extend_schema_field(_ExperimentHoldoutViewSerializer)
     def get_holdout(self, experiment: ExperimentBasic) -> dict[str, Any] | None:
         if experiment.holdout is None:
             return None

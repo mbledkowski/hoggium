@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Optional
 
 import time_machine
-from posthog.test.base import ClickhouseTestMixin, _create_event, flush_persons_and_events
+from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -31,8 +31,6 @@ from products.experiments.backend.session_exposure import MAX_SESSION_DURATION_H
 from products.experiments.backend.test.utils import EXPERIMENT_EXPOSURE_EVENT_CUTOFF, override_exposure_event_cutoff
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
 from products.session_replay.backend.facade.testing import create_recording_row, produce_replay_summary
-
-from ee.api.test.base import APILicensedTest
 
 NOW = datetime(2026, 1, 10, 12, 0, 0, tzinfo=UTC)
 EXPERIMENT_START = datetime(2025, 12, 20, tzinfo=UTC)
@@ -125,7 +123,7 @@ SERVER_CHARGE = {"kind": "EventsNode", "event": "server charge"}
 
 
 @time_machine.travel(NOW, tick=False)
-class TestExperimentSessionBuckets(ClickhouseTestMixin, APILicensedTest):
+class TestExperimentSessionBuckets(ClickhouseTestMixin, APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
         cache.clear()

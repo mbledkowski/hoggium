@@ -394,7 +394,6 @@ rules:
                               |ProjectSecretAPIKey
                               |PropertyAccessControl
                               |PropertyDefinitionMetadata
-                              |PullRequestAudience
                               |PurgedTicketThread
                               |QuarantineLiftRequest
                               |QuarantinedIdentifier
@@ -429,15 +428,6 @@ rules:
                               |ReplayVisionLearnedRuleset
                               |Repo
                               |RepoRoutingRule
-                              |ReviewInstallationClaim
-                              |ReviewProjectSettings
-                              |ReviewReport
-                              |ReviewReportArtefact
-                              |ReviewRepository
-                              |ReviewRepositoryPerson
-                              |ReviewSkillConfig
-                              |ReviewUserSettings
-                              |ReviewUserRepositoryChoice
                               |SandboxCustomImage
                               |SandboxEnvironment
                               |SandboxSession
@@ -966,7 +956,6 @@ rules:
                         |ProjectSecretAPIKey
                         |PropertyAccessControl
                         |PropertyDefinitionMetadata
-                        |PullRequestAudience
                         |PurgedTicketThread
                         |QuarantineLiftRequest
                         |QuarantinedIdentifier
@@ -1001,15 +990,6 @@ rules:
                         |ReplayVisionLearnedRuleset
                         |Repo
                         |RepoRoutingRule
-                        |ReviewInstallationClaim
-                        |ReviewProjectSettings
-                        |ReviewReport
-                        |ReviewReportArtefact
-                        |ReviewRepository
-                        |ReviewRepositoryPerson
-                        |ReviewSkillConfig
-                        |ReviewUserSettings
-                        |ReviewUserRepositoryChoice
                         |SandboxCustomImage
                         |SandboxEnvironment
                         |SandboxSession
@@ -1549,9 +1529,6 @@ rules:
                       regex: |
                           (?x)(
                               AgentTranscriptSubmission
-                              |BillingAlertConfiguration
-                              |BillingAlertEvaluationClaim
-                              |BillingAlertEvent
                               |CIMDVerificationToken
                               |ContextLayerConfig
                               |CrossProjectDashboard
@@ -1639,9 +1616,6 @@ rules:
                 regex: |
                     (?x)(
                         AgentTranscriptSubmission
-                        |BillingAlertConfiguration
-                        |BillingAlertEvaluationClaim
-                        |BillingAlertEvent
                         |CIMDVerificationToken
                         |ContextLayerConfig
                         |CrossProjectDashboard

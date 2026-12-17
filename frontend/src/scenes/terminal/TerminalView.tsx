@@ -65,7 +65,7 @@ export function TerminalView({
     onClose?: () => void
 }): JSX.Element {
     const { status, error, saveError, hasSelection, pasting, clipboardError } = useValues(terminalLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { start, stop, attach, detach, insertCommand, copy, paste } = useActions(terminalLogic)
     const container = useRef<HTMLDivElement>(null)
     const [infoOpen, setInfoOpen] = useState(false)
@@ -144,19 +144,23 @@ export function TerminalView({
                 <LemonMenu
                     items={examples.map(({ title, commands }) => ({
                         title,
-                        items: commands.map((command) => ({
-                            label: (
-                                <code className="whitespace-normal break-words">
-                                    {command}
-                                    {command === 'pi --help' && !aiChatBackendAvailable && ' (Hoggium AI unavailable)'}
-                                </code>
-                            ),
-                            disabledReason:
-                                command === 'pi --help' && !aiChatBackendAvailable
-                                    ? AI_CHAT_UNAVAILABLE_REASON
-                                    : undefined,
-                            onClick: () => insertCommand(command),
-                        })),
+                        items: commands
+                            .filter((command) => command !== 'pi --help' || aiChatRenderable)
+                            .map((command) => ({
+                                label: (
+                                    <code className="whitespace-normal break-words">
+                                        {command}
+                                        {command === 'pi --help' &&
+                                            !aiChatBackendAvailable &&
+                                            ' (Hoggium AI unavailable)'}
+                                    </code>
+                                ),
+                                disabledReason:
+                                    command === 'pi --help' && !aiChatBackendAvailable
+                                        ? AI_CHAT_UNAVAILABLE_REASON
+                                        : undefined,
+                                onClick: () => insertCommand(command),
+                            })),
                     }))}
                 >
                     <LemonButton

@@ -1,7 +1,5 @@
 from dataclasses import replace
 
-from posthog.test.base import APIBaseTest, ClickhouseTestMixin, cleanup_materialized_columns
-
 from django.test import SimpleTestCase
 
 from parameterized import parameterized
@@ -14,13 +12,26 @@ from posthog.hogql.database.database import Database
 from posthog.hogql.parser import parse_select
 from posthog.hogql.printer.utils import prepare_ast_for_printing, print_prepared_ast
 from posthog.hogql.property_metadata import PropertyMetadata
-from posthog.hogql.query import execute_hogql_query
 from posthog.hogql.transforms.property_types import PropertySwapper
 
-from posthog.clickhouse.client.execute import sync_execute
+from posthog.dataclasses import frozen
 from posthog.property_columns import TableColumn
 
-from ee.clickhouse.materialized_columns.columns import MaterializedColumn, MaterializedColumnDetails, materialize
+
+@frozen
+class _MatCol:
+    name: str
+    is_nullable: bool = False
+    has_minmax_index: bool = False
+    has_bloom_filter_index: bool = False
+    has_ngram_lower_index: bool = False
+    has_bloom_filter_lower_index: bool = False
+    column_type: str = "String"
+
+    @property
+    def type(self) -> str:
+        return self.column_type
+
 
 BOT = "NOT isLikelyBot(properties.$raw_user_agent)"
 # `$host` and the person property have an index that no query below can use. `plain` has no index, and ClickHouse
@@ -30,11 +41,8 @@ UNREAD = ["minmax_mat_$host", "minmax_mat_pp_email"]
 
 def _column(
     name: str, property_name: str, table_column: TableColumn = "properties", indexed: bool = True
-) -> tuple[tuple[str, TableColumn], MaterializedColumn]:
-    details = MaterializedColumnDetails(table_column=table_column, property_name=property_name, is_disabled=False)
-    return (property_name, table_column), MaterializedColumn(
-        name=name, details=details, is_nullable=False, has_minmax_index=indexed
-    )
+) -> tuple[tuple[str, TableColumn], _MatCol]:
+    return (property_name, table_column), _MatCol(name=name, is_nullable=False, has_minmax_index=indexed)
 
 
 COLUMNS = dict(
@@ -138,27 +146,3 @@ class TestIgnoreUnreadColumnSkipIndexes(SimpleTestCase):
         assert self._ignored(f"SELECT count() FROM events WHERE {BOT}", context=copy) is not None
         assert context.execution_only_settings == {}
         assert self._ignored("SELECT count() FROM events WHERE properties.$host = 'a'", context=copy) is None
-
-
-class TestIgnoreUnreadColumnSkipIndexesExecution(ClickhouseTestMixin, APIBaseTest):
-    def test_setting_reaches_clickhouse_and_stays_out_of_the_returned_sql(self) -> None:
-        self.addCleanup(cleanup_materialized_columns)
-        materialize("events", "unread_property", create_minmax_index=True)
-
-        response = execute_hogql_query(
-            f"SELECT count() FROM events WHERE {BOT}",
-            self.team,
-            # The pass covers the legacy events table only, whichever table the test run reads by default.
-            modifiers=HogQLQueryModifiers(ignoreUnreadColumnSkipIndexes=True, useNewEventsSchema=False),
-        )
-
-        assert response.results == [(0,)]
-        assert response.clickhouse is not None and "unread_property" not in response.clickhouse
-        sync_execute("SYSTEM FLUSH LOGS")
-        rows = sync_execute(
-            "SELECT Settings['ignore_data_skipping_indices'] FROM system.query_log "
-            "WHERE JSONExtractInt(log_comment, 'team_id') = %(team_id)s AND type = 'QueryFinish' "
-            "AND query LIKE '%%multiMatchAnyIndex%%' ORDER BY event_time DESC LIMIT 1",
-            {"team_id": self.team.pk},
-        )
-        assert rows and "minmax_mat_unread_property" in rows[0][0]

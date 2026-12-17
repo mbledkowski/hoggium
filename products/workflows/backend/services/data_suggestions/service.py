@@ -1,10 +1,8 @@
 import json
 import uuid
 import hashlib
-import threading
 import dataclasses
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from typing import Any
 
 from django.conf import settings
@@ -14,7 +12,6 @@ from django.db import transaction
 import structlog
 import posthoganalytics
 
-from posthog.cloud_utils import is_cloud
 from posthog.errors import CH_TRANSIENT_ERRORS, InternalCHQueryError
 from posthog.event_usage import EventSource
 from posthog.exceptions import ClickHouseQueryMemoryLimitExceeded, ClickHouseQueryTimeOut
@@ -22,8 +19,7 @@ from posthog.exceptions_capture import capture_exception
 from posthog.llm.system_one_client import system_one_configured
 from posthog.models import Team, User
 from posthog.models.organization import OrganizationMembership
-from posthog.ph_client import get_client, ph_scoped_capture
-from posthog.utils import get_instance_region
+from posthog.ph_client import ph_scoped_capture
 
 from products.messaging.backend.facade.api import EmailTemplateContent, EmailTemplateSummary, get_template_email_content
 from products.workflows.backend.facade.contracts import (
@@ -45,7 +41,6 @@ from products.workflows.backend.services.data_suggestions.builder import (
     missing_inputs,
 )
 from products.workflows.backend.services.data_suggestions.event_volume import mobile_share, weekly_counts
-from products.workflows.backend.services.data_suggestions.llm import is_privacy_mode_enabled
 from products.workflows.backend.services.data_suggestions.planner import (
     MAX_PLANNED_STEPS,
     Channel,
@@ -202,8 +197,7 @@ def run_data_suggestions(*, team_id: int, user_id: int, lock_token: str) -> None
         if _unavailable_reason(team) is not None:
             return
         previous = _read_cache(team)
-        with _analytics_client() as analytics_client:
-            result = _generate(team=team, user=user, analytics_client=analytics_client)
+        result = _generate(team=team, user=user)
         # A failed refresh keeps the working suggestions, so builds that use their ids still find them.
         if result.status != "ready" and previous is not None and previous.status == "ready":
             return
@@ -380,7 +374,7 @@ def run_build(
 def event_workflows_available(*, team: Team) -> bool:
     """Whether workflows can be built for picked events. Unlike the cards, this needs no Jev, because the team named
     the events itself."""
-    return team.organization.is_ai_data_processing_approved is True and not is_privacy_mode_enabled(team)
+    return team.organization.is_ai_data_processing_approved is True
 
 
 def start_event_workflows(
@@ -470,19 +464,17 @@ def _build_event_workflows(
     # A batch that waited in the queue past its lock is replaced by a newer one, so it stops before any model call.
     if not still_owns_lock():
         return _EVENTS_FAILED
-    with _analytics_client() as analytics_client:
-        ideas = suggest_ideas(
-            team=team,
-            user=user,
-            context=IdeaContext(
-                events=tuple((event, all_counts.get(event, 0)) for event in events),
-                stages={},
-                channels=team_context.channels(team),
-                has_slack=team_context.slack_integration_id(team) is not None,
-                picked_events=True,
-            ),
-            analytics_client=analytics_client,
-        )
+    ideas = suggest_ideas(
+        team=team,
+        user=user,
+        context=IdeaContext(
+            events=tuple((event, all_counts.get(event, 0)) for event in events),
+            stages={},
+            channels=team_context.channels(team),
+            has_slack=team_context.slack_integration_id(team) is not None,
+            picked_events=True,
+        ),
+    )
     workflow_ids: list[str] = []
     seen_events: set[str] = set()
     for idea in ideas:
@@ -537,8 +529,7 @@ def prepare_premade_ideas(
     unavailable = _unavailable_reason(team)
     if unavailable is not None:
         return PreparedIdeas(status=unavailable.status)
-    with _analytics_client() as analytics_client:
-        result = _generate(team=team, user=user, analytics_client=analytics_client)
+    result = _generate(team=team, user=user)
     if result.status != "ready":
         return PreparedIdeas(status=result.status)
     built: list[tuple[DataSuggestion, BuiltSuggestion]] = []
@@ -605,24 +596,22 @@ def _plan_and_build(
     built = None
     # The model now and then links a step to an id it never wrote. A second plan almost always holds up.
     for _ in range(_PLAN_ATTEMPTS):
-        with _analytics_client() as analytics_client:
-            plan = plan_steps(
-                team=team,
-                user=user,
-                context=StepsContext(
-                    idea=idea,
-                    email_templates=email_templates,
-                    step_templates=step_templates,
-                    events=events,
-                    channels=channels,
-                    has_slack=slack_integration_id is not None,
-                    picked_events=picked_events,
-                    event_properties=event_properties,
-                    person_properties=person_properties,
-                    mobile_first=mobile_first,
-                ),
-                analytics_client=analytics_client,
-            )
+        plan = plan_steps(
+            team=team,
+            user=user,
+            context=StepsContext(
+                idea=idea,
+                email_templates=email_templates,
+                step_templates=step_templates,
+                events=events,
+                channels=channels,
+                has_slack=slack_integration_id is not None,
+                picked_events=picked_events,
+                event_properties=event_properties,
+                person_properties=person_properties,
+                mobile_first=mobile_first,
+            ),
+        )
         if plan is None:
             return _BUILD_FAILED, None
         built = build_workflow(
@@ -727,10 +716,6 @@ def _chosen_template_bodies(
 def _unavailable_reason(team: Team) -> DataSuggestionsResult | None:
     if team.organization.is_ai_data_processing_approved is not True:
         return DataSuggestionsResult(status="ai_not_approved", suggestions=())
-    # The Jev client cannot send the gateway's privacy header, so event names would be recorded. Until it can,
-    # organizations in privacy mode get no suggestions.
-    if is_privacy_mode_enabled(team):
-        return _UNAVAILABLE
     # Without Jev the ranking cannot tell a sign-up from routine usage, so no suggestions are made.
     if not system_one_configured():
         return _UNAVAILABLE
@@ -841,23 +826,9 @@ def _cached_suggestion(team: Team, suggestion_id: str) -> DataSuggestion | None:
     return next((item for item in cached.suggestions if item.id == suggestion_id), None)
 
 
-@contextmanager
-def _analytics_client() -> Iterator[Any]:
-    # The traces hold project event names and model output, so they go to the deployment's own region rather than
-    # the process-wide client, which reports to the US project. Only cloud reports, like ph_scoped_capture. The
-    # client flushes on exit, because a Celery task cannot rely on a background flush. The flush runs in its own
-    # thread, so an ingestion outage cannot hold back the result or the worker.
-    client = get_client(get_instance_region() or "US") if is_cloud() else None
+def _generate(*, team: Team, user: User) -> DataSuggestionsResult:
     try:
-        yield client
-    finally:
-        if client is not None:
-            threading.Thread(target=client.shutdown, daemon=True).start()
-
-
-def _generate(*, team: Team, user: User, analytics_client: Any) -> DataSuggestionsResult:
-    try:
-        return _suggest(team=team, user=user, analytics_client=analytics_client)
+        return _suggest(team=team, user=user)
     except _GENERATION_ERRORS:
         return _UNAVAILABLE
     except Exception as error:
@@ -868,7 +839,7 @@ def _generate(*, team: Team, user: User, analytics_client: Any) -> DataSuggestio
         return _UNAVAILABLE
 
 
-def _suggest(*, team: Team, user: User, analytics_client: Any) -> DataSuggestionsResult:
+def _suggest(*, team: Team, user: User) -> DataSuggestionsResult:
     used_events = team_context.used_trigger_events(team)
     # The model can copy an event name into its JSON answer without escaping its quotes, which breaks the answer and
     # loses every idea of the run. Names that JSON must escape are left out.
@@ -897,7 +868,6 @@ def _suggest(*, team: Team, user: User, analytics_client: Any) -> DataSuggestion
             has_slack=team_context.slack_integration_id(team) is not None,
             mobile_first=mobile_first,
         ),
-        analytics_client=analytics_client,
     )
     if not ideas:
         return _UNAVAILABLE

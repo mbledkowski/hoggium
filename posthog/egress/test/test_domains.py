@@ -1,11 +1,10 @@
 import ast
-import asyncio
 import importlib
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import requests
 import responses
@@ -18,7 +17,6 @@ from posthog.egress.google_workspace.transport import (
     GoogleWorkspaceClient,
     google_workspace_request,
 )
-from posthog.egress.harmonic.transport import harmonic_request
 from posthog.egress.limiter.policies import Priority, resolve_policy
 from posthog.egress.logodev.transport import LogoDevHost, logodev_request
 from posthog.egress.observability.observability import EgressMetrics
@@ -27,7 +25,6 @@ from posthog.egress.pwned_passwords.transport import pwned_passwords_request
 from posthog.egress.slack.transport import slack_request
 from posthog.egress.transport.transport import EgressBudgetExhausted, EgressRedirectRefused, api_url
 from posthog.egress.typesafe.transport import typesafe_request
-from posthog.egress.vercel.transport import vercel_request
 from posthog.rate_budgets.policies import _REGISTRY
 
 _EGRESS_ROOT = Path(posthog.egress.__file__).parent
@@ -204,13 +201,11 @@ _OWN_METRIC_DOMAINS = frozenset(
         "github",
         "gitlab",
         "google_workspace",
-        "harmonic",
         "logodev",
         "openai_auth",
         "pwned_passwords",
         "slack",
         "typesafe",
-        "vercel",
         "workos_radar",
     }
 )
@@ -340,12 +335,6 @@ _SYNC_PATH_HELPERS = [
         id="slack",
     ),
     pytest.param(
-        lambda path: vercel_request("GET", path, source="test", installation_id=None),
-        "GET",
-        "https://api.vercel.com",
-        id="vercel",
-    ),
-    pytest.param(
         lambda path: logodev_request("GET", path, host=LogoDevHost.API, source="test"),
         "GET",
         "https://api.logo.dev",
@@ -398,15 +387,7 @@ _SYNC_PATH_HELPERS = [
 ]
 
 
-def _send_harmonic(path: str) -> object:
-    return asyncio.run(harmonic_request(MagicMock(), "POST", path, source="test"))
-
-
-@pytest.mark.parametrize(
-    "send",
-    [pytest.param(case.values[0], id=case.id) for case in _SYNC_PATH_HELPERS]
-    + [pytest.param(_send_harmonic, id="harmonic")],
-)
+@pytest.mark.parametrize("send", [pytest.param(case.values[0], id=case.id) for case in _SYNC_PATH_HELPERS])
 @pytest.mark.parametrize(
     "path",
     [

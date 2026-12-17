@@ -36,7 +36,7 @@
 - **Wrong cwd gives false failures.** Run `tools/hogli-commands` tests from the repo root with `--confcutdir=tools/hogli-commands -o addopts= -p no:django`. From inside the folder, 7 extra tests fail on relative paths.
 - **Never cross the venvs.** Merged code run with the baseline venv (or the reverse) fails on dependency skew such as personhog proto mismatches.
 - **vitest default 10 s hook timeouts** fail whole files under load. Use `--hookTimeout 120000 --testTimeout 120000 --maxWorkers 3` before you call a failure real.
-- **A stray `tests` package** can shadow a tool's own tests when run outside that tool's uv env (`tools/change-prover`). Run those in their own env or report them.
+- **A stray `tests` package** can shadow a tool's own tests when run outside that tool's uv env. Run those in their own env or report them.
 - **A glob can match non-tests** (`tools/runtime_test_map.py`). Check collection errors before you count them.
 - **Run the sync's new tests first.** `git diff --name-only --diff-filter=A <prev> HEAD -- '*test_*.py'` is where regressions concentrate. Most are upstream tests for surfaces the fork removed.
 

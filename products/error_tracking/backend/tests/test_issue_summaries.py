@@ -64,9 +64,6 @@ from products.error_tracking.backend.temporal.lifecycle.issue_created.types impo
 )
 from products.event_definitions.backend.models import PropertyDefinition
 
-from ee.billing import quota_limiting
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, add_limited_team_tokens
-
 SUMMARY_REPLY = {
     "what_happened": "Checkout throws when the cart is empty.",
     "likely_cause": "Likely a missing guard in the cart reducer.",
@@ -269,13 +266,6 @@ class TestIssueSummaryGeneration(BaseTest):
         self.summary_settings.ai_issue_summaries_enabled = False
         self.summary_settings.save()
 
-    def _exhaust_ai_credits(self) -> None:
-        add_limited_team_tokens(
-            QuotaResource.AI_CREDITS,
-            {self.team.api_token: int(datetime.now(UTC).timestamp()) + 3600},
-            QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
-        )
-
     def _drain_write_budget(self, team_id: int) -> None:
         tiny = Budget(burst=1, per_hour=1)
         self.enterContext(patch.object(issue_summaries, "ISSUE_SUMMARY_WRITE_BUDGET", tiny))
@@ -398,15 +388,6 @@ class TestIssueSummaryGeneration(BaseTest):
             ("setting_off", lambda test: test._turn_summaries_off(), IssueSummaryOutcome.SETTING_OFF, False),
             ("no_settings_row", lambda test: test.summary_settings.delete(), IssueSummaryOutcome.SETTING_OFF, False),
             ("ai_not_approved", lambda test: test._disapprove_ai(), IssueSummaryOutcome.AI_NOT_APPROVED, True),
-            ("out_of_credits", lambda test: test._exhaust_ai_credits(), IssueSummaryOutcome.OUT_OF_CREDITS, True),
-            (
-                "credit_lookup_fails",
-                lambda test: test.enterContext(
-                    patch.object(quota_limiting, "get_client", side_effect=RedisError("down"))
-                ),
-                IssueSummaryOutcome.GENERATED,
-                True,
-            ),
             (
                 "write_budget_drained",
                 lambda test: test._drain_write_budget(test.team.id),
@@ -453,7 +434,6 @@ class TestIssueSummaryGeneration(BaseTest):
             ),
             ("setting_off", lambda test: test._turn_summaries_off(), IssueSummaryOutcome.SETTING_OFF, True),
             ("ai_not_approved", lambda test: test._disapprove_ai(), IssueSummaryOutcome.AI_NOT_APPROVED, True),
-            ("out_of_credits", lambda test: test._exhaust_ai_credits(), IssueSummaryOutcome.OUT_OF_CREDITS, True),
             (
                 "restricted",
                 lambda test: test._restrict_event_property("$exception_list"),

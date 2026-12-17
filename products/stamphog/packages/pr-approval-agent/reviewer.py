@@ -32,9 +32,11 @@ try:
     import posthoganalytics
 
     posthoganalytics.api_key = os.environ.get("POSTHOG_API_KEY", "")  # ty: ignore[invalid-assignment]
-    posthoganalytics.host = os.environ.get("POSTHOG_HOST", "https://us.i.posthog.com")  # ty: ignore[invalid-assignment]
+    # No third-party default: a hosted run always passes its own instance's capture host, and a
+    # local run without one sends nothing rather than events to PostHog Cloud.
+    posthoganalytics.host = os.environ.get("POSTHOG_HOST", "")  # ty: ignore[invalid-assignment]
 
-    if posthoganalytics.api_key:
+    if posthoganalytics.api_key and posthoganalytics.host:
         from posthoganalytics.ai.claude_agent_sdk import query as _traced_query  # type: ignore[no-redef]
 
         _POSTHOG_AI_AVAILABLE = True

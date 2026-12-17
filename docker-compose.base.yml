@@ -39,14 +39,15 @@ x-ingestion-consumer-env: &ingestion-consumer-env
     RUST_LOG: 'info'
 
 x-ingestion-consumer: &ingestion-consumer
-    image: ghcr.io/posthog/posthog/ingestion-consumer:master
+    image: hoggium-local/ingestion-consumer:${HOGGIUM_INGESTION_CONSUMER_TAG:-local}
     build:
-        context: rust/
+        <<: *rust-build
         args:
             BIN: ingestion-consumer
     restart: on-failure
 
 x-ingestion-processor: &ingestion-processor
+    build: *node-build
     command: node nodejs/dist/index.js
     restart: on-failure
 
@@ -873,9 +874,9 @@ services:
             METRICS_PORT: '9108'
 
     personhog-publisher:
-        image: ghcr.io/posthog/posthog/personhog-publisher:master
+        image: hoggium-local/personhog-publisher:${HOGGIUM_PERSONHOG_PUBLISHER_TAG:-local}
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-publisher
         restart: on-failure
@@ -888,9 +889,9 @@ services:
             METRICS_PORT: '9109'
 
     personhog-changelog-relay:
-        image: ghcr.io/posthog/posthog/personhog-changelog-relay:master
+        image: hoggium-local/personhog-changelog-relay:${HOGGIUM_PERSONHOG_CHANGELOG_RELAY_TAG:-local}
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-changelog-relay
         restart: on-failure

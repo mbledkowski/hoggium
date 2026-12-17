@@ -169,7 +169,7 @@ Run locally:
 pnpm storybook
 ```
 
-Repo rule: presentational widget components belong in Storybook (see `.cursor/rules/react-typescript.mdc`).
+Repo rule: presentational widget components belong in Storybook (see `frontend/src/AGENTS.md`).
 
 ## 6. Edit modal + add-widget preview
 

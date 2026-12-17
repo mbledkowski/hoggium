@@ -114,18 +114,12 @@ class TestCustomerFacingError(SimpleTestCase):
             ("import_heartbeat", TimeoutType.HEARTBEAT, IMPORT_ACTIVITY_TYPE, SYNC_RUN_STALLED_MESSAGE),
             ("import_schedule_to_start", TimeoutType.SCHEDULE_TO_START, IMPORT_ACTIVITY_TYPE, SYNC_RUN_STALLED_MESSAGE),
             ("import_unknown", None, IMPORT_ACTIVITY_TYPE, SYNC_RUN_STALLED_MESSAGE),
-            # Job creation and the billing check have a one-minute budget, so running past it is a slow
+            # Job creation has a one-minute budget, so running past it is a slow
             # step on our side, not a table too large to sync.
             (
                 "create_job_start_to_close",
                 TimeoutType.START_TO_CLOSE,
                 "create_external_data_job_model_activity",
-                SYNC_RUN_STALLED_MESSAGE,
-            ),
-            (
-                "billing_check_schedule_to_close",
-                TimeoutType.SCHEDULE_TO_CLOSE,
-                "check_billing_limits_activity",
                 SYNC_RUN_STALLED_MESSAGE,
             ),
             ("no_activity_type", TimeoutType.START_TO_CLOSE, None, SYNC_RUN_STALLED_MESSAGE),
@@ -175,12 +169,9 @@ class TestTimeoutFinalization:
             internal_error=str(cause),
             latest_error=_customer_facing_error(cause, IMPORT_ACTIVITY_TYPE),
         )
-        module = "products.warehouse_sources.backend.temporal.data_imports.external_data_job"
         jobs_module = "products.data_warehouse.backend.logic.external_data_source.jobs"
 
         with (
-            mock.patch(f"{module}.get_rows", return_value=0),
-            mock.patch(f"{module}.finish_row_tracking"),
             mock.patch("posthoganalytics.capture"),
             mock.patch(f"{jobs_module}.emit_data_import_app_metrics"),
             mock.patch(f"{jobs_module}.schedule_external_data_failure_digest"),
@@ -310,42 +301,6 @@ class TestTriggerScheduleBufferOneActivity(BaseTest):
 
 
 class TestUpdateExternalDataJobModelActivity(BaseTest):
-    def test_leftover_tracked_rows_on_completed_job_are_not_captured_as_an_exception(self) -> None:
-        # rows_to_sync is a pre-extraction COUNT(*) estimate that can race with concurrent
-        # changes on the source table, so a small leftover on a completed job is expected and
-        # must not be reported to error tracking as a bug.
-        env = ActivityEnvironment()
-        inputs = UpdateExternalDataJobStatusInputs(
-            team_id=self.team.id,
-            job_id="019fde98-0727-0000-3f05-9991b4c84155",
-            schema_id="019fde98-0727-0000-3f05-9991b4c84156",
-            source_id="019fde98-0727-0000-3f05-9991b4c84157",
-            status=ExternalDataJob.Status.COMPLETED,
-            internal_error=None,
-            latest_error=None,
-        )
-
-        with (
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows",
-                return_value=1,
-            ),
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"
-            ) as mock_finish_row_tracking,
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.capture_exception"
-            ) as mock_capture_exception,
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_external_job_status"
-            ) as mock_update_job_status,
-        ):
-            asyncio.run(env.run(update_external_data_job_model, inputs))
-
-        mock_capture_exception.assert_not_called()
-        mock_finish_row_tracking.assert_called_once_with(self.team.id, inputs.schema_id)
-        mock_update_job_status.assert_called_once()
-
     @parameterized.expand(
         [
             ("completed", ExternalDataJob.Status.COMPLETED, True),
@@ -368,13 +323,6 @@ class TestUpdateExternalDataJobModelActivity(BaseTest):
         )
 
         with (
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows",
-                return_value=0,
-            ),
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"
-            ),
             mock.patch(
                 "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_external_job_status"
             ),
@@ -413,13 +361,6 @@ class TestUpdateExternalDataJobModelActivity(BaseTest):
         calls = mock.Mock()
 
         with (
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows",
-                return_value=0,
-            ),
-            mock.patch(
-                "products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"
-            ),
             mock.patch(
                 "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_external_job_status",
                 calls.update,
@@ -474,11 +415,6 @@ def test_failed_finalization_with_no_job_resets_stale_running_schema(
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows",
-            return_value=0,
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch(
             "products.warehouse_sources.backend.temporal.data_imports.external_data_job.capture_exception"
         ) as mock_capture_exception,
@@ -535,11 +471,6 @@ def test_finalization_ignores_a_job_deleted_before_the_status_write(
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows",
-            return_value=0,
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch(
             "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_external_job_status",
             delete_job_then_update,
@@ -599,10 +530,6 @@ def test_read_only_transaction_disables_the_schema_only_when_the_source_raised_i
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows", return_value=0
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.capture_exception"),
         mock.patch("posthoganalytics.capture"),
         mock.patch(
@@ -669,10 +596,6 @@ def test_ssh_gateway_closed_before_banner_disables_the_schema_only_after_a_full_
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows", return_value=0
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch("posthoganalytics.capture"),
         mock.patch(
             "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_should_sync"
@@ -770,10 +693,6 @@ def test_warehouse_bucket_error_never_disables_the_schema_or_shows_source_copy(
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows", return_value=0
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.capture_exception"),
         mock.patch("posthoganalytics.capture"),
         mock.patch(
@@ -979,10 +898,6 @@ def test_transient_failure_replaces_the_raw_driver_text_without_disabling_the_sc
     )
 
     with (
-        mock.patch(
-            "products.warehouse_sources.backend.temporal.data_imports.external_data_job.get_rows", return_value=0
-        ),
-        mock.patch("products.warehouse_sources.backend.temporal.data_imports.external_data_job.finish_row_tracking"),
         mock.patch("posthoganalytics.capture"),
         mock.patch(
             "products.warehouse_sources.backend.temporal.data_imports.external_data_job.update_should_sync"

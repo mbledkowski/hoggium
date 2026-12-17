@@ -9,6 +9,7 @@ from decimal import Decimal
 from time import monotonic
 from uuid import UUID
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Q
@@ -449,6 +450,9 @@ def _check_generation_rate(team_id: int, user_id: int) -> None:
 
 
 def _is_ai_usage_limited(team_api_token: str) -> bool:
+    if not settings.EE_AVAILABLE:
+        return False
+
     from ee.billing.quota_limiting import (  # noqa: PLC0415 — keeps the billing query stack off the API import path
         is_team_over_ai_credit_budget,
     )

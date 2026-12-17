@@ -50,7 +50,6 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.sync_lock import (
     release_v3_pipeline_lock,
 )
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import finish_row_tracking
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.webhook_s3 import (
     delete_consumed_webhook_files,
 )
@@ -280,7 +279,6 @@ def mark_job_completed(export_signal: ExportSignalMessage, after_completion: Cal
         if after_completion is not None:
             # Before the lock release below, so the next run starts with what this writes.
             after_completion()
-        async_to_sync(finish_row_tracking)(export_signal.team_id, export_signal.schema_id)
         if (model.schema_snapshot or {}).get("sync_type") == ExternalDataSchema.SyncType.WEBHOOK:
             _delete_consumed_webhook_files(export_signal)
 

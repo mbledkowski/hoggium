@@ -22,3 +22,9 @@ products/legal_documents/backend/migrations/
 # products/replay moved to products/session_replay byte-for-byte; the Django app label stays
 # `replay`, so every migration keeps its name and recorded history.
 products/replay/backend/migrations/
+# billing_alerts is removed: it read PostHog Cloud billing data, which a self-hosted
+# instance does not have. Its three tables are dropped by posthog's
+# 1472_drop_billing_alerts_tables (one SafeDropTable over child and parent); a fresh
+# database never creates them and the drop is a no-op there, so fresh and upgraded
+# databases converge.
+products/billing_alerts/backend/migrations/

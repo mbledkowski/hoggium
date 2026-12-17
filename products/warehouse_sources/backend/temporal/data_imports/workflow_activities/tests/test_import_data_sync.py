@@ -159,7 +159,6 @@ def _patched_activity(source_mock, model=None, schema=None):
         mock.patch.object(module, "report_heartbeat_timeout"),
         mock.patch.object(module, "Heartbeater", return_value=_FakeAsyncCM()),
         mock.patch.object(module, "ShutdownMonitor", return_value=_FakeAsyncCM()),
-        mock.patch.object(module, "setup_row_tracking", new=mock.AsyncMock()),
         mock.patch.object(module, "_get_external_data_job", new=mock.AsyncMock(return_value=model)),
         mock.patch.object(module, "_get_external_data_schema", new=mock.AsyncMock(return_value=schema)),
         mock.patch.object(module, "known_source_key", return_value="MongoDB"),
@@ -599,7 +598,7 @@ async def test_job_not_found_on_first_read_is_non_reportable():
     # A run_id can point at a job that was never created, e.g. an older worker's
     # create_external_data_job_model_activity still returning the legacy tuple result during a
     # rolling deploy (see external_data_job.py). Every other activity that fetches ExternalDataJob
-    # by id already treats this as benign (check_billing_limits_activity, repartition_table.py,
+    # by id already treats this as benign (repartition_table.py,
     # calculate_table_size.py); this first read in the import activity must too, rather than
     # escaping raw and minting an error-tracking issue for a deploy skew.
     error = ExternalDataJob.DoesNotExist("ExternalDataJob matching query does not exist.")
@@ -1322,7 +1321,6 @@ def _patched_activity_reaching_run(source_mock, schema, api_version=None, workfl
         mock.patch.object(module, "report_heartbeat_timeout"),
         mock.patch.object(module, "Heartbeater", return_value=_FakeAsyncCM()),
         mock.patch.object(module, "ShutdownMonitor", return_value=_FakeAsyncCM()),
-        mock.patch.object(module, "setup_row_tracking", new=mock.AsyncMock()),
         mock.patch.object(module, "_get_external_data_job", new=mock.AsyncMock(return_value=model)),
         mock.patch.object(module, "_get_external_data_schema", new=mock.AsyncMock(return_value=schema)),
         mock.patch.object(module, "known_source_key", return_value="MongoDB"),

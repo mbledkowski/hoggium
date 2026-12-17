@@ -7,7 +7,7 @@ import { preflightLogic } from 'lib/logic/preflightLogic'
 import { initKeaTests } from '~/test/init'
 import { AppContext } from '~/types'
 
-import { aiShellLogic } from './aiShellLogic'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from './aiShellLogic'
 
 describe('aiShellLogic', () => {
     let logic: ReturnType<typeof aiShellLogic.build>
@@ -82,6 +82,44 @@ describe('aiShellLogic', () => {
             preflightLogic.actions.loadPreflightSuccess(preflight as any)
 
             await expectLogic(logic).toMatchValues({ isMaxAvailable: expected })
+        })
+    })
+
+    describe('aiChatRenderable selector', () => {
+        it('is false without the chat backend outside a development build', async () => {
+            preflightLogic.actions.loadPreflightSuccess({ ai_chat_available: false } as any)
+
+            await expectLogic(logic).toMatchValues({
+                aiChatBackendAvailable: false,
+                aiChatRenderable: false,
+                aiChatDisabledReason: AI_CHAT_UNAVAILABLE_REASON,
+            })
+        })
+
+        it('is true with the chat backend', async () => {
+            preflightLogic.actions.loadPreflightSuccess({ ai_chat_available: true } as any)
+
+            await expectLogic(logic).toMatchValues({
+                aiChatBackendAvailable: true,
+                aiChatRenderable: true,
+                aiChatDisabledReason: undefined,
+            })
+        })
+
+        it('is true in a development build even without the chat backend', async () => {
+            const originalNodeEnv = process.env.NODE_ENV
+            process.env.NODE_ENV = 'development'
+            try {
+                preflightLogic.actions.loadPreflightSuccess({ ai_chat_available: false } as any)
+
+                await expectLogic(logic).toMatchValues({
+                    aiChatBackendAvailable: false,
+                    aiChatRenderable: true,
+                    aiChatDisabledReason: AI_CHAT_UNAVAILABLE_REASON,
+                })
+            } finally {
+                process.env.NODE_ENV = originalNodeEnv
+            }
         })
     })
 

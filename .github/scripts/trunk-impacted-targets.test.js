@@ -515,11 +515,13 @@ test('ownership data shares one lane instead of every lane', () => {
         'owners.yaml',
         'packages/owners-yaml/owners_yaml/matcher.py',
         'tools/owners/owners_yaml/matcher.py',
-        '.github/CODEOWNERS',
-        '.github/owners.yaml',
     ]) {
         assert.deepEqual(computeTargets([file], CONTEXT), ['ownership'], file)
     }
+    // .github/CODEOWNERS and .github/owners.yaml were removed with the
+    // review-routing bots that read them, so an unknown .github path widens
+    // rather than claiming the ownership lane.
+    assert.deepEqual(computeTargets(['.github/CODEOWNERS'], CONTEXT), EVERYTHING)
     // A product's own ownership file keeps its product lane.
     assert.notDeepEqual(computeTargets(['products/alpha/owners.yaml'], CONTEXT), ['ownership'])
 })
@@ -545,8 +547,6 @@ test('the paths-filter action and its CI share the ci-tooling lane', () => {
     for (const file of [
         '.github/actions/paths-filter/src/filter.ts',
         '.github/actions/paths-filter/dist/index.js',
-        '.github/actions/shared-image-releases/src/inspect.ts',
-        '.github/actions/shared-image-releases/dist/index.js',
         '.github/workflows/ci-paths-filter.yml',
         '.depot/actions/paths-filter/src/filter.ts',
     ]) {
@@ -554,15 +554,12 @@ test('the paths-filter action and its CI share the ci-tooling lane', () => {
     }
 })
 
-// pnpm patches resolve inside the JS workspace the way pnpm-lock.yaml does,
-// and depot.json is billing and cache routing that fails its own PR's builds
-// alone.
-test('pnpm patches take the JS lanes and depot.json the repo-config lane', () => {
+// pnpm patches resolve inside the JS workspace the way pnpm-lock.yaml does.
+test('pnpm patches take the JS lanes', () => {
     assert.deepEqual(
         computeTargets(['patches/dayjs@1.11.11.patch'], CONTEXT),
         computeTargets(['tsconfig.json'], CONTEXT)
     )
-    assert.deepEqual(computeTargets(['depot.json'], CONTEXT), ['repo-config'])
 })
 
 // The schema-impact pair feeds turbo-discover's backend product selection, the
@@ -573,10 +570,9 @@ test('the schema selection scripts claim the python lanes', () => {
     }
 })
 
-// Called by the rust smoke build and the rust image CD; the image map is also
-// parsed by rust-compute-affected in the rust and nodejs PR checks.
-test('the rust image builder and image map span rust plus deploy', () => {
-    for (const file of ['.github/workflows/_rust-build-images.yml', '.github/rust-images.yml']) {
+// Called by the rust smoke build and the rust image CD.
+test('the rust image builder spans rust plus deploy', () => {
+    for (const file of ['.github/workflows/_rust-build-images.yml']) {
         const targets = computeTargets([file], CONTEXT)
         assert.equal(targets.includes('deploy'), true, file)
         assert.equal(
@@ -699,12 +695,9 @@ test('the hobby scripts and their smoke test share one lane', () => {
 test('automation workflows share one lane with their scripts and config', () => {
     for (const file of [
         '.github/workflows/auto-assign-reviewers.yml',
-        '.github/scripts/assign-reviewers.js',
         '.github/workflows/weekly-flaky-report.yml',
-        '.github/scripts/weekly-flaky-report.mjs',
+        '.github/scripts/weekly-slow-tests-report.mjs',
         '.github/scripts/weekly-report-common.mjs',
-        '.github/auto-assign-labels.json',
-        '.github/renovate.json5',
         '.github/workflows/stale.yaml',
     ]) {
         assert.deepEqual(computeTargets([file], CONTEXT), ['repo-automation'], file)
@@ -842,12 +835,6 @@ test('the proto workflow claims every proto tree rather than everything', () => 
 test('the cli workflow and the reusable release plan share the cli lane', () => {
     for (const file of ['.github/workflows/ci-cli.yml', '.github/workflows/release.yml']) {
         assert.deepEqual(computeTargets([file], CONTEXT), computeTargets(['cli/src/main.rs'], CONTEXT), file)
-    }
-})
-
-test('the hogbox preview workflows keep the hogbox tooling lane', () => {
-    for (const file of ['.github/workflows/hogbox-preview-env.yml', '.github/workflows/hogbox-preview-cleanup.yml']) {
-        assert.deepEqual(computeTargets([file], CONTEXT), ['tools:hogbox-preview'], file)
     }
 })
 
@@ -1324,11 +1311,8 @@ test('every target the rules can emit appears in the enumerated universe', () =>
         'cli/src/main.rs',
         'livestream/auth/jwt.go',
         'funnel-udf/src/codec.rs',
-        'terraform/us/dashboards.tf',
-        '.stamphog/policy.yml',
         '.vscode/launch.json',
         'tools/phrocs/src/main.rs',
-        'products/stamphog/packages/pr-approval-agent/policy.py',
         'common/hogvm/x.py',
         'common/storybook/x.ts',
         'common/__init__.py',
@@ -1354,7 +1338,6 @@ test('every target the rules can emit appears in the enumerated universe', () =>
         '.github/workflows/ci-hobby.yml',
         '.github/workflows/ci-oauth-proxy.yml',
         '.github/workflows/ci-agent-skills.yml',
-        '.github/workflows/hogbox-preview-env.yml',
         '.github/workflows/ci-cli.yml',
         'bin/hobby-ci.py',
         'Dockerfile.llm-analytics',
@@ -1362,9 +1345,7 @@ test('every target the rules can emit appears in the enumerated universe', () =>
         '.github/workflows/ci-dev-setup.yml',
         '.github/workflows/ci-deltalite-python.yml',
         '.github/workflows/docs-preview-trigger.yml',
-        '.github/workflows/terragrunt-posthog.yaml',
         '.github/workflows/ci-livestream.yml',
-        '.github/scripts/check-agents-md-symlinks.sh',
         '.github/ISSUE_TEMPLATE/bug_report.yml',
         'bin/docker-server',
         'bin/mprocs.yaml',
@@ -1376,13 +1357,11 @@ test('every target the rules can emit appears in the enumerated universe', () =>
         '.prettierignore',
         '.trunk/trunk.yaml',
         'owners.yaml',
-        '.github/CODEOWNERS',
         '.test_quarantine.json',
         '.github/actions/paths-filter/src/filter.ts',
         'Dockerfile',
         '.dockerignore',
         'patches/dayjs@1.11.11.patch',
-        'depot.json',
         '.github/workflows/_rust-build-images.yml',
     ]
     for (const file of everyRule) {
@@ -1416,9 +1395,11 @@ test('tripwire domains are reported for telemetry', () => {
 // serialized the PR against the whole repo for a change no suite outside its
 // own tree can see.
 test('standalone top-level trees hold a lane instead of widening', () => {
-    assert.deepEqual(computeTargets(['terraform/us/project-2/dashboards.tf'], CONTEXT), ['terraform'])
     assert.deepEqual(computeTargets(['livestream/auth/jwt.go'], CONTEXT), ['livestream'])
     assert.deepEqual(computeTargets(['funnel-udf/src/codec.rs'], CONTEXT), ['funnel-udf'])
+    // The terraform tree was removed, so it is an unclassified top-level tree
+    // again and widens instead of holding a lane nothing else can claim.
+    assert.deepEqual(computeTargets(['terraform/us/project-2/dashboards.tf'], CONTEXT), EVERYTHING)
 })
 
 // funnel-udf and cli are cargo workspaces of their own, outside rust/ and
@@ -1445,16 +1426,14 @@ test('cli changes share a lane with the mcp service', () => {
     )
 })
 
-// The pr-approval-agent suite reads both, and the policy files are markdown
-// that the prose rule would otherwise treat as inert.
-test('stamphog policy files claim the suite that validates them', () => {
-    assert.deepEqual(computeTargets(['.stamphog/policy.yml'], CONTEXT), ['tools:pr-approval-agent'])
-    assert.deepEqual(computeTargets(['.stamphog/review-guidance.md'], CONTEXT), ['tools:pr-approval-agent'])
+// The pr-approval-agent suite reads AGENT_APPROVALS.md wherever it sits; the
+// file is markdown that the prose rule would otherwise treat as inert.
+test('AGENT_APPROVALS.md claims the suite that validates it', () => {
     // Wherever it sits, the file belongs to the suite rather than to the
     // product tree holding it.
     assert.deepEqual(computeTargets(['products/alpha/AGENT_APPROVALS.md'], CONTEXT), ['tools:pr-approval-agent'])
     assert.deepEqual(
-        computeTargets(['.stamphog/policy.yml'], CONTEXT),
+        computeTargets(['products/alpha/AGENT_APPROVALS.md'], CONTEXT),
         computeTargets(['products/stamphog/packages/pr-approval-agent/policy.py'], CONTEXT)
     )
 })
@@ -1467,26 +1446,19 @@ test('editor and agent configuration shares one lane', () => {
         '.vscode/launch.json',
         '.zed/debug.json',
         '.husky/pre-commit',
-        '.claude/settings.json',
-        '.greptile/config.json',
         '.trunk/trunk.yaml',
         '.trunk/.gitignore',
         // The same class of file, one per root path rather than one per tree.
-        '.coderabbit.yaml',
-        '.cursorignore',
+        '.agentignore',
         '.editorconfig',
         '.gitattributes',
         '.gitignore',
-        '.mcp.json',
         '.watchmanconfig',
         '.worktreeinclude',
         'LICENSE',
     ]) {
         assert.deepEqual(computeTargets([file], CONTEXT), ['repo-config'], file)
     }
-    // Markdown in those trees is still prose, so a PR that only reorganizes an
-    // agent doc claims no lane at all.
-    assert.deepEqual(computeTargets(['.claude/agents/code-reviewer.md'], CONTEXT), ['prose'])
 })
 
 test('globs match across directories only through **', () => {
@@ -2099,7 +2071,6 @@ test('files no vendor check reads keep their own lanes but not the vendor lane',
         // Release, bot, and local-only files.
         ['.github/workflows/release-toolbar-extension.yml', 'deploy'],
         ['.github/workflows/renovate-dashboard-digest.yml', 'repo-automation'],
-        ['.github/scripts/eng-analytics-weekly-digest.test.mjs', 'repo-automation'],
         ['bin/devbox-worktree-hook', 'dev-env'],
     ]
     for (const [file, lane] of cases) {
@@ -2341,8 +2312,8 @@ test('the vendored workspace files claim only the product lane', () => {
     )
 })
 
-// delta stands in for products/desktop: an app imported from another
-// repository that pytest.ini ignores and the Hoglint map never walks. Its
+// delta stands in for a detached product: an app that pytest.ini ignores and
+// the Hoglint map never walks. Its
 // vendored .py files read as backend to the layout rules, so without the
 // detachment check they claim every backend lane for suites that never run on
 // them.
@@ -2367,8 +2338,8 @@ test('a backend-detached product keeps its own lane instead of every backend lan
 // widening.
 test('pytest ignores are read from anywhere in addopts', () => {
     assert.deepEqual(
-        parsePytestIgnores('addopts = -p no:warnings --ignore=tools/hogli --ignore=products/desktop --reuse-db'),
-        ['tools/hogli', 'products/desktop']
+        parsePytestIgnores('addopts = -p no:warnings --ignore=tools/hogli --ignore=products/delta --reuse-db'),
+        ['tools/hogli', 'products/delta']
     )
 })
 
@@ -2514,7 +2485,7 @@ test('independent trees stay disjoint so they can share no lane', () => {
     const node = computeTargets(['nodejs/src/worker.ts'], CONTEXT)
     const service = computeTargets(['services/mcp/src/index.ts'], CONTEXT)
     const agents = computeTargets(['.agents/skills/merging-prs/SKILL.md'], CONTEXT)
-    const infra = computeTargets(['terraform/us/project-2/dashboards.tf'], CONTEXT)
+    const infra = computeTargets(['funnel-udf/src/codec.rs'], CONTEXT)
     const live = computeTargets(['livestream/auth/jwt.go'], CONTEXT)
     const config = computeTargets(['.zed/debug.json'], CONTEXT)
 

@@ -125,20 +125,31 @@ describe('searchListsLogic', () => {
         expect(new Set(hrefs).size).toBe(hrefs.length)
     })
 
-    it('disables unavailable product items when proprietary features are unavailable', () => {
-        preflightLogic.actions.loadPreflightSuccess({
-            proprietary_features_available: false,
-        } as PreflightStatus)
+    it.each(['development', 'production'])('gates unavailable product items in a %s build', (build) => {
+        const previousEnv = process.env.NODE_ENV
+        process.env.NODE_ENV = build
+        try {
+            preflightLogic.actions.loadPreflightSuccess({
+                proprietary_features_available: false,
+            } as PreflightStatus)
 
-        const subscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
-        expect(subscriptions?.disabledReason).toBe(PROPRIETARY_FEATURE_UNAVAILABLE_REASON)
+            const subscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
+            if (build === 'development') {
+                expect(subscriptions?.disabledReason).toBe(PROPRIETARY_FEATURE_UNAVAILABLE_REASON)
+            } else {
+                expect(subscriptions).toBeUndefined()
+            }
 
-        preflightLogic.actions.loadPreflightSuccess({
-            proprietary_features_available: true,
-        } as PreflightStatus)
+            preflightLogic.actions.loadPreflightSuccess({
+                proprietary_features_available: true,
+            } as PreflightStatus)
 
-        const enabledSubscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
-        expect(enabledSubscriptions?.disabledReason).toBeUndefined()
+            const enabledSubscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
+            expect(enabledSubscriptions).toBeTruthy()
+            expect(enabledSubscriptions?.disabledReason).toBeUndefined()
+        } finally {
+            process.env.NODE_ENV = previousEnv
+        }
     })
 
     it.each([
@@ -479,9 +490,14 @@ describe('searchListsLogic', () => {
         ).toEqual([])
     })
 
-    it.each([false, true])(
-        'lists a proprietary section and its settings, disabled only when proprietary features are unavailable: %s',
-        (available) => {
+    it.each([
+        ['development', false, true],
+        ['production', false, false],
+        ['production', true, true],
+    ])('lists proprietary settings in %s with availability %s: %s', (build, available, visible) => {
+        const previousEnv = process.env.NODE_ENV
+        process.env.NODE_ENV = build
+        try {
             preflightLogic.actions.loadPreflightSuccess({
                 proprietary_features_available: available,
             } as PreflightStatus)
@@ -526,16 +542,19 @@ describe('searchListsLogic', () => {
                 (item) => item.id === 'settings-organization-ssf-organization-ssf'
             )
 
-            expect(section).toBeTruthy()
-            expect(commandKSection).toBeTruthy()
-            expect(commandKSetting).toBeTruthy()
-
             const expectedReason = available ? undefined : PROPRIETARY_FEATURE_UNAVAILABLE_REASON
-            expect(section?.disabledReason).toBe(expectedReason)
-            expect(commandKSection?.disabledReason).toBe(expectedReason)
-            expect(commandKSetting?.disabledReason).toBe(expectedReason)
+            for (const item of [section, commandKSection, commandKSetting]) {
+                if (visible) {
+                    expect(item).toBeTruthy()
+                    expect(item?.disabledReason).toBe(expectedReason)
+                } else {
+                    expect(item).toBeUndefined()
+                }
+            }
+        } finally {
+            process.env.NODE_ENV = previousEnv
         }
-    )
+    })
 
     it('prefers the enabled section when duplicate settings section ids disagree on disabled state', () => {
         preflightLogic.actions.loadPreflightSuccess({

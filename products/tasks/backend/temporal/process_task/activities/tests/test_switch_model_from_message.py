@@ -30,7 +30,6 @@ def _switch(run, message: str, *, reply: dict, flag: bool = True) -> tuple[bool,
         patch(f"{LOOKUP}.available_model_choices", return_value=CATALOGUE),
         patch(f"{LOOKUP}.prompt_model_switch_enabled", return_value=flag),
         patch(f"{LOOKUP}.get_model_access_error", return_value=None),
-        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=False),
         patch("products.tasks.backend.logic.model_override.build_ai_gateway_openai_client") as build,
         patch(
             "products.tasks.backend.logic.services.agent_command.send_set_config_option",

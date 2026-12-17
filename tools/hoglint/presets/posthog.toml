@@ -122,7 +122,7 @@ override = true
 
 # Top products sit above every other package: nothing imports them (top-direction).
 [[assign]]
-match    = ["products/billing_alerts/**", "products/cross_project_dashboards/**"]
+match    = ["products/cross_project_dashboards/**"]
 set      = { role = "top" }
 override = true
 
@@ -182,7 +182,7 @@ set   = { django = "framework" }
 # Core wires products in through registration.
 [[assign]]
 match = [
-  "posthog/api/__init__.py", "posthog/api/rest_router.py", "posthog/urls.py", "posthog/ee_urls.py",
+  "posthog/api/__init__.py", "posthog/api/rest_router.py", "posthog/urls.py",
   "posthog/product_urls.py", "posthog/products.py", "posthog/apps.py", "posthog/settings/**",
 ]
 set = { zone = "composition" }
@@ -273,14 +273,14 @@ match = [
   "posthog/temporal/__init__.py", "posthog/temporal/codec_server.py", "posthog/temporal/conftest.py",
   "posthog/temporal/oauth.py", "posthog/temporal/schedule.py", "posthog/temporal/utils.py",
   "posthog/temporal/common/**", "posthog/temporal/backfill_group_type_created_at/**", "posthog/temporal/backfill_materialized_property/**",
-  "posthog/temporal/delete_persons/**", "posthog/temporal/dlq_replay/**", "posthog/temporal/ingestion_acceptance_test/**",
+  "posthog/temporal/delete_persons/**", "posthog/temporal/dlq_replay/**",
   "posthog/temporal/sync_events_retention/**", "posthog/temporal/delete_teams/**", "posthog/temporal/health_checks/**",
   "posthog/temporal/usage_report/**", "posthog/temporal/weekly_digest/**", "posthog/temporal/tests/__init__.py",
   "posthog/temporal/tests/conftest.py", "posthog/temporal/tests/test_asyncify.py", "posthog/temporal/tests/test_clickhouse.py",
   "posthog/temporal/tests/test_codec_server.py", "posthog/temporal/tests/test_encryption_codec.py", "posthog/temporal/tests/test_oauth.py",
   "posthog/temporal/tests/test_schedule.py", "posthog/temporal/tests/test_shutdown.py", "posthog/temporal/tests/test_slo_interceptor.py",
   "posthog/temporal/tests/common/**", "posthog/temporal/tests/backfill_group_type_created_at/**", "posthog/temporal/tests/backfill_materialized_property/**",
-  "posthog/temporal/tests/delete_persons/**", "posthog/temporal/tests/dlq_replay/**", "posthog/temporal/tests/ingestion_acceptance_test/**",
+  "posthog/temporal/tests/delete_persons/**", "posthog/temporal/tests/dlq_replay/**",
   "posthog/temporal/tests/sync_events_retention/**", "posthog/temporal/tests/delete_teams/**", "posthog/temporal/tests/health_checks/**",
   "posthog/temporal/tests/usage_report/**", "posthog/temporal/tests/weekly_digest/**", "posthog/temporal/tests/utils/**",
 ]
@@ -329,12 +329,10 @@ set   = { aio_data_access = true }
 match = "posthog/clickhouse/migrations/**"
 set   = { history = true }
 
-# A production module named like a test (the ingestion acceptance workflow discovers its test
-# cases with it) is no test code.
+# A production module named like a test is no test code.
 [[assign]]
-match        = ["**/tests/**", "**/test/**", "**/test_*.py", "**/conftest.py"]
-except_paths = ["posthog/temporal/ingestion_acceptance_test/test_cases_discovery.py"]
-set          = { testcode = true }
+match = ["**/tests/**", "**/test/**", "**/test_*.py", "**/conftest.py"]
+set   = { testcode = true }
 
 # The core models a contract may name: read once, by the contract policy's
 # `allow_symbols`, for both of its reporters, so the verdict does not depend on how deep a model sits.

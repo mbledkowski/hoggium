@@ -483,21 +483,6 @@ class SignupSerializer(serializers.Serializer):
             ),
         )
 
-        # The cloud enrichment workflow needs the enterprise provider integration.
-        if settings.EE_AVAILABLE:
-            from products.growth.backend.temporal.signup_enrichment.trigger import (  # noqa: PLC0415
-                start_signup_enrichment_workflow,
-            )
-
-            start_signup_enrichment_workflow(
-                organization_id=str(self._organization.id),
-                distinct_id=user.distinct_id,
-                email=user.email,
-                role_at_organization=role_at_organization,
-                # Trusted-proxy-validated: a spoofed X-Forwarded-For must not pick the scored country.
-                ip_address=get_trusted_client_ip(request),
-            )
-
         if not (self.is_social_signup and self.context["social_backend"] in IDP_SSO_BACKENDS):
             inbox_lookup = InboxProviderLookup.start(user.email)
             if verify_email_or_login(request, user):

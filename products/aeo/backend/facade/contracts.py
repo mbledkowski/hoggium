@@ -807,10 +807,6 @@ class PromptTopicConflictError(Exception):
     """The new topic name is taken by another topic. The message is safe to show the user."""
 
 
-class OutOfAICreditsError(Exception):
-    pass
-
-
 class PromptSuggestionError(Exception):
     """Prompt suggestions could not be produced. The message is safe to show the user."""
 

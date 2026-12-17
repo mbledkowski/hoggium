@@ -4,7 +4,6 @@ import uuid
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import nullcontext
 from typing import Any
 
 from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events
@@ -17,14 +16,14 @@ import requests
 from parameterized import parameterized
 from rest_framework import status
 
-from products.aeo.backend import auto_setup, catalog, credits, prompt_limit, run_stop
+from products.aeo.backend import auto_setup, catalog, prompt_limit, run_stop
 from products.aeo.backend.engine_settings import engine_schedule
 from products.aeo.backend.facade.api import create_keywords, list_engine_settings
 from products.aeo.backend.facade.contracts import BrandKind, BrandSource, BrandStatus, SetupRequest
 from products.aeo.backend.models import AEOBrand, AEOKeyword, AEOPrompt, AEOPromptVersion
 from products.aeo.backend.seeding import prompt_hash
 from products.aeo.backend.suggestions import SUGGESTION_CACHE_ALIAS
-from products.aeo.backend.test.factories import ai_credits_used_up, create_citation_check, create_own_brand
+from products.aeo.backend.test.factories import create_citation_check, create_own_brand
 
 PROMPTS_ANSWER = [
     {"prompt": f"Best session replay tool {i}?", "topic": "Replay", "circle": "battleground", "funnel_stage": "top"}
@@ -458,18 +457,13 @@ class TestAEOSetupAPI(ClickhouseTestMixin, APIBaseTest):
                 status.HTTP_400_BAD_REQUEST,
                 False,
             ),
-            ("out_of_ai_credits", True, {"domain": "example.com"}, status.HTTP_402_PAYMENT_REQUIRED, True),
         ]
     )
-    def test_setup_refuses_to_start(
-        self, _name: str, ai_approved: bool, body: dict, expected: int, out_of_credits: bool
-    ) -> None:
+    def test_setup_refuses_to_start(self, _name: str, ai_approved: bool, body: dict, expected: int) -> None:
         self.organization.is_ai_data_processing_approved = ai_approved
         self.organization.save(update_fields=["is_ai_data_processing_approved"])
 
         with (
-            ai_credits_used_up(self.team) if out_of_credits else nullcontext(),
-            patch.object(credits, "BILLABLE_AI_PRODUCTS", frozenset({"ai_visibility"})),
             patch("products.aeo.backend.facade.api.set_up_aeo_task.apply_async") as queued,
         ):
             response = self.client.post(self.url, body, format="json")

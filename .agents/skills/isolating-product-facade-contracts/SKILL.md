@@ -5,15 +5,13 @@ description: Plan and execute product isolation migrations to a facade plus cont
 
 # Isolating a product with facade and contracts
 
-Before you choose a product to isolate, check [things already tried](../../../docs/internal/ci-things-already-tried.md). It records which product was the first candidate, and why the field test moved to another one.
-
 Use this skill to migrate an existing product to the isolated architecture used by Visual review.
 Optimize for short calendar exposure, not small diffs: authoring is cheap and the verification
 chain catches mechanical breakage, while human review latency and a fast-moving master are the
 real bottlenecks. Default to one PR structured in reviewable commits; a separate facade-first PR
 exists only as the merge base for team-sliced sweeps — per the PR strategy below.
 
-**Prerequisite:** the product must already live under `products/<name>/`. This skill does not cover moving code out of `posthog/`, `ee/`, or other shared directories — do that first.
+**Prerequisite:** the product must already live under `products/<name>/`. This skill does not cover moving code out of `posthog/` or other shared directories — do that first.
 
 ## Core docs to load first
 
@@ -446,7 +444,7 @@ This is the exception path for high-coupling products whose caller sweep is slic
 across teams (see PR strategy below). With the single-PR default, all core callers
 land in the same PR and this state never needs to exist.
 
-If `posthog/` or `ee/` still imports product internals (`backend.models`,
+If `posthog/` still imports product internals (`backend.models`,
 `backend.oauth`, …) while the team-sliced PRs land, those imports stay, and
 `public-surface` reports each one. Each slice removes some, and CI lists any
 new import of an internal for the product's team. The final cleanup PR leaves

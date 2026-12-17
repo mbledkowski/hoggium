@@ -18,11 +18,8 @@ from posthog.temporal.delete_persons import WORKFLOWS as DELETE_PERSONS_WORKFLOW
 from posthog.temporal.dlq_replay import WORKFLOWS as DLQ_REPLAY_WORKFLOWS
 from posthog.temporal.event_screenshots import WORKFLOWS as EVENT_SCREENSHOTS_WORKFLOWS
 from posthog.temporal.proxy_service import WORKFLOWS as PROXY_SERVICE_WORKFLOWS
-from posthog.temporal.quota_limiting import WORKFLOWS as QUOTA_LIMITING_WORKFLOWS
-from posthog.temporal.salesforce_enrichment import WORKFLOWS as SALESFORCE_ENRICHMENT_WORKFLOWS
 from posthog.temporal.sync_events_retention import SYNC_EVENTS_RETENTION_WORKFLOWS
 from posthog.temporal.tests.utils.workflow import WORKFLOWS as TEST_WORKFLOWS
-from posthog.temporal.usage_report import WORKFLOWS as USAGE_REPORTS_WORKFLOWS
 from posthog.temporal.weekly_digest import WORKFLOWS as WEEKLY_DIGEST_WORKFLOWS
 
 from products.batch_exports.backend.facade.temporal import WORKFLOWS as BATCH_EXPORT_WORKFLOWS
@@ -30,7 +27,6 @@ from products.data_catalog.backend.facade.temporal import WORKFLOWS as DATA_CATA
 from products.data_modeling.backend.facade.temporal import WORKFLOWS as DATA_MODELING_WORKFLOWS
 from products.error_tracking.backend.facade.temporal import WORKFLOWS as ERROR_TRACKING_WORKFLOWS
 from products.logs.backend.temporal.retention_entitlements import WORKFLOWS as LOGS_RETENTION_ENTITLEMENTS_WORKFLOWS
-from products.posthog_ai.backend.temporal.backfill import WORKFLOWS as CONVERSATION_BACKFILL_WORKFLOWS
 from products.warehouse_sources.backend.facade.temporal import WORKFLOWS as DATA_IMPORT_WORKFLOWS
 from products.web_analytics.backend.temporal import WORKFLOWS as WA_DIGEST_WORKFLOWS
 
@@ -141,11 +137,7 @@ class Command(BaseCommand):
             + DLQ_REPLAY_WORKFLOWS
             + PROXY_SERVICE_WORKFLOWS
             + DELETE_PERSONS_WORKFLOWS
-            + USAGE_REPORTS_WORKFLOWS
-            + QUOTA_LIMITING_WORKFLOWS
             + AI_WORKFLOWS
-            + CONVERSATION_BACKFILL_WORKFLOWS
-            + SALESFORCE_ENRICHMENT_WORKFLOWS
             + TEST_WORKFLOWS
             + [
                 workflow

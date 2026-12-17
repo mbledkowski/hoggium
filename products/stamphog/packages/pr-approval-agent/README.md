@@ -429,7 +429,7 @@ The token expires after five minutes and is checked later, so StampHog does not 
 A writer can still strip the token from a newer result and post an older signed result of the same PR, head and merge base again, which matters only for a publisher that can answer differently on the same inputs.
 The check name and App identify the publisher, and the categories and paths are what the policy lets it lift.
 An entry may also say what the publisher runs from, in one of two ways, never both.
-`issuer` names a manifest the publisher owns, such as `tools/change-prover/issuer.yml`, whose single `paths` key lists the default-branch paths it runs from.
+`issuer` names a manifest the publisher owns, such as `tools/example-publisher/issuer.yml`, whose single `paths` key lists the default-branch paths it runs from.
 A path that ends in `/` is a directory, pinned by its git tree id, and any other path is a file, pinned by its blob id.
 The manifest must cover itself, hold at most 32 unique plain paths, and stay under 16 KiB. A missing or invalid manifest makes the entry lift nothing.
 The manifest path must match a `stamphog_policy` path pattern, or the policy fails to load, because the manifest decides what a proof pins.

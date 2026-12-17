@@ -4,30 +4,30 @@
 
 ## Layout
 
-| Path                  | Holds                                                                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/commands/`       | One file per command. `index.ts` is the tree of every command, and `shortcuts.ts` gives a command in a group a top-level name, as `hog whoami` for `hog auth status`                    |
-| `src/core/`           | The shared parts every command uses: command definitions, context and global options, output, agent detection, errors, runtime, the manifest                                            |
-| `src/posthog/`        | The Hoggium API client, the pagination helpers every list uses, and credentials                                                                                                         |
-| `src/ci/`             | CI setup. `providers/registry.ts` lists the providers whose OIDC tokens hog exchanges, and each provider has its own folder                                                             |
-| `src/error-tracking/` | Symbol upload: discovery, releases, git, the upload protocol, `worker.ts`, which starts hog-worker and sends its requests, and `run.ts`, the inject and upload steps the commands share |
-| `src/setup/`          | `hog setup`: the steps, the state file each folder keeps in `~/.posthog/setup/`, the AGENTS.md note and the product table                                                               |
-| `src/endpoints/`      | The endpoint YAML files, how they compare with Hoggium, and the push and pull plans                                                                                                     |
-| `src/updates/`        | `hog upgrade` and the update check: the release manifest, how hog was installed, version rules, the daily cache and the setup gate                                                      |
-| `src/brand/`          | Hoggium's colors for people at a terminal: the strip and spinner frames (`draw.ts`), the logomark (`logo.ts`, cells in `logo-art.ts`), and asking the terminal for its background       |
-| `worker/`             | hog-worker, the Rust program that reads, rewrites and writes build output for `hog error-tracking`. The comment at the top of `src/main.rs` describes every request                     |
-| `release/`            | The release scripts the `Release hog` workflow runs (compile, build-worker, package), `install.sh`, `install.ps1` and the npm launcher. README.md, "Releases", has the flow             |
-| `test/parity/`        | Goldens recorded from posthog-cli and the tests that hold hog to them. Read its README before changing anything that reaches an upload                                                  |
-| `evals/`              | Agent evals that run `hog setup` and `hog skills` in StuntHog against a fake Hoggium. Read its README to run them after changing setup output or skills                                 |
-| `src/cli.ts`          | Turns the command tree into a commander program, runs it, and maps errors to exit codes                                                                                                 |
-| `src/testing.ts`      | `runHog` and a fake runtime, so tests run the real CLI without a process or a network                                                                                                   |
+| Path                  | Holds                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/commands/`       | One file per command. `index.ts` is the command tree; `shortcuts.ts` gives group commands top-level names (for example `hog whoami` -> `hog auth status`). |
+| `src/core/`           | Shared command definitions, context/global options, output, agent detection, errors, runtime, manifest.                                                    |
+| `src/posthog/`        | Hoggium API client, list pagination helpers, credentials.                                                                                                  |
+| `src/ci/`             | CI setup; `providers/registry.ts` lists OIDC-token providers.                                                                                              |
+| `src/error-tracking/` | Symbol upload: discovery, releases, git, upload protocol, `worker.ts` (starts hog-worker), `run.ts` (inject/upload steps).                                 |
+| `src/setup/`          | `hog setup`: steps, per-folder state in `~/.posthog/setup/`, AGENTS.md note, product table.                                                                |
+| `src/endpoints/`      | Endpoint YAML files, compare with Hoggium, push/pull plans.                                                                                                |
+| `src/updates/`        | `hog upgrade` and update check (release manifest, install method, version rules, daily cache, setup gate).                                                 |
+| `src/brand/`          | Terminal brand colors/strip/spinner/logo and terminal background detection.                                                                                |
+| `worker/`             | Rust `hog-worker` for `hog error-tracking` file work; `src/main.rs` top comment describes every request.                                                   |
+| `release/`            | Release scripts (`install.sh`, `install.ps1`, npm launcher). README.md "Releases" has the flow.                                                            |
+| `test/parity/`        | Goldens recorded from posthog-cli and tests that hold hog to them. Read its README before changing upload behavior.                                        |
+| `evals/`              | Agent evals for `hog setup`/`hog skills` in StuntHog.                                                                                                      |
+| `src/cli.ts`          | Builds/runs commander program, maps errors to exit codes.                                                                                                  |
+| `src/testing.ts`      | `runHog` and fake runtime for tests.                                                                                                                       |
 
-Import from another folder with `@/`, which `tsconfig.json` maps to `src/`, as in `import { defineCommand } from '@/core/command'`. Use `./` only inside the same folder.
+Import across folders with `@/` (`src/`), as in `import { defineCommand } from '@/core/command'`. Use `./` only inside the same folder.
 
 ## Add a command
 
-1. Write `src/commands/<group>/<name>.ts` with `defineCommand`. Put it in a `defineGroup` when it has siblings.
-2. Add it to the tree in `src/commands/index.ts`.
+1. Write `src/commands/<group>/<name>.ts` with `defineCommand` (use `defineGroup` for siblings).
+2. Add it to `src/commands/index.ts`.
 3. Add cases to `src/commands/<group>/<group>.test.ts` with `runHog`.
 
 ```ts
@@ -44,27 +44,23 @@ export default defineCommand({
     offset: { type: 'string', placeholder: 'count', parse: parseOffset, description: 'How many flags to skip' },
   },
   scopes: ['feature_flag:read'],
-  examples: ['hog flags list checkout'],
-
   async run({ args, options, ctx }) {
-    const query = new URLSearchParams({
-      search: args.search ?? '',
-      limit: String(options.limit ?? 100),
-      offset: String(options.offset ?? 0),
-    })
-    const page = await getPage(await ctx.posthog(), `feature_flags/?${query}`, Flag)
+    const page = await getPage(
+      await ctx.posthog(),
+      `feature_flags/?${new URLSearchParams({ search: args.search ?? '', limit: String(options.limit ?? 100), offset: String(options.offset ?? 0) })}`,
+      Flag
+    )
     return { flags: page.results, nextOffset: nextOffset(page) }
   },
   human({ result, out }) {
     out.table(
       ['key', 'active'],
-      result.flags.map((flag) => [flag.key, flag.active])
+      result.flags.map((f) => [f.key, f.active])
     )
-    if (result.nextOffset !== null) {
+    if (result.nextOffset !== null)
       out.notes({
         notes: [`Run ${out.style(`hog flags list --offset ${result.nextOffset}`, 'bold')} for the next page.`],
       })
-    }
   },
   agent({ result, out }) {
     out.json(result)
@@ -74,25 +70,24 @@ export default defineCommand({
 
 ## Rules
 
-- `run` returns data and never prints. `human` decides what a person at a terminal sees, and `agent` decides what agents, pipes and `-o json` see. Without them, people get indented JSON and agents get one line of JSON.
-- Human output reads result, then side effects, then notes. A command that changes something prints through `out.report`: its first line says whether the command worked, the lines under it say what changed, and warnings, tips and next steps come last. A command that prints data prints the data first, then passes page hints, tips and warnings to `out.notes`.
-- Agent output is JSON only, on stdout, with no color and no prose. Rows of data print as one JSON object, so it can carry what an agent needs to read them: the column names and types, whether Hoggium cut the rows off and how to get the rest, or the next offset of a paged list. Rows stay arrays beside the columns, as in `hog query run`, because a query can repeat a column name. `out.jsonLines` is only for items that each name their own fields, like the tools `hog api search` finds.
-- A command never reads a whole Hoggium list. A list command reads one page per run with `getPage` from `src/posthog/pagination.ts`. It takes `--limit` and the option that picks a page in that endpoint's DRF paginator, such as `--offset`. Its human output names the command for the next page, and its agent output has the next offset as a field. A command that needs particular items from a list uses `findNamed`, which stops when it has them. Only a command whose purpose is the whole list, like `hog endpoints pull --all`, uses `readAll`. Both stop at `MAX_PAGES`.
-- `out.table` colors each column by kind (number, date, boolean, JSON) and fits the terminal width. Pass a `kind` when the API declares column types, as `hog query run` does with ClickHouse types. Otherwise the kind comes from the values.
-- A failure throws a `HogError` with a stable `code` and a `hint` that names the next step. `cli.ts` prints it as text or as JSON on stderr. Do not catch errors to print them yourself.
-- Ask questions only through `ctx.prompts`. It is undefined for agents, pipes and `-o json`, so a command that needs an answer must take it as an option there, or fail with a hint that names the option. Never block an agent on a person: split the work into a call that returns at once and a call that finishes it, like `hog auth login` and `hog auth login --wait`. A command that waits for a person to approve something in a browser uses `runApproval` and `resumeApproval` from `src/core/approval.ts`, so every such command starts, waits and resumes the same way.
-- `exitCode` is for results that are not failures but that a script must branch on, like `hog query check` finding errors, or `EXIT_PENDING` when `hog query run` returns a query that is still running and the `--wait <query-id>` command that resumes it.
-- The exit code says who acts next. A failure or a result that waits for a person, such as a missing login, a missing scope or a link to approve, exits with `EXIT_NEEDS_PERSON` (3). Input an agent can pass as an option stays `EXIT_USAGE` (2). The README lists every code.
-- `--raw` is global: it prints the result of `run` as JSON and skips both views. A command whose result is a trimmed view of a Hoggium answer, like `hog query run`, keeps the whole answer in it and returns that from `raw`. Do not add per-command `--raw` or `--debug` flags; return enough data from `run` instead.
-- An argument with `stdin: true` reads stdin when the caller passes `-`, and fails when it is empty. `hog commands` tells agents which arguments accept it.
-- Data that enters hog, such as flags, env vars, files, keychain items and answers from Hoggium, is parsed into a typed value at the boundary with a zod schema. It is not checked and then passed on as a plain string. A branded value, such as a `Host`, a `ProjectId` or a token kind, comes only from its factory, such as `parseHost` or `parseProjectId`. Semgrep blocks `JSON.parse` outside `src/core/json.ts` and a cast to a brand outside the module that defines it (`.semgrep/rules/devex/hog-typed-boundaries.yaml`).
-- Commands reach the outside world only through `ctx` (`ctx.posthog()`, `ctx.runtime`), so tests can fake it. Do not read `process` or call `fetch` directly.
-- Import heavy dependencies inside `run` with `await import()`. Every command module loads on every call, so a top-level import of a large library slows down all commands.
-- Declare `scopes`. `hog commands` lists them for agents, and a 403 names them in its hint.
-- `hog error-tracking` must upload the same bytes, content hashes and requests as posthog-cli, or re-uploads fail with `content_hash_mismatch`. A change to anything that reaches an upload keeps `test/parity/` green, and a new artifact type or flag that posthog-cli also has adds parity scenarios recorded from posthog-cli. posthog-cli is frozen, so it never gains one.
-- hog-worker does the file work of `inject`, `clone`, `upload` and `process`: it reads and rewrites bundles and maps, parses mappings and binaries, and writes each symbol set. hog keeps flags, ignore globs, releases, HTTP and all output. Put a change to what is read from or written to build output in `worker/`, not in TypeScript.
-- A change to a worker request or answer raises `PROTOCOL` in `worker/src/main.rs` and `WORKER_PROTOCOL` in `src/error-tracking/worker.ts` together, and updates the comment at the top of `main.rs`.
-- The crates in `worker/Cargo.toml` that decide a written byte are pinned with `=` to the versions in `cli/Cargo.lock`, and `test/parity/worker-pins.test.ts` fails when they differ.
-- hog starts only the `hog-worker` next to its own binary, and never one from `PATH`. A run from source starts the one `pnpm --filter hog build:worker` builds.
-- Code under `src/error-tracking/` walks real folders with `node:fs` and the worker reads real files, so its tests use temporary folders instead of `ctx.runtime` files.
-- Every string a person reads follows `/writing-user-facing-copy`: sentence case, no em dashes.
+- `run` returns data and never prints. `human` is for terminal output; `agent` is for agents/pipes/`-o json`. Without them, people get indented JSON and agents get one JSON line.
+- Human output: result, then side effects, then notes. Use `out.report` for mutating commands (worked/changed first; warnings/tips/next steps last). Data commands print data first, then `out.notes` for hints/warnings.
+- Agent output is JSON only on stdout, no color/prose. Row data is one JSON object carrying metadata needed to read it (columns/types, truncation/next offset). Keep rows as arrays beside columns when names can repeat. Use `out.jsonLines` only for self-describing items.
+- Never read a whole Hoggium list. List commands read one page per run with `getPage` (`src/posthog/pagination.ts`), take `--limit` and the endpoint's page selector (`--offset` etc.), name the next-page command in human output, and return next offset in agent output. Use `findNamed` for specific items. Only whole-list commands (for example `hog endpoints pull --all`) use `readAll`. Both stop at `MAX_PAGES`.
+- `out.table` colors by kind and fits terminal width; pass `kind` when API declares column types.
+- Failures throw `HogError` with stable `code` and a `hint` naming the next step. `cli.ts` renders text/JSON on stderr. Do not catch errors to print them.
+- Ask questions only through `ctx.prompts` (undefined for agents/pipes/`-o json`). Commands that need an answer must take an option or fail with a hint naming it. Never block an agent on a person: split into a call that returns at once and one that finishes it (like `hog auth login` / `--wait`). Use `runApproval`/`resumeApproval` (`src/core/approval.ts`) for browser approvals.
+- `exitCode` is for non-failure branchable results (for example `hog query check` errors, `EXIT_PENDING` for resumable query runs). Exit code says who acts next: `EXIT_NEEDS_PERSON` (3) when a person must act (missing login/scope/approval link); `EXIT_USAGE` (2) for input an agent can pass as an option.
+- `--raw` is global (prints `run` result as JSON, skips views). Commands with trimmed views (for example `hog query run`) keep the whole answer in result and return it from `raw`. No per-command `--raw`/`--debug` flags.
+- An arg with `stdin: true` reads stdin on `-` and fails when empty. `hog commands` tells agents which args accept it.
+- Parse boundary data (flags, env vars, files, keychain, Hoggium answers) into typed zod values at the boundary; do not check-then-pass strings. Branded values (`Host`, `ProjectId`, token kinds) come only from their factories. Semgrep blocks `JSON.parse` outside `src/core/json.ts` and brand casts outside the defining module.
+- Commands reach outside world only through `ctx` (`ctx.posthog()`, `ctx.runtime`); no direct `process`/`fetch`.
+- Import heavy dependencies inside `run` with `await import()`.
+- Declare `scopes`.
+- `hog error-tracking` must upload the same bytes/content hashes/requests as posthog-cli. Changes reaching upload keep `test/parity/` green; new artifact types/flags that posthog-cli has add parity scenarios recorded from posthog-cli. posthog-cli is frozen.
+- hog-worker does file work for `inject`, `clone`, `upload`, `process` (read/rewrite bundles/maps, parse mappings/binaries, write symbol sets). hog keeps flags/ignore globs/releases/HTTP/output. Put build-output read/write changes in `worker/`, not TypeScript.
+- Worker request/answer changes raise `PROTOCOL` in `worker/src/main.rs` and `WORKER_PROTOCOL` in `src/error-tracking/worker.ts` together, and update the top comment in `main.rs`.
+- Crates in `worker/Cargo.toml` that decide a written byte are pinned with `=` to `cli/Cargo.lock` versions; `test/parity/worker-pins.test.ts` enforces it.
+- hog starts only the `hog-worker` next to its own binary (never from `PATH`). Source runs use the one built by `pnpm --filter hog build:worker`.
+- Code under `src/error-tracking/` uses real `node:fs` folders/files in tests (temp folders), not `ctx.runtime` files.
+- Every user-facing string follows `/writing-user-facing-copy`: sentence case, no em dashes.

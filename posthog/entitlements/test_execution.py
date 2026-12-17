@@ -1,10 +1,7 @@
-from typing import Any, cast
-
 import pytest
 from unittest.mock import patch
 
 from django.db import OperationalError, connection, transaction
-from django.db.models.query import QuerySet
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
@@ -17,9 +14,6 @@ from posthog.entitlements.registry import EntitlementReactorRegistry
 from posthog.models.events_retention_config import OrganizationEventsRetentionConfig
 from posthog.models.organization import Organization
 from posthog.models.organization_entitlement_applied_state import OrganizationEntitlementAppliedState
-
-from ee.billing.billing_manager import BillingManager
-from ee.billing.billing_types import BillingStatus
 
 
 class TestEntitlementExecution(TestCase):
@@ -39,14 +33,11 @@ class TestEntitlementExecution(TestCase):
         self.registry = EntitlementReactorRegistry(
             reactors=(EntitlementReactor(key="fixture", feature_keys=frozenset({"fixture"}), react=react),)
         )
-        for target in (
-            "posthog.entitlements.execution.get_entitlement_reactor_registry",
-            "posthog.entitlements.dispatch.get_entitlement_reactor_registry",
-            "ee.billing.billing_manager.get_entitlement_reactor_registry",
-        ):
-            registry_patch = patch(target, return_value=self.registry)
-            registry_patch.start()
-            self.addCleanup(registry_patch.stop)
+        registry_patch = patch(
+            "posthog.entitlements.execution.get_entitlement_reactor_registry", return_value=self.registry
+        )
+        registry_patch.start()
+        self.addCleanup(registry_patch.stop)
 
     def checkpoint(self, features: list[FeatureEntry]) -> OrganizationEntitlementAppliedState:
         return OrganizationEntitlementAppliedState.objects.create(
@@ -107,77 +98,6 @@ class TestEntitlementExecution(TestCase):
         assert OrganizationEntitlementAppliedState.objects.get(organization=self.organization).snapshot == [
             {"key": "fixture", "limit": 1, "unit": None}
         ]
-
-    @parameterized.expand(
-        [
-            ("enabled", True, [{"key": "fixture", "limit": 2}], True),
-            ("disabled", False, [{"key": "fixture", "limit": 2}], False),
-            ("presentation", True, [{"key": "fixture", "limit": 1, "name": "Renamed"}], False),
-            ("unwatched", True, [{"key": "fixture", "limit": 1}, {"key": "other"}], False),
-            ("empty", True, [], False),
-        ]
-    )
-    def test_writer_initializes_only_changed_reactors_on_enabled_path(
-        self, _name: str, enabled: bool, features: list[dict[str, Any]], creates_checkpoint: bool
-    ) -> None:
-        self.set_source([{"key": "fixture", "limit": 1}])
-        self.organization.refresh_from_db()
-        with patch("posthog.entitlements.dispatch.feature_enabled_or_false", return_value=enabled):
-            BillingManager(None).update_org_details(
-                self.organization, cast(BillingStatus, {"customer": {"available_product_features": features}})
-            )
-        snapshots = list(
-            OrganizationEntitlementAppliedState.objects.filter(organization=self.organization).values_list(
-                "snapshot", flat=True
-            )
-        )
-        assert snapshots == ([[{"key": "fixture", "limit": 1, "unit": None}]] if creates_checkpoint else [])
-        self.organization.refresh_from_db()
-        assert self.organization.available_product_features == (features or [{"key": "fixture", "limit": 1}])
-
-    def test_writer_does_not_replace_checkpoint_advanced_by_reactor(self) -> None:
-        self.set_source([{"key": "fixture", "limit": 1}])
-        self.organization.refresh_from_db()
-        self.checkpoint([{"key": "fixture", "limit": 1}])
-        self.set_source([{"key": "fixture", "limit": 2}])
-        assert execute_entitlement_reactor(str(self.organization.id), "fixture").applied
-        applied = OrganizationEntitlementAppliedState.objects.get(organization=self.organization)
-        with patch("posthog.entitlements.dispatch.feature_enabled_or_false", return_value=True):
-            BillingManager(None).update_org_details(
-                self.organization,
-                cast(BillingStatus, {"customer": {"available_product_features": [{"key": "fixture", "limit": 3}]}}),
-            )
-        preserved = OrganizationEntitlementAppliedState.objects.get(organization=self.organization)
-        assert preserved.snapshot == [{"key": "fixture", "limit": 2, "unit": None}]
-        assert preserved.applied_at == applied.applied_at
-        assert get_behind_reactor_keys(str(self.organization.id), load_entitlements(str(self.organization.id))) == [
-            "fixture"
-        ]
-
-    def test_writer_rolls_back_source_when_checkpoint_insert_fails(self) -> None:
-        previous_features: list[FeatureEntry] = [{"key": "fixture", "limit": 1}]
-        self.set_source(previous_features)
-        self.organization.refresh_from_db()
-        bulk_create = QuerySet.bulk_create
-
-        def fail_after_insert(queryset: QuerySet, *args: Any, **kwargs: Any) -> Any:
-            result = bulk_create(queryset, *args, **kwargs)
-            if queryset.model is OrganizationEntitlementAppliedState:
-                raise RuntimeError("Checkpoint insert failed")
-            return result
-
-        with (
-            patch("posthog.entitlements.dispatch.feature_enabled_or_false", return_value=True),
-            patch.object(QuerySet, "bulk_create", fail_after_insert),
-            self.assertRaisesMessage(RuntimeError, "Checkpoint insert failed"),
-        ):
-            BillingManager(None).update_org_details(
-                self.organization,
-                cast(BillingStatus, {"customer": {"available_product_features": [{"key": "fixture", "limit": 2}]}}),
-            )
-        self.organization.refresh_from_db()
-        assert self.organization.available_product_features == previous_features
-        assert not OrganizationEntitlementAppliedState.objects.filter(organization=self.organization).exists()
 
 
 class TestReactorTransaction(TransactionTestCase):

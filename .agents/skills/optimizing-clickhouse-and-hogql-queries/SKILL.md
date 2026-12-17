@@ -64,13 +64,12 @@ HogQL side: query entry [`query.py`](../../../posthog/hogql/query.py); printers 
 
 Materialization (auto-rewrites property access away from `JSONExtract`):
 
-- Registry: [`ee/clickhouse/materialized_columns/columns.py`](../../../ee/clickhouse/materialized_columns/columns.py), `get_materialized_columns(table)` / `get_enabled_materialized_columns(table)`, cached 15 min against the connected ClickHouse.
 - Property groups: [`posthog/clickhouse/property_groups.py`](../../../posthog/clickhouse/property_groups.py).
 - Printer swap: `_get_materialized_property_source_for_property_type()` / `visit_property_type()` in [`base.py`](../../../posthog/hogql/printer/base.py) (~1260, ~1354), ClickHouse override in [`clickhouse.py`](../../../posthog/hogql/printer/clickhouse.py) (~412). On each property access the printer emits the best form available (direct column, property group, or `JSONExtract` fallback) for the connected ClickHouse.
 
 This is why the same HogQL prints differently in test (sparse materialization) vs prod (dense): the lookup runs against the connected ClickHouse. Assume printer-path property access gets materialized; only hand-written SQL that bypasses the printer must do its own lookup.
 
-Cluster topology (shards, replicas, ingestion vs data nodes): [`posthog/clickhouse/migrations/CLAUDE.md`](../../../posthog/clickhouse/migrations/CLAUDE.md), read before proposing any migration.
+Cluster topology (shards, replicas, ingestion vs data nodes): [`posthog/clickhouse/migrations/AGENTS.md`](../../../posthog/clickhouse/migrations/AGENTS.md), read before proposing any migration.
 
 ## Step 1: get the ClickHouse SQL
 
@@ -78,7 +77,7 @@ Cluster topology (shards, replicas, ingestion vs data nodes): [`posthog/clickhou
 
 - **Python:** `execute_hogql_query()` ([`query.py`](../../../posthog/hogql/query.py)) gives `response.clickhouse`. SQL only, no execute: `prepare_and_print_ast(..., dialect="clickhouse")` ([`utils.py`](../../../posthog/hogql/printer/utils.py)); for a prepared AST, `print_prepared_ast`.
 - **Snapshots:** `.ambr` files under `posthog/hogql_queries/test/__snapshots__/` (and per-product test dirs) hold generated ClickHouse SQL for representative inputs.
-- **Production** (most informative): `/querying-production-databases` against `posthog.query_log_archive` (every node, rows with no TTL, typed `lc_*` columns). The direct-query connections refuse `clusterAllReplicas()`, so use the Metabase skill for live `system.query_log` across the cluster. Filter `is_initial_query`, `query_duration_ms > <threshold>`.
+- **Live ClickHouse** (most informative): inspect `system.query_log` on your ClickHouse instance (`is_initial_query`, `query_duration_ms > <threshold>`).
 
 ## Step 2: scan for the common smells
 
@@ -144,11 +143,7 @@ ClickHouse `WITH name AS (SELECT ...)` CTEs are **inlined, not materialized**: r
 
 **Local ClickHouse** (correctness and EXPLAIN, not timing, which is too noisy): `hogli dev:demo-data` seeds synthetic data; `hogli db:ch` opens a client. You _can_ try skip indexes / materialized columns / schema changes locally (single node), but ask the user first, and remember prod is multi-node so structural changes must round-trip through [`/clickhouse-migrations`](../clickhouse-migrations/SKILL.md); `ALTER TABLE ... MATERIALIZE INDEX ...` builds a new index over existing data. Bytes-read (`FORMAT JSON`, or local `system.query_log`) is a less-noisy proxy than wall time.
 
-**Test Cluster** (timing): Metabase-fronted, read-only snapshot of team 2's data, no noisy neighbors. Use [`/querying-production-databases-via-metabase`](../querying-production-databases-via-metabase/SKILL.md). Adapt the prod query first: swap `team_id`, pick an overlapping date range, substitute/skip branches that depend on properties/features team 2 lacks (judgement call). **Apply prod materialized columns before timing**: `DESCRIBE <table>` lists real `pmat_*` (events) / `pmat_*` / `mat_*` (persons, groups); swap `JSONExtract(...)` for them or you're timing a shape the printer never emits. Set `SETTINGS use_uncompressed_cache=0`, take the **median of 5**, and read `query_duration_ms` / `read_rows` / `read_bytes` / `memory_usage` / `ProfileEvents` from `system.query_log`, not the Metabase request time.
-
-**Measure before suggesting.** For any rewrite, run original vs candidate on the same team-2-adapted query and report before/after `query_duration_ms`, `read_bytes`, `memory_usage`. A suggestion without numbers is a guess; if you couldn't measure (cluster unavailable, doesn't adapt, schema-only change), say so. The cluster is read-only, so prototype schema changes locally.
-
-**Autoresearch (powertool)** for hard cases: [`tools/query-performance-ai/`](../../../tools/query-performance-ai/) wraps [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) to optimize against the Test Cluster in a loop. Setup is non-trivial (Docker sandbox, `ANTHROPIC_API_KEY`, Metabase DB IDs); have the user run it. See its [README](../../../tools/query-performance-ai/README.md) and [coordinator](../../../tools/query-performance-ai/query_performance_ai/orchestrator/coordinator.py).
+**Measure before suggesting.** For any rewrite, run original vs candidate with `SETTINGS use_uncompressed_cache=0`, take the **median of 5**, and report before/after `query_duration_ms`, `read_rows`, `read_bytes`, and `memory_usage` from `system.query_log`. A suggestion without numbers is a guess; if you cannot measure against representative data, say so.
 
 ## Step 5: apply the optimization
 

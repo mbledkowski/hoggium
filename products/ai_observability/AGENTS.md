@@ -1,15 +1,6 @@
 # AI observability agent guide
 
-Repo-wide conventions live in [`../../AGENTS.md`](../../AGENTS.md) and the guides it links,
-[`code-style.md`](../../.agents/code-style.md) and [`architecture.md`](../../.agents/architecture.md) — kea over hooks, generated
-API over `api.get`, `ph_scoped_capture` in Celery, etc. Read those first.
-
-This file is only for rules that are specific to `products/ai_observability/`
-(and to the query runners in `posthog/hogql_queries/ai/`).
-
-**If you don't know the folder yet, read [README.md](./README.md) first**
-for the directory map. Skip it if you already know where things live —
-it's orientation, not a rulebook.
+Rules specific to `products/ai_observability/` and the query runners in `posthog/hogql_queries/ai/`. Repo-wide rules are in [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md). Read [README.md](./README.md) for the directory map if you do not know the folder.
 
 ## Update all three query runners together
 
@@ -95,49 +86,13 @@ Read them when you define a contract or place a module.
 
 Layered tests mirror the layers: `backend/tests/logic/<concept>/`, `backend/tests/test_facade_api.py` and `backend/tests/presentation/views/`.
 
-## Product docs go under `docs/`
-
-Product ADRs and engineering decision records belong in the product's
-`docs/` directory, not at the product root.
-
 ## Custom `@action` methods need explicit scope action lists
 
-`ScopeBasePermission` (in `posthog/permissions.py`) only resolves
-`<scope_object>:read` / `<scope_object>:write` from its built-in defaults
-— `read_actions = ["list", "retrieve"]` and
-`write_actions = ["create", "update", "partial_update", "patch", "destroy"]`.
-Any custom `@action(detail=..., methods=[...])` falls through to `None`,
-which causes `APIScopePermission.has_permission` to return False with
-`"This action does not support Personal API Key access"`. Every personal
-API key, OAuth token, and MCP call to that endpoint 403s — even though
-the ViewSet has `scope_object` set.
+`ScopeBasePermission` (`posthog/permissions.py`) resolves `<scope_object>:read` and `:write` only for the built-in actions (`list`, `retrieve`; `create`, `update`, `partial_update`, `patch`, `destroy`). A custom `@action` resolves to `None`. Then every personal API key, OAuth token and MCP call to it gets a 403 ("This action does not support Personal API Key access"), even when the ViewSet sets `scope_object`.
 
-Two ways to fix it on a ViewSet with custom actions:
+When you add or rename a custom action, use one of:
 
-- **Per-class action lists.** Add `scope_object_read_actions` and / or
-  `scope_object_write_actions` on the ViewSet, listing the custom action
-  method names. Best when the actions are stable and share the
-  ViewSet's scope.
+- Per-class lists: `scope_object_read_actions` and `scope_object_write_actions` on the ViewSet (see `EvaluationConfigViewSet`).
+- Per-action override: `@action(..., required_scopes=["evaluation:read"])` when one action's scope differs from the rest (see `EvaluationViewSet.test_hog`).
 
-  ```python
-  class EvaluationConfigViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
-      scope_object = "evaluation"
-      scope_object_read_actions = ["list"]
-      scope_object_write_actions = ["set_active_key"]
-  ```
-
-- **Per-action override.** Pass `required_scopes=[...]` to `@action(...)`.
-  Best when the scope for one action diverges from the rest of the
-  ViewSet (e.g. a write-shaped endpoint that's safe enough to expose
-  with `:read`, like `EvaluationViewSet.test_hog`).
-
-  ```python
-  @action(detail=False, methods=["post"], required_scopes=["evaluation:read"])
-  def test_hog(self, request, **kwargs): ...
-  ```
-
-When you add or rename a custom action, update one of the two — if you
-forget, the new endpoint silently 403s every API-key caller. The default
-test client uses `force_login` and skips the scope check, so unit tests
-pass even when the production path is broken. Verify with a personal
-API key (or via the MCP layer) before merging.
+The default test client uses `force_login` and skips the scope check, so unit tests pass when production 403s. Verify with a personal API key or through MCP before merging.

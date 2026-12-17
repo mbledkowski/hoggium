@@ -19,7 +19,7 @@ import pyarrow as pa
 from psycopg import sql
 from psycopg.errors import SerializationFailure
 from structlog.contextvars import bind_contextvars
-from temporalio import activity, exceptions, workflow
+from temporalio import activity, workflow
 from temporalio.common import RetryPolicy
 
 from posthog.integrations import IntegrationManager, IntegrationNotFound
@@ -49,7 +49,6 @@ from products.batch_exports.backend.temporal.batch_exports import (
     StartBatchExportRunInputs,
     default_fields,
     get_data_interval,
-    is_over_billing_limit_error,
     start_batch_export_run,
 )
 from products.batch_exports.backend.temporal.destinations.utils import get_query_timeout
@@ -1190,22 +1189,17 @@ class PostgresBatchExportWorkflow(PostHogWorkflow):
             include_events=inputs.include_events,
             backfill_id=inputs.backfill_details.backfill_id if inputs.backfill_details else None,
         )
-        try:
-            run_id = await workflow.execute_activity(
-                start_batch_export_run,
-                start_batch_export_run_inputs,
-                start_to_close_timeout=dt.timedelta(minutes=5),
-                retry_policy=RetryPolicy(
-                    initial_interval=dt.timedelta(seconds=10),
-                    maximum_interval=dt.timedelta(seconds=60),
-                    maximum_attempts=0,
-                    non_retryable_error_types=["NotNullViolation", "IntegrityError", "OverBillingLimitError"],
-                ),
-            )
-        except exceptions.ActivityError as e:
-            if is_over_billing_limit_error(e):
-                return
-            raise
+        run_id = await workflow.execute_activity(
+            start_batch_export_run,
+            start_batch_export_run_inputs,
+            start_to_close_timeout=dt.timedelta(minutes=5),
+            retry_policy=RetryPolicy(
+                initial_interval=dt.timedelta(seconds=10),
+                maximum_interval=dt.timedelta(seconds=60),
+                maximum_attempts=0,
+                non_retryable_error_types=["NotNullViolation", "IntegrityError"],
+            ),
+        )
 
         insert_inputs = PostgresInsertInputs(
             team_id=inputs.team_id,

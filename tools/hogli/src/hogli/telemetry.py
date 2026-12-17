@@ -42,10 +42,6 @@ ANONYMOUS_OPTIONS = {"process_person_profile": False}
 # Environment variables set by common CI providers. Presence of any one means
 # we're in CI: telemetry is disabled, and (where enabled) the `is_ci` event
 # property is set from this same list so the gate and the label never diverge.
-# Depot CI runners are drop-in GitHub Actions runners and set CI/GITHUB_ACTIONS,
-# so they're already covered. Depot sandboxes expose no stable CI marker, and
-# DEPOT_TOKEN also lives on developer laptops, so gating on it would wrongly
-# suppress real local signal -- deliberately not listed here.
 _CI_ENV_VARS = ("CI", "GITHUB_ACTIONS", "JENKINS_URL", "GITLAB_CI", "CIRCLECI", "BUILDKITE")
 
 # Shared by the writer (:func:`add_command_properties`) and the reader in

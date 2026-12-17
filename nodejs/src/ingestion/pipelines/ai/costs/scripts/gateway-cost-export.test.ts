@@ -33,8 +33,8 @@ describe('costExportUrl()', () => {
         delete process.env[COST_EXPORT_BASE_URL_ENV]
     })
 
-    it('defaults to the US gateway', () => {
-        expect(costExportUrl()).toBe('https://ai-gateway.us.posthog.com/v1/catalog/costs')
+    it('requires a configured gateway', () => {
+        expect(() => costExportUrl()).toThrow(`${COST_EXPORT_BASE_URL_ENV} must be set`)
     })
 
     it('reads the base URL from the env var and drops a trailing slash', () => {

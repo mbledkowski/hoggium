@@ -1,16 +1,18 @@
 from contextlib import nullcontext
+from copy import deepcopy
 from datetime import date
 from decimal import Decimal
+from types import SimpleNamespace
+from typing import ClassVar
 from uuid import uuid4
 
 import pytest
 import time_machine
 from posthog.test.base import BaseTest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from django.db import connection
 
-import jwt
 from parameterized import parameterized
 
 from posthog.models import Organization, Team
@@ -27,7 +29,42 @@ from products.signals.backend.test.test_billing import _at
 from products.signals.backend.trial.models import SignalTrialGrant
 from products.signals.backend.trial.rated_usage import trial_pool_id
 
-from ee.models.license import License
+
+class _FakeBillingManager:
+    pools: ClassVar[list[dict]] = []
+    deliveries: ClassVar[list[dict]] = []
+    pool_errors: ClassVar[list[Exception]] = []
+    record_errors: ClassVar[list[Exception | None]] = []
+    hook: ClassVar[object] = None
+
+    def __init__(self, license: object = None) -> None:
+        self.license = license
+
+    @classmethod
+    def reset(cls) -> None:
+        cls.pools = []
+        cls.deliveries = []
+        cls.pool_errors = []
+        cls.record_errors = []
+        cls.hook = None
+
+    def _run_hook(self) -> None:
+        if callable(self.hook):
+            self.hook()  # type: ignore[operator]
+
+    def open_external_credit_pool(self, organization: Organization, *, grant_id: str, cents: int, day: str) -> None:
+        self._run_hook()
+        type(self).pools.append({"organization_id": organization.id, "grant_id": grant_id, "cents": cents, "day": day})
+        if type(self).pool_errors:
+            raise type(self).pool_errors.pop(0)
+
+    def record_rated_usage(self, organization: Organization, items: list[dict]) -> None:
+        self._run_hook()
+        type(self).deliveries.append({"organization_id": organization.id, "items": deepcopy(items)})
+        if type(self).record_errors:
+            error = type(self).record_errors.pop(0)
+            if error is not None:
+                raise error
 
 
 @time_machine.travel(_at(12), tick=False)
@@ -36,10 +73,15 @@ class TestSignalsRatedUsage(BaseTest):
         super().setUp()
         self.organization.usage = {"signals_spend_credits": {"billing_start_date": "2026-06-10"}}
         self.organization.save(update_fields=["usage"])
-        self.license = License(key="synthetic-license::synthetic-secret", plan="enterprise")
-        self.license_cache = patch("posthog.cloud_utils.instance_license_cached", self.license)
-        self.license_cache.start()
-        self.addCleanup(self.license_cache.stop)
+        _FakeBillingManager.reset()
+        fake = SimpleNamespace(BillingManager=_FakeBillingManager)
+        for target in (
+            "products.signals.backend.rated_usage_tasks.billing_manager",
+            "products.signals.backend.trial.rated_usage.billing_manager",
+        ):
+            patcher = patch(target, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def _spend(
         self,
@@ -72,58 +114,47 @@ class TestSignalsRatedUsage(BaseTest):
                 allowance_microusd=allowance_microusd,
             )
 
-    @staticmethod
-    def _accepted_response(url: str, **kwargs: object) -> MagicMock:
-        if url.endswith("external-credit-pools"):
-            return MagicMock(status_code=200, json=lambda: {"result": "created"})
-        return MagicMock(status_code=200, json=lambda: {"results": ["created"]})
-
-    @parameterized.expand(
-        [(10_000_000, 1000, "created"), (20_000_000, 2000, "created"), (10_000_000, 1000, "replayed")]
-    )
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_claimed_allowance_is_reported_before_any_usage(
-        self, allowance: int, cents: int, result: str, post: MagicMock
-    ) -> None:
+    @parameterized.expand([(10_000_000, 1000), (20_000_000, 2000)])
+    def test_claimed_allowance_is_reported_before_any_usage(self, allowance: int, cents: int) -> None:
         grant = self._grant(allowance_microusd=allowance)
-        post.return_value = MagicMock(status_code=200, json=lambda: {"result": result})
         report_signals_trial_grant.run(grant.team_id, str(grant.id))
         report_signals_trial_grant.run(grant.team_id, str(grant.id))
         grant.refresh_from_db()
         assert grant.billing_reported_at == _at(12)
         assert grant.billing_pool_allocated_cents == 0
         assert not SignalRatedUsage.objects.for_team(self.team.id).exists()
-        assert post.call_count == 1
-        assert post.call_args.args[0].endswith("/api/rated-usage/external-credit-pools")
-        assert post.call_args.kwargs["json"] == {"grant_id": trial_pool_id(grant), "cents": cents, "day": "2026-06-09"}
+        assert _FakeBillingManager.pools == [
+            {
+                "organization_id": self.organization.id,
+                "grant_id": trial_pool_id(grant),
+                "cents": cents,
+                "day": "2026-06-09",
+            }
+        ]
 
-    @parameterized.expand([(404, {}), (401, {}), (500, {}), (200, {"result": "conflict"}), (200, {}), (200, [])])
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_failed_pool_is_not_acknowledged(self, status: int, body: object, post: MagicMock) -> None:
+    def test_failed_pool_is_not_acknowledged(self) -> None:
         grant = self._grant()
-        post.return_value = MagicMock(status_code=status, json=lambda: body, ok=status == 200)
-        with pytest.raises(Exception):
+        _FakeBillingManager.pool_errors = [RuntimeError("pool rejected")]
+        with pytest.raises(RuntimeError, match="pool rejected"):
             report_signals_trial_grant.run(grant.team_id, str(grant.id))
         grant.refresh_from_db()
         assert grant.billing_reported_at is None
 
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_grant_reporting_cannot_issue_another_projects_pool(self, post: MagicMock) -> None:
+    def test_grant_reporting_cannot_issue_another_projects_pool(self) -> None:
         grant = self._grant()
         other_team = Team.objects.create(organization=self.organization, name="Another project")
 
         report_signals_trial_grant.run(other_team.id, str(grant.id))
 
-        post.assert_not_called()
+        assert _FakeBillingManager.pools == []
         grant.refresh_from_db()
         assert grant.billing_reported_at is None
 
     @parameterized.expand(
         [("0.49", "10.51", 11, 0), ("0.51", "10.49", 11, 1), ("0.3", "0.3", 1, 0), ("19", "1200", 1219, 19)]
     )
-    @patch("ee.billing.billing_manager.http_session.post")
     def test_trial_allocation_keeps_the_paid_meter_and_absorbs_spillover(
-        self, paid: str, trial: str, total_cents: int, owed_cents: int, post: MagicMock
+        self, paid: str, trial: str, total_cents: int, owed_cents: int
     ) -> None:
         grant = self._grant()
         self._spend(paid)
@@ -132,95 +163,88 @@ class TestSignalsRatedUsage(BaseTest):
         self._spend("300", usage_billing=False)
         savepoints = list(connection.savepoint_ids)
 
-        def accepted(url: str, **kwargs: object) -> MagicMock:
+        def outside_snapshot_transaction() -> None:
             assert connection.savepoint_ids == savepoints
-            return self._accepted_response(url, **kwargs)
 
-        post.side_effect = accepted
+        _FakeBillingManager.hook = outside_snapshot_transaction
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        payload = post.call_args.kwargs["json"]["items"][0]
+        payload = _FakeBillingManager.deliveries[0]["items"][0]
         assert payload["cents"] == total_cents
         shares = payload["grants"]
         assert sum(share["cents"] for share in shares) == total_cents - owed_cents
         paid_meter = dict(get_signals_spend_billing_credits_by_team(_at(10, 0), _at(11, 0), self.organization.id))
         assert paid_meter.get(self.team.id, 0) == owed_cents
-        pool_calls = post.call_args_list[:-1]
-        assert all(call.args[0].endswith("external-credit-pools") for call in pool_calls)
-        assert pool_calls[0].kwargs["json"] == {"grant_id": trial_pool_id(grant), "cents": 1000, "day": "2026-06-09"}
+        assert _FakeBillingManager.pools[0] == {
+            "organization_id": self.organization.id,
+            "grant_id": trial_pool_id(grant),
+            "cents": 1000,
+            "day": "2026-06-09",
+        }
         grant.refresh_from_db()
         assert grant.billing_pool_allocated_cents == min(total_cents - owed_cents, 1000)
         if total_cents - owed_cents > 1000:
-            assert pool_calls[1].kwargs["json"]["cents"] == 200
-            assert pool_calls[1].kwargs["json"]["day"] == "2026-06-10"
+            assert _FakeBillingManager.pools[1]["cents"] == 200
+            assert _FakeBillingManager.pools[1]["day"] == "2026-06-10"
         assert SignalRatedUsage.objects.for_team(self.team.id).get().reported_at == _at(12)
 
-    @parameterized.expand([("timeout",), ("conflict",), ("http_error",)])
-    @patch("ee.billing.billing_manager.http_session.post")
+    @parameterized.expand(
+        [("timeout", TimeoutError("lost pool acknowledgement")), ("rejected", RuntimeError("pool rejected"))]
+    )
     def test_pool_failure_prevents_usage_delivery_and_retries_the_frozen_allocation(
-        self, failure: str, post: MagicMock
+        self, _name: str, failure: Exception
     ) -> None:
         grant = self._grant()
         self._spend("600", grant=grant)
-        if failure == "timeout":
-            post.side_effect = TimeoutError("lost pool acknowledgement")
-        else:
-            post.return_value = MagicMock(
-                status_code=200 if failure == "conflict" else 500,
-                json=lambda: {"result": "conflict"},
-            )
-        with pytest.raises(Exception):
+        _FakeBillingManager.pool_errors = [failure]
+        with pytest.raises(type(failure)):
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        post.assert_called_once()
-        assert post.call_args.args[0].endswith("external-credit-pools")
+        assert len(_FakeBillingManager.pools) == 1
+        assert _FakeBillingManager.deliveries == []
         delivery = SignalRatedUsage.objects.for_team(self.team.id).get()
         frozen = delivery.grants
         assert delivery.reported_at is None
-        post.reset_mock()
-        post.side_effect = self._accepted_response
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
         delivery.refresh_from_db()
         grant.refresh_from_db()
         assert delivery.grants == frozen
         assert delivery.reported_at == _at(12)
         assert grant.billing_pool_allocated_cents == 600
-        assert post.call_count == 2
+        assert len(_FakeBillingManager.pools) == 2
+        assert len(_FakeBillingManager.deliveries) == 1
 
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_lost_acknowledgement_reuses_allocations_after_other_days_consume_the_pool(self, post: MagicMock) -> None:
+    def test_lost_acknowledgement_reuses_allocations_after_other_days_consume_the_pool(self) -> None:
         grant = self._grant()
         self._spend("600", grant=grant)
-        post.side_effect = [self._accepted_response("external-credit-pools"), TimeoutError("lost acknowledgement")]
+        _FakeBillingManager.record_errors = [TimeoutError("lost acknowledgement")]
         with pytest.raises(TimeoutError):
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        original_payload = post.call_args.kwargs["json"]
+        original_items = deepcopy(_FakeBillingManager.deliveries[0]["items"])
         original = SignalRatedUsage.objects.for_team(self.team.id).get()
         assert original.reported_at is None
         self._spend("600", grant=grant, day=11)
-        post.side_effect = self._accepted_response
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-11")
         grant.refresh_from_db()
         assert grant.billing_pool_allocated_cents == 1000
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        assert post.call_args.kwargs["json"] == original_payload
+        assert _FakeBillingManager.deliveries[-1]["items"] == original_items
         grant.refresh_from_db()
         original.refresh_from_db()
         assert grant.billing_pool_allocated_cents == 1000
         assert original.reported_at == _at(12)
 
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_transferred_trial_remains_free_without_drawing_on_the_old_customers_pool(self, post: MagicMock) -> None:
+    def test_transferred_trial_remains_free_without_drawing_on_the_old_customers_pool(self) -> None:
         grant = self._grant()
-        post.side_effect = self._accepted_response
         report_signals_trial_grant.run(grant.team_id, str(grant.id))
-        original_pool = post.call_args.kwargs["json"]
+        original_pool = _FakeBillingManager.pools[0]
         other_org = Organization.objects.create(name="Transferred project customer")
         self.team.organization = other_org
         self.team.save(update_fields=["organization"])
         self._spend("600", grant=grant)
-        post.reset_mock()
+        _FakeBillingManager.pools = []
+        _FakeBillingManager.deliveries = []
         report_signals_rated_usage.run(str(other_org.id), "2026-06-10")
-        pool = post.call_args_list[0].kwargs["json"]
-        item = post.call_args_list[1].kwargs["json"]["items"][0]
+        pool = _FakeBillingManager.pools[0]
+        item = _FakeBillingManager.deliveries[0]["items"][0]
         assert pool["grant_id"] != original_pool["grant_id"]
         assert pool["cents"] == 600
         assert item["cents"] == 600
@@ -228,10 +252,8 @@ class TestSignalsRatedUsage(BaseTest):
         grant.refresh_from_db()
         assert grant.organization_id == self.organization.id
         assert grant.billing_pool_allocated_cents == 0
-        for call in post.call_args_list:
-            token = call.kwargs["headers"]["Authorization"].removeprefix("Bearer ")
-            claims = jwt.decode(token, "synthetic-secret", algorithms=["HS256"], audience="posthog:license-key")
-            assert claims["organization_id"] == str(other_org.id)
+        assert {call["organization_id"] for call in _FakeBillingManager.pools} == {other_org.id}
+        assert {call["organization_id"] for call in _FakeBillingManager.deliveries} == {other_org.id}
 
     def test_daily_sweep_repairs_grant_issuance_and_reports_trial_usage_before_usage_json_sync(self) -> None:
         grant = self._grant()
@@ -244,8 +266,7 @@ class TestSignalsRatedUsage(BaseTest):
         pools.assert_called_once_with(grant.team_id, str(grant.id))
         usage.assert_called_once_with(str(self.organization.id), "2026-06-10")
 
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_direct_report_matches_meter_and_skips_acknowledged_delivery(self, post: MagicMock) -> None:
+    def test_direct_report_matches_meter_and_skips_acknowledged_delivery(self) -> None:
         self._spend("1.49")
         self._spend("1.49")
         self._spend("50", exempt=True)
@@ -254,35 +275,19 @@ class TestSignalsRatedUsage(BaseTest):
         other_org = Organization.objects.create(name="Another organization", usage=self.organization.usage)
         other_team = Team.objects.create(organization=other_org)
         self._spend("80", team=other_team)
-        post.side_effect = [
-            MagicMock(status_code=200, json=lambda: {"results": ["created"]}),
-            MagicMock(status_code=200, json=lambda: {"results": ["replayed"]}),
-        ]
 
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
         assert SignalRatedUsage.objects.for_team(self.team.id).get().reported_at == _at(12)
 
-        expected = {"items": [{"team_id": self.team.id, "product": "inbox_usage", "day": "2026-06-10", "cents": 3}]}
+        expected_items = [{"team_id": self.team.id, "product": "inbox_usage", "day": "2026-06-10", "cents": 3}]
         assert dict(get_signals_spend_billing_credits_by_team(_at(10, 0), _at(11, 0), self.organization.id)) == {
             self.team.id: 3
         }
-        assert post.call_count == 1
-        for call in post.call_args_list:
-            assert call.args[0].endswith("/api/rated-usage")
-            assert call.kwargs["json"] == expected
-            assert call.kwargs["timeout"] == 30
-            token = call.kwargs["headers"]["Authorization"].removeprefix("Bearer ")
-            claims = jwt.decode(token, "synthetic-secret", algorithms=["HS256"], audience="posthog:license-key")
-            assert claims["organization_id"] == str(self.organization.id)
-            assert claims["service_action"] == "rated_usage"
-            assert "distinct_id" not in claims
+        assert _FakeBillingManager.deliveries == [{"organization_id": self.organization.id, "items": expected_items}]
 
     @parameterized.expand([("complete", False), ("second_batch_fails", True)])
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_report_respects_the_endpoint_batch_limit(
-        self, _name: str, second_batch_fails: bool, post: MagicMock
-    ) -> None:
+    def test_report_respects_the_endpoint_batch_limit(self, _name: str, second_batch_fails: bool) -> None:
         teams = Team.objects.bulk_create(
             [Team(organization=self.organization, project=self.team.project) for _ in range(1001)]
         )
@@ -299,16 +304,14 @@ class TestSignalsRatedUsage(BaseTest):
                 for team in teams
             ]
         )
-        post.side_effect = [
-            MagicMock(status_code=200, json=lambda: {"results": ["created"] * 1000}),
-            TimeoutError("synthetic failure of the second batch")
-            if second_batch_fails
-            else MagicMock(status_code=200, json=lambda: {"results": ["created"]}),
+        _FakeBillingManager.record_errors = [
+            None,
+            TimeoutError("synthetic failure of the second batch") if second_batch_fails else None,
         ]
         with pytest.raises(TimeoutError) if second_batch_fails else nullcontext():
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        assert [len(call.kwargs["json"]["items"]) for call in post.call_args_list] == [1000, 1]
-        assert {item["team_id"] for call in post.call_args_list for item in call.kwargs["json"]["items"]} == {
+        assert [len(call["items"]) for call in _FakeBillingManager.deliveries] == [1000, 1]
+        assert {item["team_id"] for call in _FakeBillingManager.deliveries for item in call["items"]} == {
             team.id for team in teams
         }
         assert (
@@ -317,53 +320,36 @@ class TestSignalsRatedUsage(BaseTest):
             .count()
         ) == (1000 if second_batch_fails else 1001)
 
-        post.reset_mock()
-        post.side_effect = None
-        post.return_value = MagicMock(status_code=200, json=lambda: {"results": ["created"]})
+        _FakeBillingManager.deliveries = []
         report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        assert [len(call.kwargs["json"]["items"]) for call in post.call_args_list] == (
-            [1] if second_batch_fails else []
-        )
+        assert [len(call["items"]) for call in _FakeBillingManager.deliveries] == ([1] if second_batch_fails else [])
         assert (
             not SignalRatedUsage.objects.unscoped()
             .filter(organization_id=self.organization.id, reported_at__isnull=True)
             .exists()
         )
 
-    @parameterized.expand(
-        [
-            ("missing_endpoint", 404, {}),
-            ("unauthorized", 401, {}),
-            ("server_error", 500, {}),
-            ("conflict", 200, {"results": ["conflict"]}),
-            ("missing_results", 200, {}),
-            ("incomplete_results", 200, {"results": []}),
-        ]
-    )
-    def test_failed_or_conflicting_delivery_raises(self, _name: str, status: int, body: dict) -> None:
+    def test_failed_delivery_raises_and_stays_unreported(self) -> None:
         self._spend("3")
-        response = MagicMock(status_code=status, json=lambda: body, ok=status == 200)
-        with patch("ee.billing.billing_manager.http_session.post", return_value=response), pytest.raises(Exception):
+        _FakeBillingManager.record_errors = [RuntimeError("delivery rejected")]
+        with pytest.raises(RuntimeError, match="delivery rejected"):
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
         assert SignalRatedUsage.objects.for_team(self.team.id).get().reported_at is None
 
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_sweep_retries_unacknowledged_usage_after_seven_days(self, post: MagicMock) -> None:
+    def test_sweep_retries_unacknowledged_usage_after_seven_days(self) -> None:
         self._spend("250")
-        post.side_effect = TimeoutError("synthetic timeout after acceptance")
+        _FakeBillingManager.record_errors = [TimeoutError("synthetic timeout after acceptance")]
         with pytest.raises(TimeoutError):
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        original_payload = post.call_args.kwargs["json"]
+        original_items = deepcopy(_FakeBillingManager.deliveries[0]["items"])
 
         with time_machine.travel(_at(20), tick=False):
             with patch("products.signals.backend.rated_usage_tasks.report_signals_rated_usage.delay") as enqueue:
                 enqueue_signals_rated_usage.run()
             enqueue.assert_called_once_with(str(self.organization.id), "2026-06-10")
 
-            post.side_effect = None
-            post.return_value = MagicMock(status_code=200, json=lambda: {"results": ["replayed"]})
             report_signals_rated_usage.run(*enqueue.call_args.args)
-            assert post.call_args.kwargs["json"] == original_payload
+            assert _FakeBillingManager.deliveries[-1]["items"] == original_items
             assert SignalRatedUsage.objects.for_team(self.team.id).get().reported_at == _at(20)
 
             with patch("products.signals.backend.rated_usage_tasks.report_signals_rated_usage.delay") as enqueue:
@@ -372,9 +358,10 @@ class TestSignalsRatedUsage(BaseTest):
 
     @parameterized.expand([("today", "2026-06-12"), ("future", "2026-06-13")])
     def test_open_days_are_rejected(self, _name: str, day: str) -> None:
-        with patch("ee.billing.billing_manager.http_session.post") as post, pytest.raises(ValueError):
+        with pytest.raises(ValueError):
             report_signals_rated_usage.run(str(self.organization.id), day)
-        post.assert_not_called()
+        assert _FakeBillingManager.pools == []
+        assert _FakeBillingManager.deliveries == []
 
     def test_sweep_enqueues_only_recent_closed_days_with_metered_usage(self) -> None:
         self._spend("1")
@@ -406,33 +393,26 @@ class TestSignalsRatedUsage(BaseTest):
         )
 
     @parameterized.expand([("successful_delivery", False), ("lost_acknowledgment", True)])
-    @patch("ee.billing.billing_manager.http_session.post")
-    def test_project_move_does_not_change_the_customer_on_replay(
-        self, _name: str, lost_acknowledgment: bool, post: MagicMock
-    ) -> None:
+    def test_project_move_does_not_change_the_customer_on_replay(self, _name: str, lost_acknowledgment: bool) -> None:
         self._spend("250")
-        post.return_value = MagicMock(status_code=200, json=lambda: {"results": ["replayed"]})
         if lost_acknowledgment:
-            post.side_effect = TimeoutError("synthetic timeout after acceptance")
+            _FakeBillingManager.record_errors = [TimeoutError("synthetic timeout after acceptance")]
             with pytest.raises(TimeoutError):
                 report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-            post.side_effect = None
         else:
             report_signals_rated_usage.run(str(self.organization.id), "2026-06-10")
-        original_payload = post.call_args.kwargs["json"]
+        original_items = deepcopy(_FakeBillingManager.deliveries[0]["items"])
         other_org = Organization.objects.create(name="Destination", usage=self.organization.usage)
         Team.objects.filter(id=self.team.id).update(organization=other_org)
-        post.reset_mock()
+        _FakeBillingManager.deliveries = []
         with patch("products.signals.backend.rated_usage_tasks.report_signals_rated_usage.delay") as enqueue:
             enqueue_signals_rated_usage.run(day="2026-06-10")
         assert {call.args[0] for call in enqueue.call_args_list} == {str(self.organization.id), str(other_org.id)}
         for call in enqueue.call_args_list:
             report_signals_rated_usage.run(*call.args)
         if not lost_acknowledgment:
-            post.assert_not_called()
+            assert _FakeBillingManager.deliveries == []
             return
-        post.assert_called_once()
-        assert post.call_args.kwargs["json"] == original_payload
-        token = post.call_args.kwargs["headers"]["Authorization"].removeprefix("Bearer ")
-        claims = jwt.decode(token, "synthetic-secret", algorithms=["HS256"], audience="posthog:license-key")
-        assert claims["organization_id"] == str(self.organization.id)
+        assert len(_FakeBillingManager.deliveries) == 1
+        assert _FakeBillingManager.deliveries[0]["items"] == original_items
+        assert _FakeBillingManager.deliveries[0]["organization_id"] == self.organization.id

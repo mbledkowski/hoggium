@@ -477,8 +477,6 @@ class ConversionRecommendationService:
             build_anthropic_client,  # noqa: PLC0415 — loads the provider client only for generation
         )
 
-        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-
         with build_anthropic_client(
             ai_product="marketing_analytics",
             team_id=self.team.pk,
@@ -489,7 +487,7 @@ class ConversionRecommendationService:
                 model="claude-sonnet-4-6",
                 max_tokens=max_tokens,
                 system=prompt,
-                extra_headers={"X-PostHog-Privacy-Mode": "true"} if is_privacy_mode_enabled(self.team) else {},
+                extra_headers={},
                 messages=[
                     {
                         "role": "user",

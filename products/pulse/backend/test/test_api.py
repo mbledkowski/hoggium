@@ -36,6 +36,17 @@ class TestPulseAPI(APIBaseTest):
         super().setUp()
         self.organization.is_ai_data_processing_approved = True
         self.organization.save()
+        gateway_patcher = patch("products.pulse.backend.api.brief.openai_gateway_configured", return_value=True)
+        gateway_patcher.start()
+        self.addCleanup(gateway_patcher.stop)
+
+    def test_generate_returns_501_when_gateway_not_configured(
+        self, _mock_connect: MagicMock, _mock_flag: MagicMock
+    ) -> None:
+        with patch("products.pulse.backend.api.brief.openai_gateway_configured", return_value=False):
+            response = self.client.post(f"/api/projects/{self.team.id}/pulse/briefs/generate/")
+        assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+        _mock_connect.assert_not_called()
 
     def test_generate_requires_flag(self, mock_connect: MagicMock, mock_flag: MagicMock) -> None:
         mock_flag.return_value = False

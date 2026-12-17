@@ -3,7 +3,6 @@ from posthog.test.base import (
     QueryMatchingTest,
     _selective_flush,
     also_test_with_different_timezones,
-    also_test_with_materialized_columns,
     also_test_with_person_on_events_v2,
     run_clickhouse_statement_in_parallel,
     skip_clickhouse_query_snapshots,
@@ -58,7 +57,6 @@ def test_snapshot_clickhouse_queries_skips_marked_methods() -> None:
 @pytest.mark.parametrize(
     "decorator,expected_tests",
     [
-        (also_test_with_materialized_columns(["$browser"]), {"test_behavior", "test_behavior_materialized"}),
         (also_test_with_different_timezones, {"test_behavior", "test_behavior_minus_utc", "test_behavior_plus_utc"}),
         (also_test_with_person_on_events_v2, {"test_behavior", "test_behavior_poe_v2"}),
     ],

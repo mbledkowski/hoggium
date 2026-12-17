@@ -1,8 +1,7 @@
 import { useValues } from 'kea'
 
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
-
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { DataNodeLogicProps, dataNodeLogic } from '~/queries/nodes/DataNode/dataNodeLogic'
 import { QueryScanBanner } from '~/queries/nodes/DataNode/QueryScanBanner'
 import { insightVizDataNodeKey } from '~/queries/nodes/InsightViz/insightVizKeys'

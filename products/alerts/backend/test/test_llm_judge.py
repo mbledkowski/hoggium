@@ -63,15 +63,9 @@ def _fake_user() -> Any:
     return user
 
 
-_CREDIT_CHECK = "ee.billing.quota_limiting.is_team_over_ai_credit_budget"
-
-
 @pytest.fixture(autouse=True)
 def _in_the_rollout() -> Iterator[None]:
-    with (
-        patch("products.alerts.backend.llm_detector_limits.posthoganalytics.feature_enabled", return_value=True),
-        patch(_CREDIT_CHECK, return_value=False),
-    ):
+    with patch("products.alerts.backend.llm_detector_limits.posthoganalytics.feature_enabled", return_value=True):
         yield
 
 
@@ -410,12 +404,9 @@ LUNA = "gpt-6-luna"
 
 
 @contextmanager
-def _mocked_models(
-    verdict: LLMDetectionVerdict, *, privacy_mode: bool = False, chart: bytes | None = None
-) -> Iterator[dict[str, Any]]:
+def _mocked_models(verdict: LLMDetectionVerdict, *, chart: bytes | None = None) -> Iterator[dict[str, Any]]:
     with (
         patch("products.alerts.backend.judge.prompt.render_series_chart", return_value=chart),
-        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=privacy_mode),
         patch(
             "products.alerts.backend.judge.llm.resolve_ai_gateway_config",
             return_value=MagicMock(api_key="phs_test"),
@@ -433,10 +424,8 @@ def _mocked_models(
 
 
 @contextmanager
-def _mocked_model(
-    verdict: LLMDetectionVerdict, *, model: str = HAIKU, privacy_mode: bool = False, chart: bytes | None = None
-) -> Iterator[Any]:
-    with _mocked_models(verdict, privacy_mode=privacy_mode, chart=chart) as parses:
+def _mocked_model(verdict: LLMDetectionVerdict, *, model: str = HAIKU, chart: bytes | None = None) -> Iterator[Any]:
+    with _mocked_models(verdict, chart=chart) as parses:
         yield parses[model]
 
 
@@ -514,28 +503,6 @@ class TestLLMJudgeVerdictMemo:
 
 
 @pytest.mark.parametrize(
-    "is_agent_billable,over_budget,expect_call",
-    [
-        (True, True, False),
-        (False, True, True),
-        (True, RuntimeError("redis down"), True),
-    ],
-)
-def test_an_organization_without_ai_credits_makes_no_model_call(
-    is_agent_billable: bool, over_budget: bool | Exception, expect_call: bool
-) -> None:
-    budget_check = {"side_effect": over_budget} if isinstance(over_budget, Exception) else {"return_value": over_budget}
-    attribution = _attribution(is_agent_billable=is_agent_billable)
-    with _mocked_model(_verdict()) as parse, patch(_CREDIT_CHECK, **budget_check):
-        try:
-            LLMSeriesJudge({"type": "llm"}).judge_latest(SERIES, series=_series(), attribution=attribution)
-        except LLMDetectorPausedError as error:
-            assert str(error) == LLM_DETECTOR_OUT_OF_CREDITS_MESSAGE
-
-    assert parse.called is expect_call
-
-
-@pytest.mark.parametrize(
     "model,error_type,status_code,headers,expected_error,expected_message",
     [
         (HAIKU, anthropic.AuthenticationError, 401, {}, LLMDetectorUnavailableError, "could not reach the model"),
@@ -594,18 +561,16 @@ def test_a_stored_model_that_is_no_longer_offered_pauses_the_alert_without_a_cal
 
 @pytest.mark.parametrize("model", [HAIKU, LUNA])
 @pytest.mark.parametrize(
-    "is_agent_billable,privacy_mode,expected_headers",
+    "is_agent_billable,expected_headers",
     [
-        (True, False, {}),
-        (False, False, {"X-PostHog-Billable": "false"}),
-        (True, True, {"X-PostHog-Privacy-Mode": "true"}),
-        (False, True, {"X-PostHog-Billable": "false", "X-PostHog-Privacy-Mode": "true"}),
+        (True, {}),
+        (False, {"X-PostHog-Billable": "false"}),
     ],
 )
-def test_model_call_preserves_the_billing_and_privacy_decisions(
-    model: str, is_agent_billable: bool, privacy_mode: bool, expected_headers: dict[str, str]
+def test_model_call_preserves_the_billing_decisions(
+    model: str, is_agent_billable: bool, expected_headers: dict[str, str]
 ) -> None:
-    with _mocked_model(_verdict(), model=model, privacy_mode=privacy_mode) as parse:
+    with _mocked_model(_verdict(), model=model) as parse:
         LLMSeriesJudge({"type": "llm", "model": model}).judge_latest(
             SERIES, series=_series(), attribution=_attribution(is_agent_billable=is_agent_billable)
         )

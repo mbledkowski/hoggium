@@ -29,8 +29,8 @@ import { IconExternal, IconGear, IconSidePanel, IconSparkles } from '@posthog/ic
 import { SetupReminderContext } from 'lib/components/ProductEmptyState/setupReminderContext'
 import { IconBlank } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
-import { cn } from 'lib/utils/css-classes'
 import { preflightLogic } from 'lib/logic/preflightLogic'
+import { cn } from 'lib/utils/css-classes'
 import { sceneLogic } from 'scenes/sceneLogic'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
@@ -136,7 +136,7 @@ export function SceneMenuBar({ children, className }: SceneMenuBarProps): JSX.El
 /** The last menu, as in macOS. Every scene gets it, so scenes never add their own. */
 function SceneMenuBarHelpMenu(): JSX.Element {
     const { openSidePanel } = useActions(sidePanelStateLogic)
-    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
     const { productKey } = useContext(SceneContentContext)
     const settingsUrl = getSceneSettingsUrl(productKey)
 
@@ -161,19 +161,21 @@ function SceneMenuBarHelpMenu(): JSX.Element {
                 <IconExternal />
                 Docs
             </SceneMenuBarItem>
-            <SceneMenuBarItem
-                data-attr="scene-menu-bar-support"
-                opensFloatingUi={!proprietaryFeaturesDisabledReason}
-                disabledReason={proprietaryFeaturesDisabledReason}
-                onClick={() => {
-                    if (!proprietaryFeaturesDisabledReason) {
-                        openSidePanel(SidePanelTab.Support)
-                    }
-                }}
-            >
-                <IconSidePanel />
-                Support
-            </SceneMenuBarItem>
+            {proprietaryFeaturesRenderable && (
+                <SceneMenuBarItem
+                    data-attr="scene-menu-bar-support"
+                    opensFloatingUi={!proprietaryFeaturesDisabledReason}
+                    disabledReason={proprietaryFeaturesDisabledReason}
+                    onClick={() => {
+                        if (!proprietaryFeaturesDisabledReason) {
+                            openSidePanel(SidePanelTab.Support)
+                        }
+                    }}
+                >
+                    <IconSidePanel />
+                    Support
+                </SceneMenuBarItem>
+            )}
         </SceneMenuBarMenu>
     )
 }
@@ -184,8 +186,8 @@ const RIGHT_TRIGGER_LABEL_CLASSES = 'hidden @min-[36rem]/main-content:inline'
 
 function SceneMenuBarRightLinks(): JSX.Element {
     const { openSidePanel } = useActions(sidePanelStateLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
-    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
     const { productKey } = useContext(SceneContentContext)
     const settingsUrl = getSceneSettingsUrl(productKey)
 
@@ -213,41 +215,45 @@ function SceneMenuBarRightLinks(): JSX.Element {
                 <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Docs</span>
                 <IconExternal />
             </Button>
-            <Button
-                type="button"
-                onClick={() => {
-                    captureSceneMenuBar('scene menu bar right link clicked', { link: 'support' })
-                    openSidePanel(SidePanelTab.Support)
-                }}
-                data-attr="scene-menu-bar-support"
-                aria-label="Support"
-                className={RIGHT_TRIGGER_CLASSES}
-                disabledReason={proprietaryFeaturesDisabledReason}
-            >
-                <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Support</span>
-                <IconSidePanel />
-            </Button>
-            <Button
-                type="button"
-                onClick={() => {
-                    captureSceneMenuBar('scene menu bar right link clicked', { link: 'ai' })
-                    openSidePanel(SidePanelTab.Max)
-                }}
-                data-attr="scene-menu-bar-ai"
-                aria-label={aiChatBackendAvailable ? 'Hoggium AI' : `Hoggium AI. ${AI_CHAT_UNAVAILABLE_REASON}`}
-                className={RIGHT_TRIGGER_CLASSES}
-                variant="outline"
-                disabledReason={!aiChatBackendAvailable ? AI_CHAT_UNAVAILABLE_REASON : undefined}
-            >
-                <IconSparkles
-                    className={cn(
-                        aiChatBackendAvailable
-                            ? 'text-ai group-hover/button-primitive:animate-hue-rotate'
-                            : 'text-tertiary'
-                    )}
-                />
-                <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Hoggium AI</span>
-            </Button>
+            {proprietaryFeaturesRenderable && (
+                <Button
+                    type="button"
+                    onClick={() => {
+                        captureSceneMenuBar('scene menu bar right link clicked', { link: 'support' })
+                        openSidePanel(SidePanelTab.Support)
+                    }}
+                    data-attr="scene-menu-bar-support"
+                    aria-label="Support"
+                    className={RIGHT_TRIGGER_CLASSES}
+                    disabledReason={proprietaryFeaturesDisabledReason}
+                >
+                    <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Support</span>
+                    <IconSidePanel />
+                </Button>
+            )}
+            {aiChatRenderable && (
+                <Button
+                    type="button"
+                    onClick={() => {
+                        captureSceneMenuBar('scene menu bar right link clicked', { link: 'ai' })
+                        openSidePanel(SidePanelTab.Max)
+                    }}
+                    data-attr="scene-menu-bar-ai"
+                    aria-label={aiChatBackendAvailable ? 'Hoggium AI' : `Hoggium AI. ${AI_CHAT_UNAVAILABLE_REASON}`}
+                    className={RIGHT_TRIGGER_CLASSES}
+                    variant="outline"
+                    disabledReason={!aiChatBackendAvailable ? AI_CHAT_UNAVAILABLE_REASON : undefined}
+                >
+                    <IconSparkles
+                        className={cn(
+                            aiChatBackendAvailable
+                                ? 'text-ai group-hover/button-primitive:animate-hue-rotate'
+                                : 'text-tertiary'
+                        )}
+                    />
+                    <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Hoggium AI</span>
+                </Button>
+            )}
         </div>
     )
 }

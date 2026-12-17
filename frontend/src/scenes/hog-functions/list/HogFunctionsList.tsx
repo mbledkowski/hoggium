@@ -61,7 +61,6 @@ export const INTERNAL_DESTINATION_CONTEXT: Partial<
         url: urls.healthAlerts(),
     },
     'batch-export-alerts': { label: 'Batch export alerts' },
-    'billing-alerts': { label: 'Billing alerts' },
     'replay-vision-alerts': { label: 'Replay vision alerts' },
     'replay-vision-requests': { label: 'Replay vision requests' },
     'signals-reports': { label: 'Inbox reports' },

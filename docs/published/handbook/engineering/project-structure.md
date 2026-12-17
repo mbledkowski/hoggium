@@ -4,7 +4,7 @@ sidebar: Docs
 showTitle: true
 ---
 
-> **Note:** This page refers to our [main product repository](https://github.com/PostHog/posthog), not our website.
+> **Note:** This page describes the layout of the Hoggium repository.
 
 ## Directory tree
 
@@ -13,7 +13,6 @@ showTitle: true
 ├── bin              # Shell scripts wrapped by hogli, the unified developer CLI
 ├── common           # Shared code: Hoggium SQL parser, HogVM, shared UI packages
 ├── tools            # Developer/CI tooling (hogli framework, hogli-commands, openapi-codegen, ...)
-├── ee               # Enterprise platform package features (separate license)
 ├── frontend         # React/TypeScript frontend application
 │   └── src
 │       └── layout   # App layout components (navigation, sidebars)
@@ -98,10 +97,6 @@ Developer and CI tooling, not imported by runtime code:
 - `hogli-commands` – Hoggium-specific hogli commands
 - `openapi-codegen` – OpenAPI client/spec generation
 - (and others — see `tools/`)
-
-### `ee`
-
-Enterprise edition licensed features. This directory has a [separate license](https://github.com/PostHog/posthog/blob/master/ee/LICENSE) - not MIT. For 100% FOSS code, see [PostHog/posthog-foss](https://github.com/PostHog/posthog-foss).
 
 ### `playwright`
 

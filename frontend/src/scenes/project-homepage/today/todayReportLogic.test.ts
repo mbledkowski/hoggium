@@ -4,8 +4,8 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import * as openAiPromptModule from 'lib/utils/openAiPrompt'
 
+import * as openAiPromptModule from '~/layout/ai/openAiPrompt'
 import { useMocks } from '~/mocks/jest'
 import { initKeaTests } from '~/test/init'
 

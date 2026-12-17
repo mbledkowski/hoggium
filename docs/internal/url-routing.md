@@ -9,7 +9,6 @@ View implementations live outside the URL configuration.
 - `posthog/views.py` owns the server-error and debug metrics views alongside the existing operational views.
 - `posthog/api/playwright_setup.py` owns test setup and the test-only event deletion view.
 - `posthog/admin/urls.py` owns Hoggium Admin at `/admin/console/` and Django admin at `/admin/`. It redirects `/admin` to `/admin/` and registers model admins before building their URLs. Set `ADMIN_PORTAL_ENABLED=false` to leave both admin surfaces unmounted.
-- `posthog/ee_urls.py` loads optional Enterprise routes and extends the API router before its URLs are evaluated. It is empty on FOSS and is not required for admin.
 
 Keep routing declarative and preserve precedence when adding an entry.
 The EU personal-spend override comes before the API router.

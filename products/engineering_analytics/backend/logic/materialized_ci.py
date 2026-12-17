@@ -9,6 +9,7 @@ from posthog.hogql.database.s3_table import DataWarehouseTable as HogQLDataWareh
 from posthog.hogql.escape_sql import escape_hogql_string
 
 from posthog.dataclasses import frozen
+from posthog.ph_client import is_persisted_on_self_hosted
 
 from products.data_modeling.backend.facade.api import (
     IncrementalConfig,
@@ -54,6 +55,8 @@ def _definition_fingerprint(sql: str, config: IncrementalConfig) -> str | None:
 
 
 def materialized_views_enabled(team: "Team") -> bool | None:
+    if is_persisted_on_self_hosted(MATERIALIZED_VIEWS_FEATURE_FLAG):
+        return True
     org_id = str(team.organization_id)
     project_id = str(team.id)
     try:

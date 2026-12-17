@@ -626,13 +626,13 @@ Phrocs (the process manager) includes an MCP (Model Context Protocol) server tha
 
 ### Setup
 
-The repository includes a `.mcp.json` configuration file in the repo root that registers the phrocs MCP server. To use it:
+The repository registers the phrocs MCP server in `.agents/mcp-settings.json`. To use it:
 
-1. Ensure your AI tool supports MCP and can read `.mcp.json` configuration files
-2. Open the Hoggium repository in your AI tool
-3. The phrocs MCP server is available automatically when `hogli start` is running
+1. Ensure your AI tool supports MCP and reads `.agents/mcp-settings.json`.
+2. Open the Hoggium repository in your AI tool.
+3. Start `hogli start` to make the phrocs MCP server available.
 
-The server is the `phrocs mcp` subcommand. `.mcp.json` starts it through `tools/phrocs/mcp.sh`, which rebuilds phrocs from your checkout when Go is available and otherwise uses the phrocs on your `PATH`. Without Go, install a phrocs release that includes the `mcp` subcommand (`brew upgrade phrocs`).
+The server is the `phrocs mcp` subcommand. The configuration starts it through `tools/phrocs/mcp.sh`, which rebuilds phrocs from your checkout when Go is available and otherwise uses the phrocs on your `PATH`. Without Go, install a phrocs release that includes the `mcp` subcommand (`brew upgrade phrocs`).
 
 ### Available tools
 

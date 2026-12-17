@@ -2,7 +2,14 @@ import json
 import datetime as dt
 
 import structlog
+from openai import AsyncOpenAI
 
+from posthog.llm.gateway_client import (
+    GatewayNotConfiguredError,
+    build_async_openai_client,
+    openai_gateway_configured,
+    team_trace_id,
+)
 from posthog.models.team import Team
 from posthog.models.user import User
 from posthog.security.llm_prompt_sanitization import (
@@ -19,9 +26,25 @@ from products.pulse.backend.generation.schemas import KIND_DESCRIPTIONS, BriefOu
 from products.pulse.backend.models import BriefConfig
 from products.pulse.backend.sources.base import SourceItem, build_evidence_index
 
-from ee.hogai.llm import MaxChatOpenAI
-
 logger = structlog.get_logger(__name__)
+
+
+def _build_gateway_client(team: Team, user: User) -> AsyncOpenAI:
+    """Async OpenAI client routed through the configured AI gateway.
+
+    Raises GatewayNotConfiguredError when no gateway is configured, so the workflow
+    records a failed brief instead of silently calling out to a direct provider.
+    """
+    if not openai_gateway_configured():
+        raise GatewayNotConfiguredError(
+            "AI gateway is not configured on this instance; brief synthesis is not available"
+        )
+    return build_async_openai_client(
+        ai_product="pulse",
+        trace_id=team_trace_id(team.id),
+        distinct_id=user.distinct_id,
+        properties={"ai_product": "pulse", "ai_feature": "brief_synthesis"},
+    )
 
 
 def apply_say_less_gate(out: BriefOut, settings: BriefSettings) -> BriefOut:
@@ -95,17 +118,15 @@ async def synthesize_brief(
         kind_descriptions=", ".join(f'"{kind}" = {description}' for kind, description in KIND_DESCRIPTIONS.items()),
         items_block=_render_items(items),
     )
-    llm = MaxChatOpenAI(
+    client = _build_gateway_client(team, user)
+    completion = await client.beta.chat.completions.parse(
         model=SYNTHESIS_MODEL,
+        messages=[{"role": "system", "content": rendered}],
+        response_format=BriefOut,
         timeout=LLM_TIMEOUT_SECONDS,
         max_retries=LLM_MAX_RETRIES,
-        user=user,
-        team=team,
-        billable=True,
-        posthog_properties={"ai_product": "pulse", "ai_feature": "brief_synthesis"},
-    ).with_structured_output(BriefOut, method="json_schema", include_raw=False)
-    # database_sync_to_async (not to_thread): MaxChatOpenAI reads billing/quota from the ORM
-    result = await database_sync_to_async(llm.invoke, thread_sensitive=False)([("system", rendered)])
+    )
+    result = completion.choices[0].message.parsed if completion.choices else None
     if not isinstance(result, BriefOut):
         # Raise so the workflow marks the brief FAILED — a malformed output is not a quiet week.
         logger.error("pulse_synthesize_unexpected_output", team_id=team.id, output_type=type(result).__name__)

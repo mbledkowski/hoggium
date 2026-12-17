@@ -1,6 +1,5 @@
 from posthog.api.routing import RouterRegistry
 
-import products.data_warehouse.backend.presentation.views.fix_hogql as fix_hogql
 from products.data_warehouse.backend.presentation.views import (
     column_annotation,
     data_modeling_job,
@@ -52,7 +51,6 @@ def register_routes(routers: RouterRegistry) -> None:
     routers.projects.register(
         r"query_tab_state", query_tab_state.QueryTabStateViewSet, "project_query_tab_state", ["project_id"]
     )
-    routers.projects.register(r"fix_hogql", fix_hogql.FixHogQLViewSet, "project_fix_hogql", ["team_id"])
     routers.projects.register(
         r"warehouse_saved_query_drafts",
         saved_query_draft.DataWarehouseSavedQueryDraftViewSet,

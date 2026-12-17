@@ -48,9 +48,6 @@ from products.warehouse_sources.backend.temporal.data_imports.workflow_activitie
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.calculate_table_size import (
     calculate_table_size_activity,
 )
-from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits import (
-    check_billing_limits_activity,
-)
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.create_job_model import (
     CreateExternalDataJobModelActivityInputs,
     create_external_data_job_model_activity,
@@ -757,7 +754,6 @@ async def test_external_data_job_workflow_with_schema(team, **kwargs):
                         import_data_activity_sync,
                         create_source_templates,
                         calculate_table_size_activity,
-                        check_billing_limits_activity,
                         sync_new_schemas_activity,
                     ],
                     workflow_runner=UnsandboxedWorkflowRunner(),

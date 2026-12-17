@@ -89,16 +89,6 @@ def _missing_file_scope_notices(mock_slack_instance: MagicMock) -> list[dict[str
     ]
 
 
-def _assert_quota_denial_posted(mock_slack_instance: MagicMock, channel: str, thread_ts: str) -> None:
-    denial_calls = [
-        call
-        for call in mock_slack_instance.client.chat_postMessage.call_args_list
-        if call.kwargs.get("channel") == channel and call.kwargs.get("thread_ts") == thread_ts
-    ]
-    assert denial_calls, "Expected an in-thread denial message when over quota"
-    assert "Hoggium AI credits" in denial_calls[0].kwargs["text"]
-
-
 class TestTerminalRecoveryPrompt(UnitTestCase):
     def test_failed_connector_recovery_prompts_replan(self):
         previous_run = SimpleNamespace(
@@ -1229,36 +1219,6 @@ class TestCreatePostHogCodeTaskForRepoActivity(TestCase):
             assert "slack_channel_instructions" not in description
             assert "billing service" not in description
 
-    @patch("products.tasks.backend.facade.temporal.dispatch_task_processing_workflow")
-    @patch("posthog.models.integration.SlackIntegration")
-    @patch("ee.billing.quota_limiting.is_team_limited", return_value=True)
-    def test_quota_exceeded_blocks_task_creation_with_thread_message(
-        self,
-        _mock_is_team_limited,
-        mock_slack_cls,
-        mock_execute_workflow,
-    ):
-        mock_slack_instance = MagicMock()
-        mock_slack_cls.return_value = mock_slack_instance
-
-        inputs = _make_inputs(self.integration.id, self.user.id)
-        create_posthog_code_task_for_repo_activity(
-            inputs,
-            "C123",
-            "1234.5678",
-            "U_ALICE",
-            self.user.id,
-            inputs.event,
-            [SlackThreadMessage(user="U_ALICE", text="do something")],
-            None,
-        )
-
-        # No task created, no workflow started.
-        assert not self.Task.objects.filter(team=self.team).exists()
-        mock_execute_workflow.assert_not_called()
-
-        _assert_quota_denial_posted(mock_slack_instance, "C123", "1234.5678")
-
 
 class TestForwardPostHogCodeFollowupActivity(TestCase):
     def setUp(self):
@@ -1312,27 +1272,6 @@ class TestForwardPostHogCodeFollowupActivity(TestCase):
             inputs, "C123", "1234.5678", "U_ALICE", "do something", "1234.5679"
         )
         assert result is False
-
-    @patch("ee.billing.quota_limiting.is_team_limited", return_value=True)
-    @patch("posthog.models.integration.SlackIntegration")
-    def test_quota_exceeded_blocks_followup_with_thread_message(
-        self,
-        mock_slack_cls,
-        _mock_is_team_limited,
-    ):
-        self._create_mapping()
-        mock_slack_instance = MagicMock()
-        mock_slack_cls.return_value = mock_slack_instance
-
-        inputs = _make_inputs(self.integration.id, self.user.id)
-        result = forward_posthog_code_followup_activity(
-            inputs, "C123", "1234.5678", "U_ALICE", "do something", "1234.5679"
-        )
-
-        # The follow-up was handled by refusal, so the workflow shouldn't fall
-        # through to new-task creation.
-        assert result is True
-        _assert_quota_denial_posted(mock_slack_instance, "C123", "1234.5678")
 
     @patch("products.tasks.backend.facade.api.signal_task_run_user_message")
     @patch("posthog.models.integration.SlackIntegration")
@@ -2514,25 +2453,7 @@ class TestEnforcePostHogCodeBillingQuotaActivity(TestCase):
         )
 
     @patch("posthog.models.integration.SlackIntegration")
-    @patch("ee.billing.quota_limiting.is_team_limited", return_value=True)
-    def test_returns_true_and_posts_denial_when_over_quota(self, _mock_is_team_limited, mock_slack_cls):
-        mock_slack_instance = MagicMock()
-        mock_slack_cls.return_value = mock_slack_instance
-
-        inputs = _make_inputs(self.integration.id, self.user.id)
-        blocked = enforce_posthog_code_billing_quota_activity(
-            inputs,
-            "C123",
-            "1234.5678",
-            "U_ALICE",
-        )
-
-        assert blocked is True
-        _assert_quota_denial_posted(mock_slack_instance, "C123", "1234.5678")
-
-    @patch("posthog.models.integration.SlackIntegration")
-    @patch("ee.billing.quota_limiting.is_team_limited", return_value=False)
-    def test_returns_false_and_posts_nothing_when_under_quota(self, _mock_is_team_limited, mock_slack_cls):
+    def test_returns_false_and_posts_nothing_when_under_quota(self, mock_slack_cls):
         mock_slack_instance = MagicMock()
         mock_slack_cls.return_value = mock_slack_instance
 

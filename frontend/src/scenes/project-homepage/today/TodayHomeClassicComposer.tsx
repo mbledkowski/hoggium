@@ -14,13 +14,16 @@ import { Composer, QuillComposerLayout, QuillComposerSendButton } from 'products
 import { todayHomeClassicComposerLogic } from './todayHomeClassicComposerLogic'
 
 /** The home composer for people without Hoggium AI 2.0: it has no task runtime, so sending opens a chat. */
-export function TodayHomeClassicComposer(): JSX.Element {
+export function TodayHomeClassicComposer(): JSX.Element | null {
     const { prompt, mode, launching } = useValues(todayHomeClassicComposerLogic)
     const { setPrompt, setMode, chatStarted } = useActions(todayHomeClassicComposerLogic)
-    const { isMaxAvailable, aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { isMaxAvailable, aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const modeChoices = useModeChoices(false)
     const groupRef = useRef<HTMLDivElement>(null)
     const textAreaRef = useRef<HTMLTextAreaElement>(null)
+    if (!aiChatRenderable) {
+        return null
+    }
 
     const unavailable = !aiChatBackendAvailable
     const disabledReason = unavailable

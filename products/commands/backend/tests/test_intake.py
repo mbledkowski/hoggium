@@ -13,7 +13,7 @@ from products.commands.backend.channels.github.parsing import (
 from products.commands.backend.logic.schema import MAX_ARGUMENT_LENGTH
 
 
-def _payload(body: str = "@posthog stamp", **overrides: Any) -> dict[str, Any]:
+def _payload(body: str = "@posthog qa", **overrides: Any) -> dict[str, Any]:
     comment: dict[str, Any] = {
         "id": 555,
         "html_url": "https://github.com/acme/widgets/pull/7#issuecomment-555",
@@ -37,20 +37,20 @@ def _payload(body: str = "@posthog stamp", **overrides: Any) -> dict[str, Any]:
 @pytest.mark.parametrize(
     "body,expected",
     [
-        ("@posthog stamp", ParsedCommand(verb="stamp", argument="")),
-        ("@posthog review --deep", ParsedCommand(verb="review", argument="--deep")),
+        ("@posthog qa", ParsedCommand(verb="qa", argument="")),
+        ("@posthog qa --deep", ParsedCommand(verb="qa", argument="--deep")),
         ("Looks good.\n\n@posthog qa the billing page", ParsedCommand(verb="qa", argument="the billing page")),
         ("@posthog", ParsedCommand(verb="help", argument="")),
         # Talking about the bot is not asking it to do something.
-        ("thanks @posthog review was useful", None),
+        ("thanks @posthog qa was useful", None),
         # Other accounts that share the prefix.
-        ("@posthog-bot stamp", None),
-        ("@posthogx stamp", None),
+        ("@posthog-bot qa", None),
+        ("@posthogx qa", None),
         # Quoting a command, as every reply to one does, must not run it again.
-        ("> @posthog stamp\n\nWhy did this run?", None),
+        ("> @posthog qa\n\nWhy did this run?", None),
         # Markdown keeps a line without ">" inside the quote until a blank line.
         ("> Example command:\n@posthog qa", None),
-        ("> Why did this run?\n\n@posthog stamp", ParsedCommand(verb="stamp", argument="")),
+        ("> Why did this run?\n\n@posthog qa", ParsedCommand(verb="qa", argument="")),
         # GitHub shows a tab-indented line as code.
         ("\t@posthog qa", None),
         # A fence with an info string inside a block is displayed text, not the end of the block.
@@ -65,40 +65,40 @@ def _payload(body: str = "@posthog stamp", **overrides: Any) -> dict[str, Any]:
         ("- ```\n  filler\n```\n@posthog qa", None),
         ("1. ```\n   filler\n```\n@posthog qa", None),
         ("1. ```\n   @posthog qa\n   ```", None),
-        ("- ```\n  example\n  ```\n\n@posthog stamp", ParsedCommand(verb="stamp", argument="")),
+        ("- ```\n  example\n  ```\n\n@posthog qa", ParsedCommand(verb="qa", argument="")),
         # Removing the code span must not move the mention to the start of the line.
         ("`Example only:` @posthog qa", None),
-        ("```\n@posthog stamp\n```", None),
-        ("~~~md\n@posthog stamp\n~~~", None),
+        ("```\n@posthog qa\n```", None),
+        ("~~~md\n@posthog qa\n~~~", None),
         # A shorter fence inside a longer one is displayed text, not the end of the block.
-        ("````\n```\n@posthog stamp\n```\n````", None),
-        ("`@posthog stamp`", None),
-        ("Run `this\n@posthog stamp` later", None),
-        ("<!-- @posthog stamp -->", None),
-        ("<!--\n@posthog stamp\n-->", None),
-        ("@posthog stamp\n@posthog qa", AmbiguousCommand(count=2)),
+        ("````\n```\n@posthog qa\n```\n````", None),
+        ("`@posthog qa`", None),
+        ("Run `this\n@posthog qa` later", None),
+        ("<!-- @posthog qa -->", None),
+        ("<!--\n@posthog qa\n-->", None),
+        ("@posthog qa\n@posthog docs", AmbiguousCommand(count=2)),
         # Text inside a list item, wherever its fences open and close, is not a top-level paragraph.
         ("- ```\n  example\n````\n  ```\n@posthog qa\n````", None),
-        ("- ```\nfiller\n  ```\n@posthog stamp", None),
-        ("- item\n  ```\nfiller\n```\n@posthog stamp", None),
-        ("- item\n    ```\n  @posthog stamp", None),
-        ("- item\n\t```\n  @posthog stamp", None),
-        ("- item\n\n@posthog stamp", ParsedCommand(verb="stamp", argument="")),
+        ("- ```\nfiller\n  ```\n@posthog qa", None),
+        ("- item\n  ```\nfiller\n```\n@posthog qa", None),
+        ("- item\n    ```\n  @posthog qa", None),
+        ("- item\n\t```\n  @posthog qa", None),
+        ("- item\n\n@posthog qa", ParsedCommand(verb="qa", argument="")),
         # Bold text is still the person's own words.
-        ("**@posthog stamp**", ParsedCommand(verb="stamp", argument="")),
+        ("**@posthog qa**", ParsedCommand(verb="qa", argument="")),
         # GitHub shows a table cell as displayed text, including a header with no pipe.
         ("| cmd |\n| --- |\n| @posthog qa |", None),
         ("Example |\n--- |\n@posthog qa", None),
-        ("a\n| --- |\n@posthog stamp", None),
-        ("@posthog stamp\n| --- |", None),
+        ("a\n| --- |\n@posthog qa", None),
+        ("@posthog qa\n| --- |", None),
         # Text on a line with inline HTML, or after it, is not the person's plain words.
         ("<code>@posthog qa</code>", None),
         ("Try <kbd>@posthog qa</kbd> here", None),
         ("<CODE class='x'>\n@posthog qa", None),
-        ("<b>@posthog stamp</b>", None),
-        ("x <code>a<code>b</code>\n@posthog stamp", None),
-        ("a <pre>\n@posthog stamp", None),
-        ("@posthog stamp\n<code>x</code>", ParsedCommand(verb="stamp", argument="")),
+        ("<b>@posthog qa</b>", None),
+        ("x <code>a<code>b</code>\n@posthog qa", None),
+        ("a <pre>\n@posthog qa", None),
+        ("@posthog qa\n<code>x</code>", ParsedCommand(verb="qa", argument="")),
         # An image keeps the mention off the start of its line.
         ("![Example](https://example.com/image.png)@posthog qa", None),
     ],
@@ -118,9 +118,9 @@ def test_parse_command_ignores_bodies_over_the_cap_and_reads_shorter_ones() -> N
 
     assert parsed is None
     assert elapsed < 1.0
-    near_cap = "x" * 9_900 + "\n\n@posthog stamp"
+    near_cap = "x" * 9_900 + "\n\n@posthog qa"
     assert len(near_cap) < MAX_BODY_LENGTH
-    assert parse_command(near_cap) == ParsedCommand(verb="stamp", argument="")
+    assert parse_command(near_cap) == ParsedCommand(verb="qa", argument="")
 
 
 def test_parse_command_strips_characters_that_hide_or_reorder_text() -> None:
@@ -169,16 +169,16 @@ def test_read_comment_command_copies_identifiers_and_the_command_only(
         (_payload(comment={"performed_via_github_app": {"id": 1}}), "malformed"),
         # An app's summary that mentions a command is not a request, so nothing is queued.
         (
-            _payload("Ran the checks.\n\n@posthog stamp", comment={"performed_via_github_app": {"slug": "some-agent"}}),
+            _payload("Ran the checks.\n\n@posthog qa", comment={"performed_via_github_app": {"slug": "some-agent"}}),
             "no_command",
         ),
         (
-            _payload("@posthog stamp\nThen merge it.", comment={"performed_via_github_app": {"slug": "some-agent"}}),
+            _payload("@posthog qa\nThen merge it.", comment={"performed_via_github_app": {"slug": "some-agent"}}),
             "no_command",
         ),
-        (_payload("**@posthog stamp**", comment={"performed_via_github_app": {"slug": "some-agent"}}), "no_command"),
+        (_payload("**@posthog qa**", comment={"performed_via_github_app": {"slug": "some-agent"}}), "no_command"),
         (
-            _payload("@posthog stamp\r\rOnly a summary.", comment={"performed_via_github_app": {"slug": "some-agent"}}),
+            _payload("@posthog qa\r\rOnly a summary.", comment={"performed_via_github_app": {"slug": "some-agent"}}),
             "no_command",
         ),
         (_payload(comment={"author_association": "CONTRIBUTOR"}), "untrusted_association"),

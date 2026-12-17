@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -68,9 +68,7 @@ Rules:
 """
 
 
-def suggest_audiences(
-    *, team: Team, user: User, events: tuple[tuple[str, int], ...], analytics_client: Any
-) -> list[AudienceIdea]:
+def suggest_audiences(*, team: Team, user: User, events: tuple[tuple[str, int], ...]) -> list[AudienceIdea]:
     answer = invoke_structured(
         team=team,
         user=user,
@@ -86,6 +84,5 @@ def suggest_audiences(
         ),
         excluded_values=frozenset(),
         # The list is too long for an enum in the schema, so the service drops a name that is not an event.
-        analytics_client=analytics_client,
     )
     return answer.ideas if answer else []

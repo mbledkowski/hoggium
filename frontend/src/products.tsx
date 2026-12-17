@@ -279,8 +279,6 @@ export const productRoutes: Record<string, [string, string]> = {
     '/groups/:groupTypeIndex/:groupKey': ['Group', 'group'],
     '/groups/:groupTypeIndex/:groupKey/:groupTab': ['Group', 'groupWithTab'],
     '/identity-matching': ['IdentityMatching', 'identityMatching'],
-    '/ai-enrichment': ['AIEnrichment', 'aiEnrichment'],
-    '/ai-enrichment/:label': ['AIEnrichment', 'aiEnrichment'],
     '/logs': ['Logs', 'logs'],
     '/logs/alerts/:id': ['LogsAlertDetail', 'logsAlertDetail'],
     '/logs/alerts/:id/notifications/:hogFunctionId': ['LogsAlertNotificationDetail', 'logsAlertNotificationDetail'],
@@ -1181,7 +1179,6 @@ export const productConfiguration: Record<string, any> = {
             'Review probable links between anonymous visitors and identified persons, recovered from first-party signals.',
         iconType: 'persons',
     },
-    AIEnrichment: { name: 'AI enrichment', instanceLevel: true },
     Logs: {
         projectBased: true,
         name: 'Logs',
@@ -1996,7 +1993,6 @@ export const productUrls = {
     group: (groupTypeIndex: string | number, groupKey: string, encode: boolean = true, tab?: string | null): string =>
         `/groups/${groupTypeIndex}/${encode ? encodeURIComponent(groupKey) : groupKey}${tab ? `/${tab}` : ''}`,
     identityMatching: (): string => '/identity-matching',
-    aiEnrichment: (label?: string): string => `/ai-enrichment${label ? `/${encodeURIComponent(label)}` : ''}`,
     logs: (activeTab?: LogsSceneActiveTab): string => (activeTab ? `/logs?activeTab=${activeTab}` : '/logs'),
     logsSavedView: (shortId: string): string => combineUrl('/logs', { savedView: shortId }).url,
     logsAlertDetail: (id: string, tab?: string): string =>
@@ -3143,7 +3139,7 @@ export const getTreeItemsProducts = (): FileSystemImport[] => [
         iconType: 'persons',
         iconColor: ['var(--color-product-identity-matching-light)', 'var(--color-product-identity-matching-dark)'],
         sceneKey: 'IdentityMatching',
-        sceneKeys: ['IdentityMatching', 'AIEnrichment'],
+        sceneKeys: ['IdentityMatching'],
     },
     {
         path: 'Inbox',

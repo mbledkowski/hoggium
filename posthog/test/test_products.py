@@ -10,10 +10,6 @@ class TestProducts(SimpleTestCase):
         products = Products.products()
         assert isinstance(products, list)
 
-    def test_games_returns_list(self):
-        games = Products.games()
-        assert isinstance(games, list)
-
     def test_metadata_returns_list(self):
         metadata = Products.metadata()
         assert isinstance(metadata, list)

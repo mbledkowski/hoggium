@@ -525,7 +525,6 @@ class AssistantStringOrBooleanValuePropertyFilterOperator(StrEnum):
 
 class AssistantTool(StrEnum):
     SEARCH_SESSION_RECORDINGS = "search_session_recordings"
-    CREATE_AI_TRACE_PARSER = "create_ai_trace_parser"
     FIX_HOGQL_QUERY = "fix_hogql_query"
     CREATE_HOG_TRANSFORMATION_FUNCTION = "create_hog_transformation_function"
     CREATE_HOG_FUNCTION_FILTERS = "create_hog_function_filters"
@@ -569,7 +568,6 @@ class AssistantTool(StrEnum):
     FINALIZE_PLAN = "finalize_plan"
     CALL_MCP_SERVER = "call_mcp_server"
     SEARCH_LLM_TRACES = "search_llm_traces"
-    RUN_HOG_EVAL_TEST = "run_hog_eval_test"
     LIST_LLM_SKILLS = "list_llm_skills"
     GET_LLM_SKILL = "get_llm_skill"
     GET_LLM_SKILL_FILE = "get_llm_skill_file"
@@ -1848,45 +1846,17 @@ class HeatmapSortOrder(StrEnum):
     DESC = "desc"
 
 
-class HedgehogActorAccessoryOption(StrEnum):
-    BERET = "beret"
-    CAP = "cap"
-    CHEF = "chef"
-    COWBOY = "cowboy"
-    EYEPATCH = "eyepatch"
-    FLAG = "flag"
-    GLASSES = "glasses"
-    GRADUATION = "graduation"
-    PARROT = "parrot"
-    PARTY = "party"
-    PINEAPPLE = "pineapple"
-    SUNGLASSES = "sunglasses"
-    TOPHAT = "tophat"
-    XMAS_HAT = "xmas-hat"
-    XMAS_ANTLERS = "xmas-antlers"
-    XMAS_SCARF = "xmas-scarf"
-
-
-class HedgehogActorColorOption(StrEnum):
+class HedgehogColorOptions(StrEnum):
     GREEN = "green"
     RED = "red"
     BLUE = "blue"
     PURPLE = "purple"
     DARK = "dark"
     LIGHT = "light"
-    GREYSCALE = "greyscale"
     SEPIA = "sepia"
     INVERT = "invert"
-    RAINBOW = "rainbow"
-
-
-class HedgehogActorSkinOption(StrEnum):
-    DEFAULT = "default"
-    SPIDERHOG = "spiderhog"
-    ROBOHOG = "robohog"
-    HOGZILLA = "hogzilla"
-    GHOST = "ghost"
-    PIG = "pig"
+    INVERT_HUE = "invert-hue"
+    GREYSCALE = "greyscale"
 
 
 class HogLanguage(StrEnum):

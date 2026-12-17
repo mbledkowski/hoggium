@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Optional
 
 import time_machine
-from posthog.test.base import ClickhouseTestMixin, _create_event, _create_person, flush_persons_and_events
+from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, _create_person, flush_persons_and_events
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -26,8 +26,6 @@ from products.experiments.backend.replay_linkage import ACTIVATION_LIVE_SCAN_MAX
 from products.experiments.backend.session_event_deltas import _EnrollmentMinute, _plan_compared_enrollment, _TimeRange
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
 from products.session_replay.backend.facade.testing import create_recording_row, produce_replay_summary
-
-from ee.api.test.base import APILicensedTest
 
 NOW = datetime(2026, 1, 10, 12, 0, 0, tzinfo=UTC)
 EXPERIMENT_START = datetime(2026, 1, 1, tzinfo=UTC)
@@ -75,7 +73,7 @@ def rank_anything(test: Any) -> Any:
 
 
 @time_machine.travel(NOW, tick=False)
-class TestExperimentSessionEventDeltas(ClickhouseTestMixin, APILicensedTest):
+class TestExperimentSessionEventDeltas(ClickhouseTestMixin, APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
         cache.clear()

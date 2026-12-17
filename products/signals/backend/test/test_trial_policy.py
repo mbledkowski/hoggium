@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import time_machine
@@ -257,9 +258,14 @@ class TestTrialPolicy(BaseTest):
                 }
             ],
         }
+        manager = Mock()
+        manager.get_billing_read_only.return_value = billing
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
+            patch(
+                "products.signals.backend.trial.billing.billing_manager",
+                SimpleNamespace(BillingManager=Mock(return_value=manager)),
+            ),
         ):
             runtime = trial_scout_runtime(self.team)
         assert (runtime.model if runtime else None) == expected_model

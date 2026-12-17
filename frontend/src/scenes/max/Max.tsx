@@ -27,6 +27,7 @@ import { urls } from 'scenes/urls'
 
 import { MAX_SIDE_PANEL_ID, REPORT_AI_PANEL, SCOUT_AI_PANEL, SIDE_PANEL_PANEL_ID } from '~/layout/ai/aiPanelIds'
 import { aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { MaxNotConfigured } from '~/layout/ai/MaxNotConfigured'
 import { runnerPanelLogic } from '~/layout/ai/runnerPanelLogic'
 import { SidePanelPaneHeader } from '~/layout/navigation-3000/sidepanel/components/SidePanelPaneHeader'
 import { SidePanelContentContainer } from '~/layout/navigation-3000/sidepanel/SidePanelContentContainer'
@@ -41,7 +42,6 @@ import { DebugLogsMenu } from 'products/posthog_ai/frontend/api/primitives'
 
 import { AiFirstMaxInstance } from './components/AiFirstMaxInstance'
 import { AnimatedBackButton } from './components/AnimatedBackButton'
-import { MaxNotConfigured } from './components/MaxNotConfigured'
 import { PhaiSidePanelChat } from './components/PhaiSidePanelChat'
 import { PhaiViewToggle } from './components/PhaiViewToggle'
 import { SidebarQuestionInput } from './components/SidebarQuestionInput'
@@ -106,9 +106,15 @@ export const scene: SceneExport<MaxProps> = {
     }),
 }
 
-export function Max(props: MaxProps): JSX.Element {
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
-    return aiChatBackendAvailable ? <AvailableMax {...props} /> : <MaxNotConfigured />
+export function Max(props: MaxProps): JSX.Element | null {
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    // Production builds never render the chat on a direct URL when the backend is absent (the
+    // scene route swaps to the unavailable page before this mounts); development builds keep
+    // the disabled placeholder.
+    if (!aiChatBackendAvailable) {
+        return aiChatRenderable ? <MaxNotConfigured /> : null
+    }
+    return <AvailableMax {...props} />
 }
 
 function AvailableMax({ tabId }: MaxProps): JSX.Element {

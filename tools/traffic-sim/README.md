@@ -75,8 +75,7 @@ make returning-user URL=https://example.com/ PAGE_VIEWS=5 INTERVAL=5
 
 ## Use from Claude Code
 
-The MCP server is registered in the monorepo's `.mcp.json` and exposes three
-tools:
+The MCP server exposes three tools:
 
 | Tool                      | Purpose                                                            |
 | ------------------------- | ------------------------------------------------------------------ |

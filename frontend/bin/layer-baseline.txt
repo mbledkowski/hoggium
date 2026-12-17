@@ -150,7 +150,6 @@ frontend/src/lib/components/EntityFilterInfo.tsx -> frontend/src/scenes/insights
 frontend/src/lib/components/Errors/Exception/CollapsibleExceptionHeader.tsx -> products/error_tracking/frontend/components/RuntimeIcon.tsx
 frontend/src/lib/components/Errors/Frame/FrameVariables.tsx -> products/error_tracking/frontend/components/PropertiesTable.tsx
 frontend/src/lib/components/EventPropertyTabs/EventPropertyTabs.tsx -> frontend/src/scenes/surveys/utils.ts
-frontend/src/lib/components/EventPropertyTabs/EventPropertyTabs.tsx -> products/error_tracking/frontend/utils.ts
 frontend/src/lib/components/FlagCalledRebuildBanner/flagCalledRebuildBannerLogic.ts -> frontend/src/scenes/feature-flags/flagEvaluationsTable.ts
 frontend/src/lib/components/HighlightedJSONViewer.tsx -> products/ai_observability/frontend/ConversationDisplay/HighlightedContentWrapper.tsx
 frontend/src/lib/components/IngestionControls/TriggerMatchChoice.tsx -> frontend/src/queries/nodes/InsightViz/PropertyGroupFilters/AndOrFilterSelect.tsx
@@ -179,8 +178,6 @@ frontend/src/lib/components/PropertiesTable/PropertiesTable.tsx -> products/pers
 frontend/src/lib/components/PropertyFilters/PropertyFilters.tsx -> frontend/src/scenes/cohorts/CohortFilters/CohortCriteriaRowBuilder.tsx
 frontend/src/lib/components/PropertyFilters/components/GroupKeyFilterTooltip.tsx -> products/persons/frontend/components/GroupActorDisplay.tsx
 frontend/src/lib/components/PropertyFilters/components/GroupKeySelect.tsx -> products/persons/frontend/components/GroupActorDisplay.tsx
-frontend/src/lib/components/PropertyFilters/components/PropertyValue.tsx -> products/error_tracking/frontend/components/Assignee/AssigneeDisplay.tsx
-frontend/src/lib/components/PropertyFilters/components/PropertyValue.tsx -> products/error_tracking/frontend/components/Assignee/AssigneeSelect.tsx
 frontend/src/lib/components/PropertyFilters/components/TaxonomicPropertyFilter.tsx -> products/cohorts/frontend/realtime/CohortRealtimeTag.tsx
 frontend/src/lib/components/PropertyFilters/components/TaxonomicPropertyFilter.tsx -> products/data_warehouse/frontend/shared/logics/joinsLogic.ts
 frontend/src/lib/components/PropertyFilters/components/distinctIdSelectLogic.ts -> products/persons/frontend/person-utils.ts
@@ -243,7 +240,6 @@ frontend/src/lib/hog.ts -> frontend/src/queries/query.ts
 frontend/src/lib/hooks/useFeatureFlag.ts -> frontend/src/lib/logic/featureFlagLogic.ts
 frontend/src/lib/hooks/useFileSystemLogView.ts -> frontend/src/exporter/exporterViewLogic.ts
 frontend/src/lib/hooks/useFileSystemLogView.ts -> frontend/src/models/recentItemsModel.ts
-frontend/src/lib/integrations/VercelIntegrationSuffix.tsx -> frontend/src/scenes/settings/organization/organizationIntegrationsLogic.ts
 frontend/src/lib/lemon-ui/LemonCalendar/LemonCalendar.tsx -> frontend/src/scenes/teamLogic.tsx
 frontend/src/lib/lemon-ui/LemonColor/LemonColorButton.tsx -> frontend/src/lib/logic/dataThemeLogic.tsx
 frontend/src/lib/lemon-ui/LemonColor/LemonColorGlyph.tsx -> frontend/src/lib/logic/dataThemeLogic.tsx

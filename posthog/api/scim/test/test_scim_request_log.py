@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -18,10 +19,8 @@ from posthog.models.organization_domain import OrganizationDomain
 from posthog.models.scim_request_log import SCIMRequestLog
 from posthog.tasks.scim_request_log_cleanup import cleanup_old_scim_request_logs
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestSCIMRequestLogCapture(APILicensedTest):
+class TestSCIMRequestLogCapture(APIBaseTest):
     def setUp(self):
         super().setUp()
 
@@ -172,7 +171,7 @@ class TestSCIMRequestLogCleanup(TestCase):
         assert SCIMRequestLog.objects.filter(identity_provider_config=self.config).count() == 0
 
 
-class TestSCIMLogsEndpoint(APILicensedTest):
+class TestSCIMLogsEndpoint(APIBaseTest):
     def setUp(self):
         super().setUp()
 

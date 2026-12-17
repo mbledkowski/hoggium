@@ -6,9 +6,9 @@ import { LemonButton, LemonTag } from '@posthog/lemon-ui'
 import { TZLabel } from 'lib/components/TZLabel'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { buildHealthIssuePrompt, kindToLabel, severityLabel, severityToTagType } from '../healthUtils'
 import { getIssueRenderer } from '../issueRenderers'
@@ -30,7 +30,7 @@ export const HealthIssueCard = ({
     const Renderer = getIssueRenderer(issue.kind)
 
     const { featureFlags } = useValues(featureFlagLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const askAiEnabled = !!featureFlags[FEATURE_FLAGS.HEALTH_ASK_AI]
 
     const askMax = (): void => void openAiPrompt(`${buildHealthIssuePrompt(issue)}`)
@@ -49,7 +49,7 @@ export const HealthIssueCard = ({
                     <HealthIssueSnoozedTag issue={issue} />
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                    {askAiEnabled && (
+                    {askAiEnabled && aiChatRenderable && (
                         <LemonButton
                             size="xsmall"
                             type="tertiary"

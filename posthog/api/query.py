@@ -868,15 +868,7 @@ class QueryViewSet(TeamAndOrgViewSetMixin, PydanticModelMixin, viewsets.ViewSet)
 
     def _try_format_for_llm(self, query: BaseModel, result: dict) -> str | None:
         """Try to format query results as LLM-friendly text. Returns None on failure."""
-        if not settings.EE_AVAILABLE:
-            return None
-        try:
-            from ee.hogai.context.insight.format import format_query_results_for_llm
-
-            return format_query_results_for_llm(query, result, self.team)
-        except Exception:
-            logger.warning("mcp_llm_format_failed", exc_info=True)
-            return None
+        return None
 
 
 MAX_QUERY_TIMEOUT = 600

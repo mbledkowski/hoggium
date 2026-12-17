@@ -56,8 +56,6 @@ from rest_framework.serializers import BaseSerializer
 from rest_framework.utils import html
 from rest_framework.utils.serializer_helpers import ReturnDict
 
-from posthog.schema import InsightVizNode
-
 from posthog.hogql.multi_query import is_query_sharing_enabled
 
 from posthog.api.forbid_destroy_model import ForbidDestroyModel
@@ -5126,28 +5124,7 @@ class DashboardsViewSet(
     def _format_insight_for_llm(
         self, insight: Insight, insight_data: dict, insight_result: InsightResult
     ) -> str | None:
-        if not settings.EE_AVAILABLE:
-            return None
-        try:
-            from ee.hogai.context.insight.format import format_query_results_for_llm
-
-            query_dict = insight.query
-            if not query_dict:
-                return None
-            query = InsightVizNode.model_validate(query_dict)
-            if not query.source:
-                return None
-            result_dict = {
-                "results": insight_data.get("result"),
-                "columns": insight_data.get("columns"),
-                # Total-value rows carry no dates, so the formatter labels them with the ranges the query ran over.
-                "resolved_date_range": insight_result.resolved_date_range,
-                "resolved_compare_date_range": insight_result.resolved_compare_date_range,
-            }
-            return format_query_results_for_llm(query.source, result_dict, self.team)
-        except Exception:
-            logger.warning("dashboard_run_insights_format_failed", exc_info=True, insight_id=insight.id)
-            return None
+        return None
 
     @action(
         methods=["POST"],

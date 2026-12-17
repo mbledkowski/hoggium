@@ -24,7 +24,7 @@ import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { inviteLogic } from 'lib/logic/inviteLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
+import { isDevelopmentBuild, preflightLogic } from 'lib/logic/preflightLogic'
 import { markBootPhase } from 'lib/utils/bootTiming'
 import { getAppContext } from 'lib/utils/getAppContext'
 import { isChunkLoadError } from 'lib/utils/isChunkLoadError'
@@ -69,6 +69,8 @@ import type { SceneProps } from './sceneTypes'
 import { getSceneUnavailableReason } from './sceneUnavailable'
 import { teamLogic } from './teamLogic'
 import { userLogic } from './userLogic'
+
+const unavailableScene = (): Scene => (isDevelopmentBuild() ? Scene.ErrorFeatureUnavailable : Scene.Error404)
 
 interface MountedSceneLogic {
     logic: SceneExport['logic']
@@ -693,8 +695,7 @@ export const sceneLogic = kea<sceneLogicType>([
                     return Scene.ErrorProjectAccessDenied
                 }
                 if (sceneId && getSceneUnavailableReason(sceneId)) {
-                    // The address stays, so a shared link lands here and reads why instead of failing.
-                    return Scene.ErrorFeatureUnavailable
+                    return unavailableScene()
                 }
 
                 // Get the access control resource type for the current scene
@@ -882,7 +883,7 @@ export const sceneLogic = kea<sceneLogicType>([
         [preflightLogic.actionTypes.loadPreflightSuccess]: () => {
             // The scene opened before preflight said it cannot run here, so its logic mounted. Stop it:
             // the page stays, the requests must not.
-            if (values.activeSceneId === Scene.ErrorFeatureUnavailable) {
+            if (getSceneUnavailableReason(values.sceneId)) {
                 unmountSceneLogic(cache)
             }
         },
@@ -984,7 +985,7 @@ export const sceneLogic = kea<sceneLogicType>([
             if (
                 exportedScene?.logic &&
                 values.activeSceneId !== Scene.ErrorProjectAccessDenied &&
-                values.activeSceneId !== Scene.ErrorFeatureUnavailable
+                !getSceneUnavailableReason(sceneId)
             ) {
                 try {
                     const builtLogicProps = { ...exportedScene?.paramsToProps?.(params) }
@@ -1194,8 +1195,7 @@ export const sceneLogic = kea<sceneLogicType>([
         loadScene: async ({ sceneId, sceneKey, params, method }, breakpoint) => {
             const clickedLink = method === 'PUSH'
             if (getSceneUnavailableReason(sceneId)) {
-                // Nothing of the scene loads: the address stays and shows why the scene cannot run here.
-                actions.setScene(sceneId, sceneKey, params, clickedLink, preloadedScenes[Scene.ErrorFeatureUnavailable])
+                actions.setScene(sceneId, sceneKey, params, clickedLink, preloadedScenes[unavailableScene()])
                 return
             }
             if (values.sceneId === sceneId && values.exportedScenes[sceneId]) {
@@ -1267,13 +1267,7 @@ export const sceneLogic = kea<sceneLogicType>([
                 // detached path throws. The `sceneId` check this replaces read `values` itself.
                 breakpoint()
                 if (getSceneUnavailableReason(sceneId)) {
-                    actions.setScene(
-                        sceneId,
-                        sceneKey,
-                        params,
-                        clickedLink,
-                        preloadedScenes[Scene.ErrorFeatureUnavailable]
-                    )
+                    actions.setScene(sceneId, sceneKey, params, clickedLink, preloadedScenes[unavailableScene()])
                     return
                 }
                 const { default: defaultExport, logic, scene: _scene, ...others } = importedScene

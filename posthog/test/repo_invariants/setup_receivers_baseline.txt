@@ -3,7 +3,6 @@
 #   UPDATE_SETUP_RECEIVERS_BASELINE=1 pytest posthog/test/repo_invariants/test_startup_import_budget.py -k receivers_match
 # A receiver disappearing from this set means it connects in NO process (silent audit/cache loss):
 # restore its AppConfig.ready() wiring instead of deleting the line.
-experiment_changed:ee.vercel.receivers.sync_experiment_experimentation_item
 experiment_changed:products.feature_flags.backend.flags_cache.experiment_changed_flags_cache
 experiment_changed:products.feature_flags.backend.local_evaluation.experiment_changed
 model_activity:posthog.models.activity_logging.signal_handlers.handle_identity_provider_config_change
@@ -74,7 +73,6 @@ model_activity:products.tracing.backend.activity_logging.handle_traces_retention
 model_activity:products.warehouse_sources.backend.activity_logging.handle_external_data_schema_change
 model_activity:products.warehouse_sources.backend.activity_logging.handle_external_data_source_change
 model_activity:products.warehouse_suggestions.backend.activity_logging.handle_warehouse_suggestion_activity
-post_delete:ee.vercel.receivers.delete_resource_experimentation_item
 post_delete:posthog.caching.organization_serializer_cache._connect_invalidation.<locals>.receiver_fn
 post_delete:posthog.integrations.mirror.signal_handlers.mirror_deleted_integration
 post_delete:posthog.models.event_ingestion_restriction_config.delete_redis_cache_with_config
@@ -157,8 +155,6 @@ post_init:posthog.storage.gateway_credential_signal_handlers._snapshot_oauth
 post_init:posthog.storage.gateway_credential_signal_handlers._snapshot_secret_key
 post_init:posthog.storage.gateway_credential_signal_handlers._snapshot_user
 post_init:posthog.storage.team_llm_gateway_policy_signal_handlers._snapshot_loaded_state
-post_save:ee.models.license.license_saved
-post_save:ee.vercel.receivers.sync_feature_flag_experimentation_item
 post_save:posthog.caching.organization_serializer_cache._connect_invalidation.<locals>.receiver_fn
 post_save:posthog.integrations.mirror.signal_handlers.mirror_saved_integration
 post_save:posthog.models.activity_logging.activity_log.activity_log_created
@@ -169,8 +165,6 @@ post_save:posthog.models.file_system.file_system_mixin.FileSystemSyncMixin.__ini
 post_save:posthog.models.file_system.signal_handlers.access_control_created
 post_save:posthog.models.global_rate_limit_threshold_config.update_redis_thresholds_on_save
 post_save:posthog.models.organization.cache_organization_session_age
-post_save:posthog.models.organization.sync_active_state_to_billing_on_change
-post_save:posthog.models.organization.sync_quota_limits_on_active_state_change
 post_save:posthog.models.organization_ip_restrictions._invalidate_membership_ip_restrictions_cache
 post_save:posthog.models.organization_ip_restrictions._invalidate_organization_ip_restrictions_cache
 post_save:posthog.models.product_intent.product_intent._invalidate_product_intents_on_save
@@ -275,7 +269,6 @@ post_save:products.managed_warehouse.backend.signals.membership_saved
 post_save:products.managed_warehouse.backend.signals.team_saved
 post_save:products.managed_warehouse.backend.signals.user_saved
 post_save:products.metrics.backend.dashboard_import.receivers.schedule_import_finalization
-post_save:products.posthog_ai.backend.receivers.mark_conversation_sandbox_on_first_run
 post_save:products.review_hog.backend.ownership._invalidate_owned_repositories_on_save
 post_save:products.review_hog.backend.receivers.handle_task_run_saved
 post_save:products.signals.backend.implementation_pr_cache._refresh_for_artefact
@@ -336,7 +329,6 @@ pre_delete:products.access_control.backend.facade.api.connect_access_change_rece
 pre_delete:products.ai_gateway.backend.receivers._revoke_before_delete
 pre_delete:products.alerts.backend.activity_logging.delete_platform_shadow_copy
 pre_delete:products.alerts.backend.activity_logging.handle_alert_subscription_delete
-pre_delete:products.billing_alerts.backend.team_lifecycle.rehome_billing_alerts_before_team_delete
 pre_delete:products.customer_analytics.backend.signals.delete_private_account_views_for_deleted_user
 pre_delete:products.experiments.backend.activity_logging.handle_experiment_holdout_delete
 pre_delete:products.experiments.backend.activity_logging.handle_experiment_saved_metric_delete

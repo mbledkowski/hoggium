@@ -3,12 +3,12 @@ import { useValues } from 'kea'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { insightLogic } from 'scenes/insights/insightLogic'
 import { insightVizDataLogic } from 'scenes/insights/insightVizDataLogic'
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 export function InsightAIAnalysis(): JSX.Element | null {
     const { insight, insightProps } = useValues(insightLogic)

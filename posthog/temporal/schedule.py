@@ -40,7 +40,6 @@ from posthog.temporal.common.client import async_connect
 from posthog.temporal.common.registration import combined_registration
 from posthog.temporal.common.schedule import a_create_schedule, a_delete_schedule, a_schedule_exists, a_update_schedule
 from posthog.temporal.health_checks.schedule import create_health_check_schedules
-from posthog.temporal.ingestion_acceptance_test.schedule import create_ingestion_acceptance_test_schedule
 from posthog.temporal.mcp_analytics.intent_clustering.schedule import create_intent_clustering_coordinator_schedule
 from posthog.temporal.sync_events_retention.types import SyncEventsRetentionInput
 from posthog.temporal.warehouse_sources_queue_partition_management.schedule import (
@@ -87,10 +86,6 @@ async def cleanup_retired_replay_vision_schedules(client: Client):
 
 async def cleanup_retired_logs_alert_check_schedule(client: Client):
     await _delete_retired_schedules(client, ["logs-alert-check-schedule"])
-
-
-async def cleanup_retired_ingestion_acceptance_test_turbo_schedule(client: Client) -> None:
-    await _delete_retired_schedules(client, ["ingestion-acceptance-test-turbo-schedule"])
 
 
 async def cleanup_retired_evaluation_clustering_schedules(client: Client) -> None:
@@ -403,8 +398,6 @@ schedules = [
     create_ducklake_compaction_schedule,
     cleanup_cohort_calculation_schedules,
     cleanup_non_cloud_ai_observability_schedules,
-    create_ingestion_acceptance_test_schedule,
-    cleanup_retired_ingestion_acceptance_test_turbo_schedule,
     create_warehouse_sources_queue_partition_management_schedule,
     create_health_check_schedules,
     create_wa_weekly_digest_schedule,

@@ -919,12 +919,9 @@ If new:
    - If the provider's token response has **no account identifier** (e.g. Resend), decode the
      access-token JWT and set `id_path` / `name_path` from a claim (`sub`), mirroring the reddit/bing
      branches in `integration_from_oauth_response`.
-3. **Register the client + deploy the credentials.** Registering the OAuth client with the provider,
-   the redirect URIs (US/EU/dev/localhost), the **charts** PR (wiring the env vars into both
-   `posthog-django-shared-secrets` for the web app and the worker's `secret_env_app_specific` store),
-   and writing the values into AWS Secrets Manager via the `PostHog/secrets` UI or CLI — plus which of these
-   an agent can vs. must not automate — are all in
-   [references/oauth-app-deployment.md](references/oauth-app-deployment.md).
+3. **Register the client + configure the credentials.** Registering the OAuth client with the provider,
+   configuring the redirect URIs, and passing the env vars to both the web app and the data-warehouse worker
+   are documented in [references/oauth-app-deployment.md](references/oauth-app-deployment.md).
 
 ## Non-retryable errors
 

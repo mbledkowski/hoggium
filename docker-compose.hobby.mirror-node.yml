@@ -6,6 +6,15 @@ services:
     plugins:
         build: !reset null
         pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-analytics-processor:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-heatmaps-processor:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-clientwarnings-processor:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
     ingestion-ai:
         build: !reset null
         pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}

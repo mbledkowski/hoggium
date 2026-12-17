@@ -145,24 +145,20 @@ class TestDagsterRunLink(SimpleTestCase):
 
     @parameterized.expand(
         [
-            ("cloud_us", None, "US", f"https://posthog.dagster.cloud/prod-us/runs/{RUN_ID}"),
-            ("cloud_eu", None, "EU", f"https://posthog.dagster.cloud/prod-eu/runs/{RUN_ID}"),
-            ("dev", None, "DEV", f"https://posthog.dagster.cloud/dev/runs/{RUN_ID}"),
-            ("lowercase_deployment", None, "eu", f"https://posthog.dagster.cloud/prod-eu/runs/{RUN_ID}"),
-            ("domain_takes_precedence", "dagster.example.com", "EU", f"https://dagster.example.com/runs/{RUN_ID}"),
+            ("domain_configured", "dagster.example.com", "EU", f"https://dagster.example.com/runs/{RUN_ID}"),
+            ("no_domain", None, "EU", None),
             ("local", None, None, None),
-            ("unknown_deployment", None, "E2E", None),
         ]
     )
     def test_dagster_run_url(self, _name, dagster_domain, cloud_deployment, expected):
         with override_settings(DAGSTER_DOMAIN=dagster_domain, CLOUD_DEPLOYMENT=cloud_deployment):
             self.assertEqual(dagster_run_url(self.RUN_ID), expected)
 
-    @override_settings(DAGSTER_DOMAIN=None, CLOUD_DEPLOYMENT="EU")
+    @override_settings(DAGSTER_DOMAIN="dagster.example.com", CLOUD_DEPLOYMENT="EU")
     def test_admin_renders_run_id_as_link(self):
         admin_obj = DataDeletionRequestAdmin(DataDeletionRequest, AdminSite())
         rendered = admin_obj.last_dagster_run(DataDeletionRequest(last_dagster_run_id=self.RUN_ID))
-        self.assertIn(f'href="https://posthog.dagster.cloud/prod-eu/runs/{self.RUN_ID}"', rendered)
+        self.assertIn(f'href="https://dagster.example.com/runs/{self.RUN_ID}"', rendered)
 
     @override_settings(DAGSTER_DOMAIN=None, CLOUD_DEPLOYMENT=None)
     def test_admin_renders_bare_run_id_when_deployment_unknown(self):

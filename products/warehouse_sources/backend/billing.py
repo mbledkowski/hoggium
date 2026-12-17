@@ -2,11 +2,10 @@
 
 Two meters split the same set of completed jobs. `rows_synced` is what a customer pays
 for; `free_historical_rows_synced` is the rest, currently a source's first week of
-syncing. The nightly report aggregates them over a period, the quota meter in
-`row_tracking` counts the billable half against the billing cycle, and the realtime
-collector classifies one job as it finishes.
+syncing. The nightly report aggregates them over a period, and the realtime collector
+classifies one job as it finishes.
 
-All three read the rules from here, and `tests/test_billing.py` runs the period queries
+Both read the rules from here, and `tests/test_billing.py` runs the period queries
 and the per-job classifier over the same jobs to check they still agree.
 
 Egress is metered separately: the bytes each external destination received, recorded per
@@ -33,10 +32,6 @@ FREE_PERIOD_START = datetime(2025, 10, 29, 0, 0, 0, tzinfo=UTC)
 FREE_PERIOD_END = datetime(2025, 11, 6, 0, 0, 0, tzinfo=UTC)
 
 
-def is_in_free_historical_window(source_created_at: datetime) -> bool:
-    return source_created_at >= datetime.now(UTC) - FREE_HISTORICAL_WINDOW
-
-
 def billed_usage_for_job(job: ExternalDataJob) -> tuple[str, int] | None:
     """The meter and row count one finished job bills, or None if it bills nothing.
 
@@ -56,9 +51,8 @@ def billed_usage_for_job(job: ExternalDataJob) -> tuple[str, int] | None:
 
 def _usage_key(finished_at: datetime, source_created_at: datetime) -> str:
     # The period queries measure a source's age against the period end; this measures it
-    # against the job's own finish, the same way the quota meter in `row_tracking` does.
-    # The two disagree only for a source created in the up-to-24h band around the seven-day
-    # mark, which the report resolves in the customer's favour.
+    # against the job's own finish. The two disagree only for a source created in the
+    # up-to-24h band around the seven-day mark, which the report resolves in the customer's favour.
     if FREE_PERIOD_START <= finished_at < FREE_PERIOD_END:
         return FREE_HISTORICAL_ROWS_SYNCED_USAGE_KEY
     if source_created_at >= finished_at - FREE_HISTORICAL_WINDOW:
@@ -94,20 +88,6 @@ def get_free_historical_rows_synced_by_team(begin: datetime, end: datetime) -> l
     if not (FREE_PERIOD_START <= begin < FREE_PERIOD_END):
         jobs = jobs.filter(pipeline__created_at__gte=end - FREE_HISTORICAL_WINDOW)
     return _by_team(jobs)
-
-
-def get_rows_synced_for_team(team_id: int, begin: datetime, end: datetime) -> int:
-    """Every row one team's completed billable jobs synced in the period, free or paid.
-
-    Counts the same jobs as both meters together, once per destination, so it matches the
-    report even for a job that started before `begin`.
-    """
-    total = (
-        _completed_billable_jobs(begin, end)
-        .filter(team_id=team_id)
-        .aggregate(total=Sum(F("rows_synced") * billable_destination_multiplier()))["total"]
-    )
-    return total or 0
 
 
 def get_destination_bytes_exported_by_team(begin: datetime, end: datetime) -> list:

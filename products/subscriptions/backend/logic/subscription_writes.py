@@ -15,8 +15,6 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 
 from posthog.schema import SubscriptionAIContextLimit
 
-from posthog.cloud_utils import is_cloud
-from posthog.constants import SUBSCRIPTION_AI_PROMPT_FEATURE_FLAG_KEY
 from posthog.event_usage import AnalyticsProps, groups
 from posthog.exceptions_capture import capture_exception
 from posthog.integrations import IntegrationManager, IntegrationNotFound
@@ -52,7 +50,6 @@ from products.subscriptions.backend.facade.contracts import (
     PromptRejectedError,
     SubscriptionContextTarget,
     SubscriptionPermissionDeniedError,
-    SubscriptionQuotaExceededError,
     SubscriptionRecord,
     SubscriptionRequestInvalidError,
     SubscriptionTriggerType,
@@ -107,33 +104,12 @@ AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE = "AI subscriptions are not available on th
 
 
 def _require_ai_report_planner(resource_type: str) -> None:
-    """Refuse a write that would deliver an AI report where the planner is not installed.
-
-    The planner is enterprise code (`ee.hogai`). Where it is missing, a delivery would only start a
-    workflow that cannot run, so an AI subscription can then be changed only in ways that leave it off.
-    """
-    if resource_type == Subscription.ResourceType.AI_PROMPT and not settings.EE_AVAILABLE:
+    if resource_type == Subscription.ResourceType.AI_PROMPT:
         raise SubscriptionRequestInvalidError(AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE)
 
 
 def _ai_create_gate_reason(organization: Organization, distinct_id: str) -> Optional[str]:
-    if not settings.EE_AVAILABLE:
-        return AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE
-    if not settings.DEBUG and not is_cloud():
-        return "AI subscriptions are not available on this installation."
-    if not organization.is_ai_data_processing_approved:
-        return "Your organization must approve AI data processing before creating AI subscriptions."
-    # Per-user gate so people can self-enable via feature previews (early access) — the flag is
-    # person-based. AI credits and the subscription limit stay org-scoped, enforced separately.
-    # Non-user callers get a synthetic team_<id> distinct_id that never matches → fails closed.
-    if not posthoganalytics.feature_enabled(
-        SUBSCRIPTION_AI_PROMPT_FEATURE_FLAG_KEY,
-        distinct_id,
-        only_evaluate_locally=False,
-        send_feature_flag_events=False,
-    ):
-        return "AI subscriptions are not enabled for your account."
-    return None
+    return AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE
 
 
 def _write_attrs(write: SubscriptionWrite) -> dict:
@@ -570,11 +546,6 @@ class _SubscriptionWrite:
         # — otherwise PATCHing `deleted=False` on a grandfathered row would
         # bypass the cap entirely.
         if self._is_becoming_active_summary(attrs):
-            if not settings.EE_AVAILABLE:
-                raise SubscriptionRequestInvalidError(
-                    {"summary_enabled": ["AI summaries are not available on this instance."]}
-                )
-            self._validate_summary_credit_budget()
             validate_summary_enabled_org_limit(
                 self.organization,
                 team_id=self.team_id,
@@ -620,17 +591,6 @@ class _SubscriptionWrite:
         pre_active = pre_summary_enabled and not pre_deleted
         post_active = post_summary_enabled and not post_deleted
         return post_active and not pre_active
-
-    def _validate_summary_credit_budget(self) -> None:
-        # Refuse to turn a summary on while the org is over its AI credit budget,
-        # mirroring the chat assistant's gate (ee/api/conversation.py).
-        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
-
-        if is_team_limited(self.team.api_token, QuotaResource.AI_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY):
-            raise SubscriptionQuotaExceededError(
-                "Your organization reached your AI credit usage limit. "
-                "Increase the limits in Billing settings, or ask an org admin to do so."
-            )
 
     def _validate_dashboard_export_subscription(self, attrs: dict) -> None:
         dashboard_id = attrs.get("dashboard_id") or (self.instance.dashboard_id if self.instance else None)

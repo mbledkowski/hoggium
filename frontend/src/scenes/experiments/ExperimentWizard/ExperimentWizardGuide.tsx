@@ -48,7 +48,7 @@ const GUIDE_CONTENT: Record<ExperimentWizardStep, GuideContent> = {
 
 export function ExperimentWizardGuide(): JSX.Element {
     const { currentStep } = useValues(experimentWizardLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { reportExperimentWizardAskAiClicked } = useActions(eventUsageLogic)
 
     const { openMax } = useMaxTool({
@@ -80,7 +80,7 @@ export function ExperimentWizardGuide(): JSX.Element {
                 ))}
             </ul>
 
-            {openMax && (
+            {openMax && aiChatRenderable && (
                 <div className="flex flex-col gap-2 pt-3 border-t border-dashed border-primary">
                     <div className="text-sm text-default">Rather describe it? Hoggium AI can set it up for you.</div>
                     <div>

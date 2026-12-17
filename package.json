@@ -84,8 +84,6 @@
         "fsevents": "^2.3.3"
     },
     "lint-staged": {
-        ".claude/settings.json": "sh -c '.github/scripts/check-claude-settings.sh'",
-        "**/{AGENTS,CLAUDE}.md": "sh -c '.github/scripts/check-agents-md-symlinks.sh'",
         "frontend/public/services/*.{png,jpg,jpeg,gif}": "node frontend/bin/check-service-icon-size.mjs",
         "products/**/manifest.tsx": [
             "bin/hogli format:js",

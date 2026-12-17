@@ -595,7 +595,6 @@ def test_gateway_access_and_attribution() -> None:
             CLICKHOUSE_USE_HTTP=False,
             CLICKHOUSE_USE_HTTP_PER_TEAM=[],
         ),
-        patch("ee.billing.quota_limiting.is_team_over_ai_credit_budget", return_value=False),
         patch.object(
             httpx.AsyncClient,
             "send",

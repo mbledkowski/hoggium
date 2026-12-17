@@ -1390,31 +1390,6 @@ export const TOOL_DEFINITIONS: Record<AssistantTool, ToolDefinition> = {
             return 'Searching LLM traces...'
         },
     },
-    create_ai_trace_parser: {
-        name: 'Create custom parsers',
-        description: 'Create custom parsers to control how AI observability events are displayed',
-        icon: iconForType('llm_analytics'),
-        clientExecuted: true,
-        displayFormatter: (toolCall) => {
-            if (toolCall.status === 'completed') {
-                return 'Created a custom parser'
-            }
-            return 'Writing a custom parser...'
-        },
-    },
-    run_hog_eval_test: {
-        name: 'Test evaluation',
-        description: 'Test evaluation code against sample events',
-        product: Scene.AIObservabilityEvaluation,
-        icon: iconForType('llm_evaluations'),
-        modes: [AgentMode.AIObservability],
-        displayFormatter: (toolCall) => {
-            if (toolCall.status === 'completed') {
-                return 'Tested evaluation code'
-            }
-            return 'Testing evaluation code...'
-        },
-    },
     list_llm_skills: {
         name: 'List shared skills',
         description: 'List shared skills stored for this team',

@@ -124,7 +124,7 @@ WRONG: Confirm the event with `call read-data-schema {"query":{"kind":"events"}}
 
 - If a tool call fails, the error includes a suggestion and similar tool names. Read the suggestion before retrying.
 - If a tool name doesn't exist, run `tools` again to find the correct name.
-- If no tool covers a Hoggium capability the user asks about, don't conclude it doesn't exist — Hoggium ships changes daily. Check what's new with `call docs-search <json_input>` or the changelog (https://posthog.com/changelog.md).
+- If no tool covers a Hoggium capability the user asks about, don't conclude it doesn't exist — Hoggium ships changes daily. Check what's new in the changelog (https://posthog.com/changelog.md).
 
 ### Basic functionality
 
@@ -161,7 +161,7 @@ Only fall back to `tools` if you have no idea which domain to search, or if `sea
 
 Hoggium tools have lowercase kebab-case naming. Tools are organized by category:
 
-business-knowledge-documents|dashboard|docs-search|execute-sql|feature-flag|project|query
+business-knowledge-documents|dashboard|execute-sql|feature-flag|project|query
 Typical action names: list/retrieve/get/create/update/delete/query.
 Example tool names: execute-sql, experiment-create, feature-flag-get-all.
 

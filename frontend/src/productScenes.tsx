@@ -167,7 +167,6 @@ export const productScenes: Record<string, () => Promise<any>> = {
     Groups: () => import('../../products/groups/frontend/pages/Groups'),
     GroupsNew: () => import('../../products/groups/frontend/pages/GroupsNew'),
     IdentityMatching: () => import('../../products/growth/frontend/IdentityMatchingScene'),
-    AIEnrichment: () => import('../../products/growth/frontend/aiEnrichment/AIEnrichmentScene'),
     Logs: () => import('../../products/logs/frontend/LogsScene'),
     LogsAlertDetail: () => import('../../products/logs/frontend/scenes/LogsAlertDetailScene/LogsAlertDetailScene'),
     LogsAlertNotificationDetail: () =>

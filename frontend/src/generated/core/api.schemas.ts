@@ -6031,38 +6031,6 @@ export const PropertyTypeEnumApi = {
     Duration: 'Duration',
 } as const
 
-/**
- * * `1` - event
- * * `2` - person
- * * `3` - group
- * * `4` - session
- */
-export type PropertyDefinitionTypeEnumApi =
-    (typeof PropertyDefinitionTypeEnumApi)[keyof typeof PropertyDefinitionTypeEnumApi]
-
-export const PropertyDefinitionTypeEnumApi = {
-    Number1: 1,
-    Number2: 2,
-    Number3: 3,
-    Number4: 4,
-} as const
-
-export interface PropertyDefinitionApi {
-    readonly id: string
-    readonly name: string
-    readonly property_type: PropertyTypeEnumApi | null
-    readonly type: PropertyDefinitionTypeEnumApi
-}
-
-export interface PaginatedPropertyDefinitionListApi {
-    count: number
-    /** @nullable */
-    next?: string | null
-    /** @nullable */
-    previous?: string | null
-    results: PropertyDefinitionApi[]
-}
-
 export type PropertyDefinitionTypeNameEnumApi =
     (typeof PropertyDefinitionTypeNameEnumApi)[keyof typeof PropertyDefinitionTypeNameEnumApi]
 
@@ -6095,14 +6063,62 @@ export interface QueryUsageApi {
 /**
  * Serializer mixin that handles tags for objects.
  */
+export interface PropertyDefinitionApi {
+    readonly id: string
+    /** @maxLength 400 */
+    name: string
+    is_numerical?: boolean
+    property_type?: PropertyTypeEnumApi | BlankEnumApi | null
+    /** Tags on the property. */
+    tags?: string[]
+    /**
+     * Whether the property was seen on the events in the `event_names` query param. Null when none were sent.
+     * @nullable
+     */
+    readonly is_seen_on_filtered_events: boolean | null
+    /** Provenance for a person property populated from a data warehouse source (source/table/column/last synced), or null. Read-only. */
+    readonly warehouse_origin: unknown
+    /** Kind of property: an event, person, group or session property. */
+    readonly type: PropertyDefinitionTypeNameEnumApi
+    /**
+     * Group type index of a group property, null for every other type.
+     * @nullable
+     */
+    readonly group_type_index: number | null
+    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
+    readonly query_usage: QueryUsageApi | null
+    /**
+     * Up to three values recently seen for this event property, in sort order. Only computed on the list when the request passes `include=example_values`. Null when it doesn't, for other property types, for hidden or restricted properties, for users without access to query results, and when the values could not be loaded in time.
+     * @nullable
+     */
+    readonly example_values: readonly string[] | null
+}
+
+export interface PaginatedPropertyDefinitionListApi {
+    count: number
+    /** @nullable */
+    next?: string | null
+    /** @nullable */
+    previous?: string | null
+    results: PropertyDefinitionApi[]
+}
+
+/**
+ * Serializer mixin that handles tags for objects.
+ */
 export interface PatchedPropertyDefinitionApi {
     readonly id?: string
     /** @maxLength 400 */
     name?: string
     is_numerical?: boolean
     property_type?: PropertyTypeEnumApi | BlankEnumApi | null
-    tags?: unknown[]
-    readonly is_seen_on_filtered_events?: string
+    /** Tags on the property. */
+    tags?: string[]
+    /**
+     * Whether the property was seen on the events in the `event_names` query param. Null when none were sent.
+     * @nullable
+     */
+    readonly is_seen_on_filtered_events?: boolean | null
     /** Provenance for a person property populated from a data warehouse source (source/table/column/last synced), or null. Read-only. */
     readonly warehouse_origin?: unknown
     /** Kind of property: an event, person, group or session property. */

@@ -1,6 +1,6 @@
 # Hoggium `exec` covers
 
-business-knowledge-documents|dashboard|docs-search|execute-sql|feature-flag|project|query
+business-knowledge-documents|dashboard|execute-sql|feature-flag|project|query
 
 # Tools
 

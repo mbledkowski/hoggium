@@ -534,7 +534,6 @@ To test a product skill locally with Claude Code, sync it to `.agents/skills/`:
 hogli sync:skill -- --name querying-posthog-data
 
 # The skill is now available at .agents/skills/querying-posthog-data/
-# Claude Code picks it up via the .claude/skills -> .agents/skills symlink
 
 # When done testing, remove the synced copy
 hogli unsync:skill -- --name querying-posthog-data

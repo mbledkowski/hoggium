@@ -29,8 +29,8 @@ from . import model, oauth
 logger = structlog.get_logger(__name__)
 
 
-# Keep in sync with SECRET_NAMES in services/stripe-app/src/posthog/auth.ts; the app reads
-# these by name and a mismatch reads as "not connected" rather than as an error.
+# The Stripe app reads these by name and a mismatch reads as "not connected"
+# rather than as an error.
 STRIPE_POSTHOG_SECRET_NAMES = (
     "posthog_region",
     "posthog_access_token",
@@ -165,7 +165,7 @@ def _delete_provisioned_personal_api_keys(applications: list[OAuthApplication], 
 class StripeIntegration:
     integration: model.Integration
 
-    # Every endpoint services/stripe-app/src/posthog/client.ts calls, and nothing else.
+    # Every endpoint the Stripe app calls, and nothing else.
     # This token is readable by every member of the customer's Stripe account, so anything
     # granted here is granted to all of them. Read-only by design; do not add a write scope.
     SCOPES: str = " ".join(

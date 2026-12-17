@@ -50,21 +50,18 @@ DeclaredCredentialType = Literal[
     "service_jwt",
     "internal_api_secret",
     "scim",
-    "vercel",
-    "partner",
     "sharing_access_token",
     "sharing_password",
     "widget_token",
-    "billing_service",
     "gateway_agent",
     "export_renderer",
     "webhook",
     "cross_region_signature",
 ]
-# `log_activity` writes `unattributed` for a row in a request where no authentication class recorded
-# a credential, so no class may declare it. `team_secret_token` is retired (#63111): nothing records
-# it anymore, but stored rows still carry it, so the API schema must keep declaring the value.
-CredentialType = Literal[DeclaredCredentialType, "unattributed", "team_secret_token"]
+# The API still reads stored rows with retired credential types. Authentication classes may not emit them.
+CredentialType = Literal[
+    DeclaredCredentialType, "unattributed", "team_secret_token", "vercel", "partner", "billing_service"
+]
 CREDENTIAL_TYPE_CHOICES: tuple[CredentialType, ...] = get_args(CredentialType)
 # The credential types whose `credential_id` customers can read. Each id names a login session or a
 # key that the customer can look up and revoke through the Hoggium API. Never add `service_jwt`: its

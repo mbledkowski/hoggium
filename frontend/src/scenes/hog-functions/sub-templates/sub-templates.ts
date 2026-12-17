@@ -1951,10 +1951,6 @@ const CONTEXT_EVENTS: [HogFunctionConfigurationContextId, string[]][] = [
     ['health-alerts', ['$health_check_issue_firing', '$health_check_issue_resolved']],
     ['batch-export-alerts', ['$batch_export_run_failed']],
     [
-        'billing-alerts',
-        ['$billing_alert_firing', '$billing_alert_resolved', '$billing_alert_errored', '$billing_alert_auto_disabled'],
-    ],
-    [
         'replay-vision-alerts',
         [
             '$replay_vision_alert_firing',

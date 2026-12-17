@@ -79,7 +79,7 @@ export function ProductSetupPopover({
 
     const { isProductSelectionLocked } = useValues(globalSetupLogic)
     const { currentTeam } = useValues(teamLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const savedOnboardingTasks = currentTeam?.onboarding_tasks ?? {}
 
     const config = getProductSetupConfig(selectedProduct)
@@ -317,7 +317,7 @@ export function ProductSetupPopover({
                                                 onHover={handleTaskHover}
                                             />
                                         )}
-                                        {!aiChatBackendAvailable && (
+                                        {aiChatRenderable && !aiChatBackendAvailable && (
                                             <div className="px-3 py-1.5">
                                                 <LemonButton
                                                     type="tertiary"

@@ -191,14 +191,6 @@ export const getEventDefinitionsStopIngestingCreateUrl = (projectId: string, id:
     return `/api/projects/${projectId}/event_definitions/${id}/stop_ingesting/`
 }
 
-/**
- * Drop new events with this name at ingestion, then hide the definition and schedule its delete.
- *
- * Adds an exact event name condition to the live event filter of each environment in the
- * project, because the definition is shared by all of them. This never makes a team's own
- * filter conditions live: if a filter is in dry run or turned off, or can't take one more
- * condition, the request fails and nothing changes. Dropped events can't be recovered.
- */
 export const eventDefinitionsStopIngestingCreate = async (
     projectId: string,
     id: string,
@@ -214,15 +206,6 @@ export const getEventDefinitionsBulkUpdateHiddenCreateUrl = (projectId: string) 
     return `/api/projects/${projectId}/event_definitions/bulk_update_hidden/`
 }
 
-/**
- * Hide or unhide multiple event definitions in one request.
- *
- * Mirrors ``bulk_update_verified``: ``hidden`` lives in the definition's metadata, so this
- * requires an enterprise license, scopes by project, skips events already in the target state,
- * and logs a "changed" activity per event.
- * Mirrors the single-object semantics: hiding unverifies the event (an event cannot be both
- * hidden and verified); unhiding cancels a scheduled delete.
- */
 export const eventDefinitionsBulkUpdateHiddenCreate = async (
     projectId: string,
     eventDefinitionBulkUpdateHiddenRequestApi: EventDefinitionBulkUpdateHiddenRequestApi,
@@ -270,20 +253,6 @@ export const getEventDefinitionsBulkUpdateVerifiedCreateUrl = (projectId: string
     return `/api/projects/${projectId}/event_definitions/bulk_update_verified/`
 }
 
-/**
- * Mark multiple event definitions as verified or unverified in one request.
- *
- * In the same vein as ``bulk_update_tags``, but ``verified`` lives in the definition's metadata
- * rather than on the base row, so this action:
- * - requires an enterprise license;
- * - scopes by project (``team__project_id``) and relies on project membership — the same
- *   boundary the single-object update path uses — rather than object-level RBAC;
- * - mirrors the single-object semantics: verifying stamps ``verified_by``/``verified_at`` and
- *   unhides the event (an event cannot be both hidden and verified); unverifying clears them;
- * - logs a "changed" activity per event so the History tab matches the single-object path.
- *
- * Events already in the target state are skipped (not re-written, not logged).
- */
 export const eventDefinitionsBulkUpdateVerifiedCreate = async (
     projectId: string,
     eventDefinitionBulkUpdateVerifiedRequestApi: EventDefinitionBulkUpdateVerifiedRequestApi,

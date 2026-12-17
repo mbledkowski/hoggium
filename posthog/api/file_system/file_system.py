@@ -5,8 +5,7 @@ import logging
 import builtins
 from collections.abc import Iterable
 from datetime import timedelta
-from functools import cached_property
-from typing import Any, Optional, cast
+from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 from django.apps import apps
@@ -41,7 +40,6 @@ from posthog.api.file_system.access_levels import (
     FileSystemAccessLevelSerializerMixin,
     _coerce_refs_for_lookup,
     canonical_file_system_ref,
-    denied_short_id_refs,
     entries_missing_access_level,
     file_system_ref_alternate_spellings,
 )
@@ -91,7 +89,6 @@ from posthog.permissions import (
     scopes_missing_after_legacy_fallback,
 )
 from posthog.scopes.catalog import API_SCOPE_OBJECTS, APIScopeObject
-from posthog.settings import EE_AVAILABLE
 from posthog.utils import str_to_bool
 
 from products.access_control.backend.facade import api as access_control_api
@@ -604,38 +601,6 @@ class FileSystemViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
         folder = FileSystemHomeFolder.ensure_for_user(team=self.team, user=cast(User, request.user))
         return Response({"id": str(folder.id) if folder else None, "path": folder.path if folder else None})
 
-    @cached_property
-    def _denied_short_id_refs(self) -> dict[tuple[str, int], builtins.list[str]]:
-        if not self.user_access_control:
-            return {}
-        return denied_short_id_refs(self.user_access_control, self.team.project_id)
-
-    @cached_property
-    def _accessible_team_ids(self) -> Optional[set[int]]:
-        """Environments in this project the user may see, or None when nothing needs filtering.
-
-        The tree deliberately spans every environment in the project, but project-level access is
-        configured per environment and a user can be denied one outright. Resource and object
-        rules don't express that: an environment with no rules of its own falls back to the
-        resource default, so a denied environment's rows would otherwise list and resolve as
-        editable. Mirrors the carve-outs in `filter_and_annotate_file_system_queryset`, which
-        already lets staff and org admins past every other check here.
-        """
-        user_access_control = self.user_access_control
-        if not user_access_control:
-            return None
-        if self.request.user.is_staff or user_access_control.is_organization_admin:
-            return None
-        if not EE_AVAILABLE or not user_access_control.access_controls_supported:
-            return None
-
-        team_ids = Team.objects.filter(project_id=self.team.project_id).values_list("id", flat=True)
-        return {
-            team_id
-            for team_id, team_access in user_access_control.for_team_ids(team_ids).items()
-            if team_access.has_project_access
-        }
-
     def _filter_by_product_visibility(self, queryset: QuerySet) -> QuerySet:
         """Drop rows whose product hides the object from this person, beyond project RBAC.
 
@@ -649,12 +614,7 @@ class FileSystemViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
         queryset = self._filter_by_product_visibility(queryset)
         if not self.user_access_control:
             return queryset
-        accessible_team_ids = self._accessible_team_ids
-        if accessible_team_ids is not None:
-            queryset = queryset.filter(team_id__in=accessible_team_ids)
-        return self.user_access_control.filter_and_annotate_file_system_queryset(
-            queryset, extra_denied_refs=self._denied_short_id_refs
-        )
+        return self.user_access_control.filter_and_annotate_file_system_queryset(queryset)
 
     def _lock_file_rows(self, rows: Q, *, without_meta: bool = False) -> builtins.list[FileSystem]:
         """The only row lock a file system write takes on file rows, so every write locks in one order.

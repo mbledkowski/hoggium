@@ -3,6 +3,7 @@ import { useActions, useValues } from 'kea'
 import { ComponentProps } from 'react'
 
 import {
+    IconCake,
     IconDatabase,
     IconGear,
     IconLeave,
@@ -15,12 +16,14 @@ import {
 } from '@posthog/icons'
 
 import { navSwitchLogic } from 'lib/components/NavSwitch/navSwitchLogic'
+import { FEATURE_FLAGS } from 'lib/constants'
 import { IconBurst } from 'lib/lemon-ui/icons'
 import { Link } from 'lib/lemon-ui/Link/Link'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture/ProfilePicture'
 import { ScrollableShadows } from 'lib/lemon-ui/ScrollableShadows/ScrollableShadows'
 import { UploadedLogo } from 'lib/lemon-ui/UploadedLogo/UploadedLogo'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { inviteLogic } from 'lib/logic/inviteLogic'
 import { preflightLogic } from 'lib/logic/preflightLogic'
 import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
@@ -38,6 +41,7 @@ import { userLogic } from 'scenes/userLogic'
 
 import { globalModalsLogic } from '~/layout/globalModalsLogic'
 import { NewEventsTableControls } from '~/layout/navigation/NewEventsTableControls'
+import { getTreeItemsGames } from '~/products'
 import { AvailableFeature } from '~/types'
 
 import { RenderKeybind } from '../Shortcuts/RenderKeybind'
@@ -68,7 +72,8 @@ export function NewAccountMenu({
     sideOffset = 4,
 }: AccountMenuProps): JSX.Element {
     const { user } = useValues(userLogic)
-    const { isCloudOrDev, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { isCloudOrDev, proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
+    const { featureFlags } = useValues(featureFlagLogic)
     const { showInviteModal } = useActions(inviteLogic)
     const { reportInviteMembersButtonClicked } = useActions(eventUsageLogic)
     const { logout } = useActions(userLogic)
@@ -342,7 +347,7 @@ export function NewAccountMenu({
                                     </Menu.Portal>
                                 </Menu.SubmenuRoot>
 
-                                {isCloudOrDev && billingEntryUrl ? (
+                                {isCloudOrDev && proprietaryFeaturesRenderable && billingEntryUrl ? (
                                     <Menu.Item
                                         render={(props) =>
                                             proprietaryFeaturesDisabledReason ? (
@@ -477,6 +482,40 @@ export function NewAccountMenu({
                                     </>
                                 )}
                                 <NewEventsTableControls />
+
+                                {featureFlags[FEATURE_FLAGS.GAME_CENTER] && (
+                                    <Menu.SubmenuRoot>
+                                        <Menu.SubmenuTrigger
+                                            render={
+                                                <ButtonPrimitive menuItem>
+                                                    <IconCake />
+                                                    Game center
+                                                    <MenuOpenIndicator intent="sub" className="ml-auto" />
+                                                </ButtonPrimitive>
+                                            }
+                                        />
+                                        <Menu.Portal>
+                                            <Menu.Positioner className="z-[var(--z-popover)]">
+                                                <Menu.Popup className="primitive-menu-content">
+                                                    {getTreeItemsGames().map((game) => (
+                                                        <Menu.Item
+                                                            key={game.path}
+                                                            render={(props) => (
+                                                                <Link
+                                                                    {...props}
+                                                                    to={game.href}
+                                                                    buttonProps={{ menuItem: true }}
+                                                                >
+                                                                    {game.path}
+                                                                </Link>
+                                                            )}
+                                                        />
+                                                    ))}
+                                                </Menu.Popup>
+                                            </Menu.Positioner>
+                                        </Menu.Portal>
+                                    </Menu.SubmenuRoot>
+                                )}
 
                                 {switchAvailable && (
                                     <Menu.Item

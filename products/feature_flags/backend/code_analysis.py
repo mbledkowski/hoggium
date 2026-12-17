@@ -336,12 +336,7 @@ def start_code_analysis(
 
 
 def _ai_credits_exhausted(flag: FeatureFlag) -> bool:
-    # Deferred because ee is optional, and a self-hosted build without it has no AI credits to check.
-    try:
-        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
-    except ImportError:
-        return False
-    return is_team_limited(flag.team.api_token, QuotaResource.AI_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
+    return False
 
 
 def latest_run_for_task(task_id: UUID, team_id: int) -> TaskRunDTO | None:

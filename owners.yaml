@@ -69,8 +69,9 @@ rules:
           - '.prettierrc'
           - '.test_quarantine.json'
           - hogli.yaml
-          - CLAUDE.md
           - AGENTS.md
+          - llms.txt
+          - .agentignore
           - '/.coderabbit.yaml'
           - '/.greptile/'
       owners: team-devex
@@ -98,8 +99,6 @@ rules:
       owners: team-dashboards-and-charts
     - match: ['/.claude/', '/.depot/']
       owners: team-devex
-    - match: '/.claude/agents/ingestion/'
-      owners: team-ingestion
     - match:
           - '/.github/scripts/check-posthog-cli-frozen.py'
           - '/.github/scripts/test_check_posthog_cli_frozen.py'
@@ -140,7 +139,6 @@ rules:
           - '/posthog/api/__init__.py'
           - '/posthog/api/rest_router.py'
           - '/posthog/api/routing.py'
-          - '/posthog/ee_urls.py'
           - '/posthog/frontend_views.py'
           - '/posthog/github/'
           - '/posthog/ingress/'
@@ -225,8 +223,6 @@ rules:
       owners: team-devex
     - match: '/products/stamphog/packages/pr-approval-agent/'
       owners: team-devex
-    - match: '/tools/query-performance-ai/'
-      owners: team-analytics-platform
     # A new root file or folder, product, provider, domain, or top-level package shapes
     # the monorepo layout. The rule names who owns that decision and claims none of the
     # files inside. '/*' matches only entries directly in the root, because '*' does not
@@ -288,7 +284,6 @@ rules:
           - '/common/esbuilder/*.test.*'
           - '/frontend/src/mocks/*.test.*'
           - '/frontend/src/test/*.test.*'
-          - '/tools/hogbox-preview/tests/test_*.py'
           - '/tools/test_*.py'
           - '/tools/workflow-plan/tests/*.test.*'
       owners: team-devex

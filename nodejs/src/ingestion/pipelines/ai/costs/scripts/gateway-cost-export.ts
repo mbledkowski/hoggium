@@ -3,7 +3,6 @@ import type { CostProvenance, ModelCost, ModelCostRow } from '~/ingestion/pipeli
 
 /** The update-ai-costs workflow sets this env var, so rename both together. */
 export const COST_EXPORT_BASE_URL_ENV = 'AI_GATEWAY_COST_EXPORT_BASE_URL'
-export const DEFAULT_COST_EXPORT_BASE_URL = 'https://ai-gateway.us.posthog.com'
 export const COST_EXPORT_PATH = '/v1/catalog/costs'
 const EXPORT_REQUEST_TIMEOUT_MS = 30_000
 
@@ -53,7 +52,10 @@ const PROVENANCES: readonly CostProvenance[] = ['feed', 'curated', 'manual']
 export type ExportFetcher = (url: string, init: { signal: AbortSignal; redirect: 'error' }) => Promise<Response>
 
 export const costExportUrl = (): string => {
-    const base = process.env[COST_EXPORT_BASE_URL_ENV] || DEFAULT_COST_EXPORT_BASE_URL
+    const base = process.env[COST_EXPORT_BASE_URL_ENV]
+    if (!base) {
+        throw new Error(`${COST_EXPORT_BASE_URL_ENV} must be set`)
+    }
     return `${base.replace(/\/+$/, '')}${COST_EXPORT_PATH}`
 }
 

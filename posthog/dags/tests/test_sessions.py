@@ -74,7 +74,7 @@ def _patch_experimental_backfill_deps(redis_get_return=None):
         patch("posthog.dags.sessions.sync_execute") as mock_sync_execute,
         patch("posthog.dags.sessions.wait_for_parts_to_merge"),
         patch("posthog.dags.sessions.get_git_commit_short", return_value="abc123"),
-        patch("posthog.dags.sessions.metabase_debug_query_url", return_value=None),
+        patch("posthog.dags.sessions.debug_query_url", return_value=None),
         patch("posthog.dags.sessions.get_redis_client", return_value=mock_redis),
     ):
         mock_get_http_client.return_value.__enter__ = MagicMock(return_value=mock_client)

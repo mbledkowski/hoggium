@@ -33,7 +33,6 @@ def fake_judge_model(*, is_anomaly: bool, rationale: str, kind: AnomalyKind = "n
 
     with (
         patch("products.alerts.backend.judge.prompt.render_series_chart", return_value=None),
-        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=False),
         patch.dict(LLM_DETECTOR_MODELS, {LLM_DETECTOR_DEFAULT_MODEL.value: ask}),
     ):
         yield requests

@@ -8,11 +8,11 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { humanFriendlyDuration } from 'lib/utils/durations'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { SceneExport } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
@@ -29,7 +29,7 @@ export const HealthScene = (): JSX.Element => {
     const { openSupportForm } = useActions(supportLogic)
 
     const { featureFlags } = useValues(featureFlagLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const askAiEnabled = !!featureFlags[FEATURE_FLAGS.HEALTH_ASK_AI]
@@ -70,7 +70,7 @@ export const HealthScene = (): JSX.Element => {
                                 Alerts
                             </LemonButton>
 
-                            {askAiEnabled && (
+                            {askAiEnabled && aiChatRenderable && (
                                 <LemonMenu
                                     items={HEALTH_OVERVIEW_QUESTIONS.map((question) => ({
                                         label: question,

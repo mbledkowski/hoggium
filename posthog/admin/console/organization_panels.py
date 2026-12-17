@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 from django import forms
 from django.contrib import messages
 from django.db.models import Model
@@ -8,10 +6,9 @@ from django.http import HttpRequest, HttpResponse
 import structlog
 
 from posthog.admin.console.organization_tools import DeactivationReasonForm, deactivate_organizations
-from posthog.admin.console.panels import MAX_FACTS_PER_PANEL, Fact, Operation, Owner, Panel, Tone
+from posthog.admin.console.panels import Fact, Operation, Owner, Panel, Tone
 from posthog.admin.console.registry import console
 from posthog.models.organization import Organization
-from posthog.settings import EE_AVAILABLE
 
 logger = structlog.get_logger(__name__)
 
@@ -70,103 +67,3 @@ class OrganizationOverviewPanel(Panel):
                 undo_hint="To undo, reactivate the organization on its Django admin page.",
             )
         ]
-
-
-# The Billing panel reads and changes the enterprise quota limiter and talks to the billing service, which only ee/
-# ships, so a non-EE install registers neither the panel nor the old Django admin paths that lead to it. BILLING
-# stays outside, because the usage report tool is FOSS and owns it.
-if EE_AVAILABLE:
-    from ee.billing.quota_limiting import QuotaResource
-
-    class QuotaLimits:
-        """Which products are quota limited right now, read from the limiter cache that ingestion checks."""
-
-        @staticmethod
-        def limited(organization: Organization) -> dict[QuotaResource, int | None]:
-            limited: dict[QuotaResource, int | None] = {}
-            for resource_value, info in organization.get_limited_products().items():
-                if info["is_limited_in_redis"]:
-                    limited[QuotaResource(resource_value)] = info["redis_quota_limited_until"]
-            return limited
-
-    _RESOURCE_CHOICES = [(resource.value, resource.value) for resource in QuotaResource]
-
-    class LimitProductForm(forms.Form):
-        resource = forms.ChoiceField(label="Product", choices=_RESOURCE_CHOICES)
-        reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), help_text="Goes into the audit log.")
-
-    class UnlimitProductForm(forms.Form):
-        resource = forms.ChoiceField(label="Product", choices=_RESOURCE_CHOICES)
-
-    def limit_product(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
-        assert isinstance(obj, Organization) and form is not None
-        resource = QuotaResource(form.cleaned_data["resource"])
-        try:
-            obj.limit_product_until_end_of_billing_cycle(resource)
-        except RuntimeError as error:
-            messages.error(request, f"Could not limit {resource.value}: {error}.")
-            return HttpResponse(status=400)
-        messages.success(request, f"Limited {resource.value} for '{obj.name}' until the end of the billing period.")
-        return None
-
-    def unlimit_product(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
-        assert isinstance(obj, Organization) and form is not None
-        resource = QuotaResource(form.cleaned_data["resource"])
-        obj.unlimit_product(resource)
-        messages.success(request, f"Removed the {resource.value} limit for '{obj.name}'.")
-        return None
-
-    @console.register_panel
-    class BillingPanel(Panel):
-        record = "organization"
-        key = "billing"
-        title = "Billing"
-        owner = BILLING
-        order = 30
-
-        def facts(self, obj: Model) -> list[Fact]:
-            assert isinstance(obj, Organization)
-            limited = QuotaLimits.limited(obj)
-            if not limited:
-                return [Fact(label="Limited products", value="None", tone=Tone.SUCCESS)]
-            ordered = sorted(limited.items(), key=lambda item: item[0].value)
-            # Past the panel's fact limit, the last fact counts the rest, so a long list never looks complete when it is not.
-            shown = ordered if len(ordered) <= MAX_FACTS_PER_PANEL else ordered[: MAX_FACTS_PER_PANEL - 1]
-            facts = []
-            for resource, until in shown:
-                when = datetime.fromtimestamp(until, tz=UTC).strftime("%b %-d, %Y") if until else "no end date"
-                facts.append(Fact(label=resource.value, value=f"Limited until {when}", tone=Tone.WARNING))
-            if len(shown) < len(ordered):
-                facts.append(
-                    Fact(
-                        label="More limits",
-                        value=f"{len(ordered) - len(shown)} more products are limited. The raw record in Django admin lists every one.",
-                        tone=Tone.WARNING,
-                    )
-                )
-            return facts
-
-        def operations(self, obj: Model) -> list[Operation]:
-            return [
-                Operation(
-                    key="limit",
-                    label="Limit a product",
-                    handler=limit_product,
-                    danger=True,
-                    description="Drops the product's new data for every project in the organization until the billing period ends.",
-                    form_class=LimitProductForm,
-                    undo_hint="To undo, use Remove a limit in the Billing panel.",
-                ),
-                Operation(
-                    key="unlimit",
-                    label="Remove a limit",
-                    handler=unlimit_product,
-                    description="Lets the product's data in again for every project in the organization.",
-                    form_class=UnlimitProductForm,
-                ),
-            ]
-
-    for old in ("limit-product", "unlimit-product"):
-        console.register_moved_action(
-            old_path=f"admin/posthog/organization/<uuid:pk>/{old}/", record="organization", target="#panel-billing"
-        )

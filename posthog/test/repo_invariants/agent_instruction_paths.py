@@ -15,8 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 BASELINE = Path(__file__).with_name("agent_instruction_paths_baseline.txt")
 REGENERATE = "python posthog/test/repo_invariants/agent_instruction_paths.py --write-baseline"
 
-INSTRUCTION_FILE_NAMES = frozenset({"AGENTS.md", "CLAUDE.md"})
-INSTRUCTION_DIRS = frozenset({".agents", ".claude"})
+INSTRUCTION_FILE_NAMES = frozenset({"AGENTS.md"})
+INSTRUCTION_DIRS = frozenset({".agents"})
 
 CODE_SPAN = re.compile(r"`([^`\s]+)`")
 LINK_TARGET = re.compile(r"\]\(([^)\s]+)\)")
@@ -88,7 +88,7 @@ def scan() -> set[str]:
     found: set[str] = set()
     for doc in filter(_is_instruction_file, tracked):
         file = REPO_ROOT / doc
-        # Each symlinked CLAUDE.md shares its text with an AGENTS.md, and git still lists a deleted but unstaged file.
+        # Git still lists a deleted but unstaged file, and a symlink shares its target's text.
         if file.is_symlink() or not file.exists():
             continue
         text = file.read_text(errors="ignore")

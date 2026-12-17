@@ -235,10 +235,9 @@ class TestFeatureFlagCodeAnalysis(APIBaseTest):
 
     @parameterized.expand(
         [
-            ("ai_not_approved", False, False, ("acme/web",), False, status.HTTP_403_FORBIDDEN),
-            ("ai_credits_exhausted", True, True, ("acme/web",), False, status.HTTP_402_PAYMENT_REQUIRED),
-            ("no_repository", True, False, ("acme/web", "acme/api"), False, status.HTTP_400_BAD_REQUEST),
-            ("already_running", True, False, ("acme/web",), True, status.HTTP_409_CONFLICT),
+            ("ai_not_approved", False, ("acme/web",), False, status.HTTP_403_FORBIDDEN),
+            ("no_repository", True, ("acme/web", "acme/api"), False, status.HTTP_400_BAD_REQUEST),
+            ("already_running", True, ("acme/web",), True, status.HTTP_409_CONFLICT),
         ]
     )
     @patch(LATEST_RUN)
@@ -247,7 +246,6 @@ class TestFeatureFlagCodeAnalysis(APIBaseTest):
         self,
         _name: str,
         ai_approved: bool,
-        credits_exhausted: bool,
         repositories: tuple[str, ...],
         running: bool,
         expected_status: int,
@@ -263,10 +261,7 @@ class TestFeatureFlagCodeAnalysis(APIBaseTest):
             }
         else:
             mock_latest.return_value = {}
-        with (
-            patch(GITHUB, return_value=_github(*repositories)),
-            patch("ee.billing.quota_limiting.is_team_limited", return_value=credits_exhausted),
-        ):
+        with patch(GITHUB, return_value=_github(*repositories)):
             response = self.client.post(f"{self.base_url}/analyze_code/", {}, format="json")
 
         self.assertEqual(response.status_code, expected_status, response.content)

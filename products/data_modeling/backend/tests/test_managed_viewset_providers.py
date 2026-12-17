@@ -47,8 +47,8 @@ SCHEDULE_MATERIALIZATION = (
     "products.data_modeling.backend.models.datawarehouse_saved_query.DataWarehouseSavedQuery.schedule_materialization"
 )
 # A vehicle kind for these tests — the CharField needs a real enum member, but the tests are
-# about the provider mechanism, not about anything specific to engineering analytics.
-KIND = DataWarehouseManagedViewSetKind.ENGINEERING_ANALYTICS
+# about the provider mechanism, not about a specific product.
+KIND = DataWarehouseManagedViewSetKind.REVENUE_ANALYTICS
 
 GET_V2_DAG_IDS = "products.data_modeling.backend.schedule.get_v2_scheduled_dag_ids"
 RECONCILE = "products.data_modeling.backend.logic.schedule_reconcile"

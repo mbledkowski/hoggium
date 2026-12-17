@@ -36,8 +36,6 @@ from products.feature_flags.backend.facade.enums import FlagEvaluationsMode
 from products.feature_flags.backend.models.organization_feature_flags_config import OrganizationFeatureFlagsConfig
 from products.product_analytics.backend.facade.models import Insight
 
-from ee.api.test.base import APILicensedTest
-
 
 class TestActionApi(ClickhouseTestMixin, APIBaseTest, QueryMatchingTest):
     @patch(WAREHOUSE_ACCESS_CONTROL_FLAG, return_value=True)
@@ -1070,7 +1068,7 @@ class TestActionApi(ClickhouseTestMixin, APIBaseTest, QueryMatchingTest):
         assert action_result["reference_count"] == 4
 
 
-class TestActionBulkUpdateTags(APILicensedTest):
+class TestActionBulkUpdateTags(APIBaseTest):
     def setUp(self):
         super().setUp()
         self.organization.available_product_features = [

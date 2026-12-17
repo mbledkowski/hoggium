@@ -286,7 +286,7 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-analytics-processor
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
+        image: hoggium-local/node:${HOGGIUM_NODE_TAG:-local}
         ports:
             - '6739:6738'
         environment:
@@ -319,7 +319,7 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-heatmaps-processor
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
+        image: hoggium-local/node:${HOGGIUM_NODE_TAG:-local}
         environment:
             DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_DB_NAME:-posthog}
             PERSONS_DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_PERSONS_DB_NAME:-posthog}
@@ -339,7 +339,7 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-clientwarnings-processor
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
+        image: hoggium-local/node:${HOGGIUM_NODE_TAG:-local}
         environment:
             DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_DB_NAME:-posthog}
             PERSONS_DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_PERSONS_DB_NAME:-posthog}
@@ -419,7 +419,7 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-ai
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
+        image: hoggium-local/node:${HOGGIUM_NODE_TAG:-local}
         environment:
             DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_DB_NAME:-posthog}
             PERSONS_DATABASE_URL: postgres://posthog:posthog@db:5432/${POSTHOG_PERSONS_DB_NAME:-posthog}

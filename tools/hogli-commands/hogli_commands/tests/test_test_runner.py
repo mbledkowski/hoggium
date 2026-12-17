@@ -16,6 +16,7 @@ from hogli.manifest import REPO_ROOT
 from hogli_commands.test_runner import (
     _batch_find_rs_cfg_test,
     _detect_all,
+    _find_nearest,
     _find_test_files_for_source,
     _get_changed_files,
     _hint_scoped_run,
@@ -31,6 +32,14 @@ from hogli_commands.test_runner import (
 from parameterized import parameterized
 
 runner = CliRunner()
+
+
+def _fake_uv_lock(file_path: str, target_filename: str) -> Path | None:
+    # No nested uv project remains in the repo, so simulate one for the
+    # detection tests; every other lookup goes to the real filesystem.
+    if target_filename == "uv.lock" and "services/example" in str(file_path):
+        return REPO_ROOT / "services" / "example" / "uv.lock"
+    return _find_nearest(file_path, target_filename)
 
 
 class TestDetectTestType:
@@ -60,17 +69,18 @@ class TestDetectTestType:
 
     @parameterized.expand(
         [
-            ("services/stripe-mock/tests/test_endpoints.py", "services/stripe-mock", "tests/test_endpoints.py"),
+            ("services/example/tests/test_endpoints.py", "services/example", "tests/test_endpoints.py"),
             (
-                "services/stripe-mock/tests/test_endpoints.py::test_x",
-                "services/stripe-mock",
+                "services/example/tests/test_endpoints.py::test_x",
+                "services/example",
                 "tests/test_endpoints.py::test_x",
             ),
-            ("services/stripe-mock/tests", "services/stripe-mock", "tests"),
+            ("services/example/tests", "services/example", "tests"),
         ]
     )
     def test_standalone_uv_project_runs_in_its_own_environment(self, path: str, project: str, target: str) -> None:
-        config = detect_test_type(path)
+        with patch("hogli_commands.test_runner._find_nearest", side_effect=_fake_uv_lock):
+            config = detect_test_type(path)
         assert config.command == [
             "uv",
             "run",
@@ -317,7 +327,7 @@ class TestDetectTestType:
     @parameterized.expand(
         [
             ("posthog/api/test", "python", ["pytest", "-s", "posthog/api/test"]),
-            ("ee/hogai", "python", ["pytest", "-s", "ee/hogai"]),
+            ("posthog/temporal", "python", ["pytest", "-s", "posthog/temporal"]),
             (
                 "tools/hogli-commands/hogli_commands/tests",
                 "python",
@@ -603,16 +613,17 @@ class TestRunChanged:
 class TestRunGrouped:
     @patch("hogli_commands.test_runner._run")
     def test_mixed_python_and_jest(self, mock_run) -> None:
-        detected = _detect_all(
-            [
-                "posthog/api/test/test_user.py",
-                "frontend/src/scenes/dashboard/Dashboard.test.tsx",
-                "services/stripe-mock/tests/test_endpoints.py",
-                "services/stripe-mock/tests/test_pagination.py",
-                "hog/src/core/paths.test.ts",
-                "hog/release/release.test.ts",
-            ]
-        )
+        with patch("hogli_commands.test_runner._find_nearest", side_effect=_fake_uv_lock):
+            detected = _detect_all(
+                [
+                    "posthog/api/test/test_user.py",
+                    "frontend/src/scenes/dashboard/Dashboard.test.tsx",
+                    "services/example/tests/test_endpoints.py",
+                    "services/example/tests/test_pagination.py",
+                    "hog/src/core/paths.test.ts",
+                    "hog/release/release.test.ts",
+                ]
+            )
         _run_grouped(detected, [])
         assert mock_run.call_count == 4
         runs = [(call[0][0], call[1].get("cwd")) for call in mock_run.call_args_list]
@@ -623,7 +634,7 @@ class TestRunGrouped:
         assert python_cmd[-1] == "posthog/api/test/test_user.py"
         assert "frontend/src/scenes/dashboard/Dashboard.test.tsx" in jest_cmd
         assert uv_cmd[-2:] == ["tests/test_endpoints.py", "tests/test_pagination.py"]
-        assert uv_cwd == REPO_ROOT / "services/stripe-mock"
+        assert uv_cwd == REPO_ROOT / "services/example"
         assert bun_cmd == [
             "pnpm",
             "--filter=hog",

@@ -65,7 +65,7 @@ Semantics worth knowing:
 
 ## Reference consumer
 
-The agentic provisioning rate limits (`ee/api/agentic_provisioning/ratelimits.py`) are the canonical consumer: per-partner budgets declared on handlers with `@rate_limited`, tier multipliers, refund-on-no-work in `handle_exception`, `RateLimit-*` headers from the decision, and Prometheus counters around every outcome. Read it before building a second rate-limit layer on top of the bucket.
+The alert firing signal limiter (`posthog/temporal/alerts/alert_firing_signal.py`) is a consumer that uses `consume` and `refund` with a `BucketUnavailable` fallback. Read it before building a second rate-limit layer on top of the bucket.
 
 ## Testing
 

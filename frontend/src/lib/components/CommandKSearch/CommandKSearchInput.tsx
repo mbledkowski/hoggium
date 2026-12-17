@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react'
 
 import { IconSearch, IconSparkles, IconX } from '@posthog/icons'
 
-import { AI_CHAT_UNAVAILABLE_REASON } from '~/layout/ai/aiShellLogic'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 
 import { keyIntent } from './commandKKeys'
@@ -28,6 +28,7 @@ export function CommandKSearchInput(): JSX.Element {
         aiChatBackendAvailable,
     } = useValues(commandKSearchLogic)
     const { todayRailEnabled } = useValues(todayShellLogic)
+    const { aiChatRenderable } = useValues(aiShellLogic)
     const { inputChanged, setCursor, applyKeyIntent, selectChip, clearQuery, askAi, closeCommand } =
         useActions(commandKSearchLogic)
     const inputRef = useRef<HTMLInputElement>(null)
@@ -181,7 +182,7 @@ export function CommandKSearchInput(): JSX.Element {
                             Press Tab to ask AI
                         </InputGroupButton>
                     )}
-                    {!aiChatBackendAvailable && !!text.trim() && (
+                    {aiChatRenderable && !aiChatBackendAvailable && !!text.trim() && (
                         <InputGroupButton size="sm" variant="secondary" disabled title={AI_CHAT_UNAVAILABLE_REASON}>
                             <IconSparkles />
                             Hoggium AI unavailable

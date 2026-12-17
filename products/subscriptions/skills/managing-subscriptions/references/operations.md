@@ -61,7 +61,6 @@ AI prompt reports use billable model calls.
 The planner can use more than one model call to select events, create queries, repair queries, and write the report.
 AI credits do not block creation.
 Hoggium checks the credit balance before report generation.
-Use `understanding-billing-usage` to investigate `ai_credits_used_in_period`.
 
 If the organization exhausts AI credits, Hoggium skips the prompt report.
 The subscription stays enabled.

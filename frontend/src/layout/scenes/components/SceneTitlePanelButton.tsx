@@ -44,13 +44,15 @@ export function SceneTitlePanelButton({
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { sidePanelOpen } = useValues(sidePanelStateLogic)
 
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const inactiveMaxToolProps: UseMaxToolOptions = { identifier: 'read_data', active: false }
-    const { openMax, definition } = useMaxTool(maxToolProps ? { ...maxToolProps, active: true } : inactiveMaxToolProps)
+    const { openMax, definition } = useMaxTool(
+        maxToolProps && aiChatRenderable ? { ...maxToolProps, active: true } : inactiveMaxToolProps
+    )
 
     const { featureFlags } = useValues(featureFlagLogic)
     const sceneMenuBarEnabled = !!featureFlags[FEATURE_FLAGS.SCENE_MENU_BAR]
     const { todayRailEnabled, phoneLayout } = useValues(todayShellLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     if (sidePanelOpen || (todayRailEnabled && phoneLayout)) {
         return null
@@ -58,7 +60,7 @@ export function SceneTitlePanelButton({
 
     return (
         <>
-            {!sceneMenuBarEnabled && !todayRailEnabled && (
+            {!sceneMenuBarEnabled && !todayRailEnabled && aiChatRenderable && (
                 <ButtonPrimitive
                     className={cn(buttonClassName, maxButtonLabel && 'w-auto px-2')}
                     disabled={!aiChatBackendAvailable}

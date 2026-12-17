@@ -25,7 +25,7 @@ PRs with no frontend or user-facing impact should explain why screenshots do not
 
 Capture the native app on the selected device, simulator, or emulator. Web previews can supplement the native screenshots.
 A recording may supplement the screenshot pairs to show an interaction.
-Before uploading screenshots, read the [repository PR guidance](../../AGENTS.md#pr-descriptions) for public asset requirements.
+Before uploading screenshots, read the [repository PR guidance](../../.agents/AGENTS.md#commits-and-pull-requests) for public asset requirements.
 Use demo or invented data.
 
 If either platform's screenshots are unavailable, state the missing coverage in the PR and arrange device testing before marking it ready for review.

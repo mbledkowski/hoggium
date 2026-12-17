@@ -1777,7 +1777,7 @@ class SignalsScoutCoordinatorWorkflow:
     of the tick. The window is bounded well under the tick and the schedule caps the workflow's
     execution at one tick interval, so `SKIP` still never collapses ticks; a coordinator is now
     alive for a meaningful fraction of every tick, though, so any later edit to this method needs
-    a `workflow.patched()` gate (see `.claude/rules/temporal-workflow-versioning.md`) — this
+    a `workflow.patched()` gate (see `posthog/temporal/AGENTS.md`, section "Workflow versioning") — this
     change itself is gated on `FetchEnabledRunsOutput.dispatch_smear_seconds` defaulting to 0.
 
     With `child_start_delay` on in the flag payload, the coordinator instead starts every child at

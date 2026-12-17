@@ -51,7 +51,6 @@ UNTRACKED_GROUPS_LABEL: Final = "Untracked groups"
 _SOURCE_LABELS: Final[dict[SourceKind, str]] = {
     SourceKind.LOGS: "Log",
     SourceKind.INSIGHT: "Insight",
-    SourceKind.BILLING: "Billing",
     SourceKind.WAREHOUSE_SOURCE: "Warehouse sync",
     SourceKind.WAREHOUSE_DESTINATION: "Warehouse destination",
     SourceKind.METRICS: "Metric",

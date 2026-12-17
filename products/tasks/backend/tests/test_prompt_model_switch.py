@@ -47,7 +47,6 @@ class TestWithPromptModelSwitch(SimpleTestCase):
             patch(f"{MODULE}.available_model_choices", return_value=CATALOGUE),
             patch(f"{MODULE}.prompt_model_switch_enabled", return_value=flag),
             patch(f"{MODULE}.get_model_access_error", return_value=None),
-            patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=False),
             patch("products.tasks.backend.logic.model_override.build_ai_gateway_openai_client") as build,
         ):
             build.return_value.with_options.return_value.chat.completions.create.return_value = completion

@@ -51,10 +51,6 @@ from posthog.temporal.mcp_analytics.intent_clustering.metrics import (
     MCPA_CLUSTERING_LATENCY_HISTOGRAM_METRICS,
     MCPAClusteringMetricsInterceptor,
 )
-from posthog.temporal.usage_report.metrics import (
-    USAGE_REPORTS_LATENCY_HISTOGRAM_BUCKETS,
-    USAGE_REPORTS_LATENCY_HISTOGRAM_METRICS,
-)
 
 logger = get_write_only_logger()
 
@@ -191,7 +187,6 @@ def histogram_buckets_for_queue(task_queue: str) -> dict[str, list[float]]:
                 itertools.repeat(EVAL_REPORTS_LATENCY_HISTOGRAM_BUCKETS),
             )
         )
-        | dict(zip(USAGE_REPORTS_LATENCY_HISTOGRAM_METRICS, itertools.repeat(USAGE_REPORTS_LATENCY_HISTOGRAM_BUCKETS)))
         | {"batch_exports_activity_attempt": [1.0, 5.0, 10.0, 100.0]}
     )
     return with_declared_histograms(task_queue, histogram_bucket_overrides)

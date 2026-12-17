@@ -7,7 +7,6 @@ from posthog.test.base import (
     ClickhouseTestMixin,
     _create_event,
     _create_person,
-    also_test_with_materialized_columns,
     flush_persons_and_events,
     snapshot_clickhouse_queries,
 )
@@ -433,7 +432,6 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
         self.assertIn("suggestions", result.model_dump())  # type: ignore
         mock_get_query_runner_or_none.assert_not_called()
 
-    @also_test_with_materialized_columns(["key"])
     @snapshot_clickhouse_queries
     def test_hogql_property_filter(self):
         with time_machine.travel("2020-01-10 12:00:00", tick=False):
@@ -498,7 +496,6 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
             response = self.client.post(f"/api/environments/{self.team.id}/query/", {"query": query.dict()}).json()
             self.assertEqual(len(response["results"]), 2)
 
-    @also_test_with_materialized_columns(event_properties=["key", "path"])
     @snapshot_clickhouse_queries
     def test_event_property_filter(self):
         with time_machine.travel("2020-01-10 12:00:00", tick=False):
@@ -572,7 +569,6 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
             response = self.client.post(f"/api/environments/{self.team.id}/query/", {"query": query.dict()}).json()
             self.assertEqual(len(response["results"]), 1)
 
-    @also_test_with_materialized_columns(event_properties=["key"], person_properties=["email"])
     @snapshot_clickhouse_queries
     def test_person_property_filter(self):
         with time_machine.travel("2020-01-10 12:00:00", tick=False):
@@ -684,7 +680,6 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
         response_post = self.client.post(f"/api/environments/{self.team.id}/query/", {"query": query})
         self.assertEqual(response_post.status_code, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    @also_test_with_materialized_columns(event_properties=["key", "path"])
     @snapshot_clickhouse_queries
     def test_property_filter_aggregations(self):
         with time_machine.travel("2020-01-10 12:00:00", tick=False):
@@ -841,7 +836,6 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
             response = self.client.post(f"/api/environments/{self.team.id}/query/", {"query": query.dict()}).json()
             self.assertEqual(len(response["results"]), 2)
 
-    @also_test_with_materialized_columns(event_properties=["key"])
     @snapshot_clickhouse_queries
     def test_full_hogql_query(self):
         with time_machine.travel("2020-01-10 12:00:00", tick=False):

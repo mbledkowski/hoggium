@@ -1,12 +1,6 @@
 # ruff: noqa: E402
 from rest_framework import decorators, exceptions
 
-from posthog.settings import EE_AVAILABLE
-
-if EE_AVAILABLE:
-    # Preload before the API imports to avoid cycles in the enterprise AI modules.
-    import posthog.temporal.ai  # noqa: F401
-
 # isort: split
 
 from posthog.api import (
@@ -139,12 +133,6 @@ projects_router.register(
 # Hoggium Desktop invites (not project-scoped)
 
 # Seats (proxied to billing service)
-
-# Quota limits (project-scoped — backs the enterprise LLM gateway's QuotaResolver)
-if EE_AVAILABLE:
-    from ee.api.quota_limits import QuotaLimitsViewSet
-
-    projects_router.register(r"quota_limits", QuotaLimitsViewSet, "project_quota_limits", ["team_id"])
 
 # Self-driving turns products ON (via the `products-enable` MCP tool) before enabling their
 # signal sources. Gated by the narrow `product_enablement` scope, never `project:write`.
@@ -454,37 +442,8 @@ projects_router.register(
 
 projects_router.register(r"sessions", SessionViewSet, "project_sessions", ["team_id"])
 
-if EE_AVAILABLE:
-    from ee.api.vercel import vercel_installation, vercel_product, vercel_proxy, vercel_resource
-    from ee.clickhouse.views.person import EnterprisePersonViewSet, LegacyEnterprisePersonViewSet
-
-    projects_router.register(r"persons", EnterprisePersonViewSet, "project_persons", ["team_id"])
-    router.register(r"person", LegacyEnterprisePersonViewSet, "persons")
-    vercel_installations_router = router.register(
-        r"vercel/v1/installations",
-        vercel_installation.VercelInstallationViewSet,
-        "vercel_installations",
-    )
-    vercel_installations_router.register(
-        r"resources",
-        vercel_resource.VercelResourceViewSet,
-        "vercel_installation_resources",
-        ["installation_id"],
-    )
-    router.register(
-        r"vercel/v1/products",
-        vercel_product.VercelProductViewSet,
-        "vercel_products",
-    )
-    router.register(
-        r"vercel/proxy",
-        vercel_proxy.VercelProxyViewSet,
-        "vercel_proxy",
-    )
-
-else:
-    projects_router.register(r"persons", PersonViewSet, "project_persons", ["team_id"])
-    router.register(r"person", LegacyPersonViewSet, "persons")
+projects_router.register(r"persons", PersonViewSet, "project_persons", ["team_id"])
+router.register(r"person", LegacyPersonViewSet, "persons")
 
 projects_router.register(
     r"quick_filters",

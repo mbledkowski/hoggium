@@ -249,10 +249,6 @@ class TestAttemptScopedRunUuid:
                 "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.pipeline.validate_incremental_sync",
             ),
             patch(
-                "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.pipeline.setup_row_tracking_with_billing_check",
-                new_callable=AsyncMock,
-            ),
-            patch(
                 "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.pipeline.handle_reset_or_full_refresh",
                 new_callable=AsyncMock,
             ) as mock_reset,
@@ -343,7 +339,6 @@ class TestTableRebuildAcrossAttempts:
         with ExitStack() as stack:
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "persist_primary_keys",
                 "handle_reset_or_full_refresh",
                 "handle_corrupted_delta_log",
@@ -394,7 +389,6 @@ class TestReplaceScopeHandOff:
         with ExitStack() as stack:
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "persist_primary_keys",
                 "handle_reset_or_full_refresh",
                 "handle_corrupted_delta_log",
@@ -525,7 +519,6 @@ class TestPreWriteMaintenanceBeforeAnAppendRestore:
         with ExitStack() as stack:
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "persist_primary_keys",
                 "handle_reset_or_full_refresh",
                 "handle_corrupted_delta_log",
@@ -937,7 +930,6 @@ class TestResetLoadWritesTheQueuedScheme:
             patch(f"{_PIPELINE}.reset_rows_synced_if_needed", new_callable=AsyncMock),
             patch(f"{_PIPELINE}.validate_incremental_sync"),
             patch(f"{_PIPELINE}.persist_primary_keys", new_callable=AsyncMock),
-            patch(f"{_PIPELINE}.setup_row_tracking_with_billing_check", new_callable=AsyncMock),
             patch(f"{_PIPELINE}.handle_reset_or_full_refresh", new_callable=AsyncMock) as mock_reset,
             patch(f"{_PIPELINE}.activity") as mock_activity,
         ):
@@ -1094,7 +1086,7 @@ class TestLaneFanOut:
                 AsyncMock(return_value=MagicMock(last_value=None, earliest_value=None)),
             ),
             patch(
-                "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.pipeline.update_row_tracking_after_batch",
+                "products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.pipeline.update_job_row_count",
                 AsyncMock(),
             ) as tracked,
         ):
@@ -1134,7 +1126,7 @@ class TestLaneFanOut:
 
         tracked = await self._process(pipeline, pa.table({"id": pa.array([1, 2, 3], pa.int64())}))
 
-        assert tracked.call_args[0][3] == 3
+        assert tracked.call_args[0][1] == 3
 
     async def test_a_lane_that_already_holds_the_rows_stages_nothing_for_that_index(self) -> None:
         writers = [_lane_writer("users"), _lane_writer("users_cdc", transform=lambda t: t.slice(0, 0))]
@@ -1369,7 +1361,6 @@ class TestCompanionJob:
         with (
             patch(f"{_PIPELINE}.reset_rows_synced_if_needed", new_callable=AsyncMock),
             patch(f"{_PIPELINE}.validate_incremental_sync"),
-            patch(f"{_PIPELINE}.setup_row_tracking_with_billing_check", new_callable=AsyncMock),
             patch(f"{_PIPELINE}.handle_reset_or_full_refresh", new_callable=AsyncMock),
             patch(f"{_PIPELINE}.DeltaMaintenance", maintenance),
             patch(f"{_PIPELINE}.activity") as mock_activity,
@@ -1498,7 +1489,7 @@ class TestSingleTableRunIsUntouched:
                 f"{module}.update_incremental_field_values",
                 AsyncMock(return_value=MagicMock(last_value=None, earliest_value=None)),
             ),
-            patch(f"{module}.update_row_tracking_after_batch", AsyncMock()),
+            patch(f"{module}.update_job_row_count", AsyncMock()),
         ):
             email = "a@example.com" if cdc_write_mode is None else "already-masked"
             await pipeline._process_batch(pa.table({"id": [1], "email": [email]}), 0, 1)
@@ -1564,7 +1555,7 @@ class TestColumnNamesReachTheWrite:
             patch.object(PipelineV3, "_stage_batch", AsyncMock(return_value=1)),
             patch.object(PipelineV3, "_advance_handoff_checkpoint", AsyncMock()),
             patch(f"{_PIPELINE}.update_incremental_field_values", AsyncMock(return_value=MagicMock())),
-            patch(f"{_PIPELINE}.update_row_tracking_after_batch", AsyncMock()),
+            patch(f"{_PIPELINE}.update_job_row_count", AsyncMock()),
         ):
             await pipeline._process_batch(pa_table=table, batch_index=0, row_count=1)
 
@@ -1802,7 +1793,6 @@ class TestDescWatermarkAcrossResumedAttempts:
         with ExitStack() as stack:
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "persist_primary_keys",
                 "handle_corrupted_delta_log",
             ):
@@ -1940,7 +1930,6 @@ async def _run_expecting(pipeline: PipelineV3, redis: MagicMock, exc: type[BaseE
         stack.enter_context(patch.object(ResumableSourceManager, "_get_redis", lambda self: nullcontext(redis)))
         for name in (
             "reset_rows_synced_if_needed",
-            "setup_row_tracking_with_billing_check",
             "handle_reset_or_full_refresh",
             "handle_corrupted_delta_log",
         ):
@@ -2010,7 +1999,6 @@ async def _run_attempt(
         stack.enter_context(patch.object(ResumableSourceManager, "_get_redis", lambda self: nullcontext(redis)))
         for name in (
             "reset_rows_synced_if_needed",
-            "setup_row_tracking_with_billing_check",
             "handle_reset_or_full_refresh",
             "handle_corrupted_delta_log",
         ):
@@ -2629,7 +2617,6 @@ class TestFinalMarkerIsTheLastDataRow:
             )
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "handle_reset_or_full_refresh",
                 "handle_corrupted_delta_log",
                 "finalize_desc_sort_incremental_value",
@@ -2992,7 +2979,6 @@ class TestIncrementalHandoffCheckpoint:
         with ExitStack() as stack:
             for name in (
                 "reset_rows_synced_if_needed",
-                "setup_row_tracking_with_billing_check",
                 "handle_reset_or_full_refresh",
                 "handle_corrupted_delta_log",
             ):
@@ -3343,7 +3329,6 @@ async def test_the_source_builds_its_items_off_the_event_loop() -> None:
     with ExitStack() as stack:
         for name in (
             "reset_rows_synced_if_needed",
-            "setup_row_tracking_with_billing_check",
             "handle_reset_or_full_refresh",
             "handle_corrupted_delta_log",
         ):

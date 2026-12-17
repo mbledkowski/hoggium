@@ -1,7 +1,7 @@
 # Playbooks and glossary
 
 This file gives task recipes, a glossary, invariant index, and stale-doc warnings.
-Read [README.md](README.md) for the doc map. Read [../../AGENTS.md](../../AGENTS.md) before any repo change.
+Read [README.md](README.md) for the doc map. Read [../AGENTS.md](../AGENTS.md) before any repo change.
 
 ## Playbooks
 
@@ -333,7 +333,7 @@ hogli test <test_file>
 Read first:
 
 - [10-dev-environment-and-hogli.md](10-dev-environment-and-hogli.md)
-- [../../AGENTS.md](../../AGENTS.md)
+- [../AGENTS.md](../AGENTS.md)
 
 Steps:
 
@@ -372,9 +372,9 @@ hogli status
 
 | Rule                                                                                                | Enforced by                                                                                 | Doc section                                                                                                                                |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Public repo: pushes are public forever; no secrets/customer data/derived fixtures.                  | [review]                                                                                    | [../../AGENTS.md](../../AGENTS.md), [12-security-and-config.md](12-security-and-config.md#public-repository-rule)                          |
-| No `--no-verify` on push/commit hooks.                                                              | [review], hooks                                                                             | [../../AGENTS.md](../../AGENTS.md), [11-testing-ci-and-verification.md](11-testing-ci-and-verification.md#hooks)                           |
-| Agents do not merge PRs without explicit approval for that PR.                                      | [review]                                                                                    | [../../AGENTS.md](../../AGENTS.md)                                                                                                         |
+| Public repo: pushes are public forever; no secrets/customer data/derived fixtures.                  | [review]                                                                                    | [../AGENTS.md](../AGENTS.md), [12-security-and-config.md](12-security-and-config.md#public-repository-rule)                                |
+| No `--no-verify` on push/commit hooks.                                                              | [review], hooks                                                                             | [../AGENTS.md](../AGENTS.md), [11-testing-ci-and-verification.md](11-testing-ci-and-verification.md#hooks)                                 |
+| Agents do not merge PRs without explicit approval for that PR.                                      | [review]                                                                                    | [../AGENTS.md](../AGENTS.md)                                                                                                               |
 | Tenant data must be team/org scoped.                                                                | `[lint: idor-lookup-without-team, check-idor-model-coverage.py]`                            | [02-backend-core.md](02-backend-core.md), [../../.agents/architecture.md](../../.agents/architecture.md)                                   |
 | Do not add keys to dynamic settings.                                                                | `[lint: no-new-instance-settings]`                                                          | [12-security-and-config.md](12-security-and-config.md#configuration-and-secrets)                                                           |
 | GitHub/Slack outbound calls go through egress.                                                      | `[lint: github-api-calls-go-through-egress*, slack-api-calls-go-through-egress*]`           | [12-security-and-config.md](12-security-and-config.md#outbound-egress)                                                                     |
@@ -393,7 +393,7 @@ These areas drift often. Verify against code before trusting old prose:
 - `ee/` references in upstream-oriented docs: this fork has no `ee/` directory and runs with `EE_AVAILABLE=False`.
 - [`../../rust/README.md`](../../rust/README.md) may be a partial crate list; confirm with `rust/` tree.
 - [`../../posthog/temporal/README.md`](../../posthog/temporal/README.md) may contain historical/upstream links; confirm against current local tree and `posthog/temporal/AGENTS.md`.
-- [../../AGENTS.md](../../AGENTS.md) mentions `posthog/api/__init__.py` as API routing skeleton while code also carries a lazy shim; trust the actual file behavior.
+- [../AGENTS.md](../AGENTS.md) mentions `posthog/api/__init__.py` as API routing skeleton while code also carries a lazy shim; trust the actual file behavior.
 - [`../../devenv/README.md`](../../devenv/README.md) is a stub pointer.
 - [`../../tools/hogli/README.md`](../../tools/hogli/README.md) says `scripts_dir` default is `bin/`; confirm actual command resolution in [`../../hogli.yaml`](../../hogli.yaml)/manifest when debugging script paths.
 - Any doc claiming Cloud-only services or billing features should be checked against fork reality (self-hosted focus, no proprietary Cloud code).

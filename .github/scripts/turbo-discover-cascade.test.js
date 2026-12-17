@@ -119,12 +119,12 @@ test('the import scan finds a product that imports the lib and ignores mentions 
 test('the import scan reports the core files importing a lib, which is what forces Django to run', () => {
     const root = writeTree({
         'posthog/models/thing.py': 'import os\n',
-        'ee/billing/thing.py': 'from owners_yaml.resolver import OwnersResolver\n',
+        'posthog/api/thing.py': 'from owners_yaml.resolver import OwnersResolver\n',
         'common/util/thing.py': 'x = "owners_yaml"\n',
     })
     try {
-        const dirs = ['posthog', 'ee', 'common'].map((d) => path.join(root, d))
-        assert.deepEqual(coreFilesImportingModule('owners_yaml', dirs), [path.join(root, 'ee/billing/thing.py')])
+        const dirs = ['posthog', 'common'].map((d) => path.join(root, d))
+        assert.deepEqual(coreFilesImportingModule('owners_yaml', dirs), [path.join(root, 'posthog/api/thing.py')])
         assert.deepEqual(coreFilesImportingModule('missing_module', dirs), [])
     } finally {
         fs.rmSync(root, { recursive: true, force: true })
@@ -132,14 +132,14 @@ test('the import scan reports the core files importing a lib, which is what forc
 })
 
 test('a lib change reaches both its importers and the products that depend on those importers', () => {
-    const root = writeTree({ 'stamphog/backend/logic.py': 'from owners_yaml.resolver import OwnersResolver\n' })
+    const root = writeTree({ 'alpha/backend/logic.py': 'from owners_yaml.resolver import OwnersResolver\n' })
     try {
         const direct = productsImportingModule('owners_yaml', root)
-        assert.deepEqual(direct, ['stamphog'])
-        const products = graph({ stamphog: [], downstream: ['stamphog'] })
+        assert.deepEqual(direct, ['alpha'])
+        const products = graph({ alpha: [], downstream: ['alpha'] })
         assert.deepEqual([...new Set([...direct, ...importDependents(direct, products)])].sort(), [
+            'alpha',
             'downstream',
-            'stamphog',
         ])
     } finally {
         fs.rmSync(root, { recursive: true, force: true })
@@ -169,9 +169,9 @@ test('the lib import name is read from the package manifest, and a manifest that
 test('affected lib packages carry the directory from the dry-run list, and products are not lib packages', () => {
     const testTasks = [
         { package: '@hoggium/owners-yaml', directory: 'packages/owners-yaml' },
-        { package: '@hoggium/products-stamphog', directory: 'products/stamphog' },
+        { package: '@hoggium/products-alpha', directory: 'products/alpha' },
     ]
-    const affected = [{ package: { name: '@hoggium/owners-yaml' } }, { package: { name: '@hoggium/products-stamphog' } }]
+    const affected = [{ package: { name: '@hoggium/owners-yaml' } }, { package: { name: '@hoggium/products-alpha' } }]
 
     assert.deepEqual(getAffectedLibPackages(testTasks, affected), [
         { name: '@hoggium/owners-yaml', directory: 'packages/owners-yaml' },

@@ -340,9 +340,9 @@ describe('ci-report section helper', () => {
                     }
                     return fakeFetch(url, options)
                 }
-                await postSection({ id: 'hogbox-preview', status: 'info', summary: 'building', body: 'BOX' }, opts)
+                await postSection({ id: 'docs-preview', status: 'info', summary: 'building', body: 'BOX' }, opts)
                 expect(postUrls).toEqual(['https://api.github.com/repos/PostHog/posthog/issues/7/comments'])
-                expect(parseSections(github.comments[0].body).has('hogbox-preview')).toBe(true)
+                expect(parseSections(github.comments[0].body).has('docs-preview')).toBe(true)
             } finally {
                 process.env.GITHUB_EVENT_PATH = pullRequestEventPath
                 delete process.env.PR_NUMBER
@@ -357,13 +357,13 @@ describe('ci-report section helper', () => {
             },
             {
                 name: 'rewrites an existing section with the given status',
-                initial: [{ id: 'hogbox-preview', status: 'ok', summary: 'ready', body: 'READY' }],
+                initial: [{ id: 'docs-preview', status: 'ok', summary: 'ready', body: 'READY' }],
                 expected: { status: 'info', summary: 'torn down', inner: 'GONE' },
             },
         ])('updateSectionIfPresent $name', async ({ initial, expected }) => {
             const github = fakeGitHub([{ body: renderComment(build(initial)) }])
-            await updateSectionIfPresent({ id: 'hogbox-preview', status: 'info', summary: 'torn down', body: 'GONE' })
-            expect(parseSections(github.comments[0].body).get('hogbox-preview')).toEqual(expected)
+            await updateSectionIfPresent({ id: 'docs-preview', status: 'info', summary: 'torn down', body: 'GONE' })
+            expect(parseSections(github.comments[0].body).get('docs-preview')).toEqual(expected)
         })
 
         it('removes a resolved legacy comment even when no report section exists yet', async () => {

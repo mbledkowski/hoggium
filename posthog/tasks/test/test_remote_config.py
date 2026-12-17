@@ -77,16 +77,6 @@ class TestRemoteConfig(BaseTest):
         # This one is unchanged so should not be synced
         assert RemoteConfig.objects.get(team=self.other_team_2).synced_at == remote_config_2_synced_at
 
-    @patch.object(RemoteConfig, "sync")
-    def test_update_team_remote_config_forwards_bypass_recordings_quota_cache(self, mock_sync: MagicMock) -> None:
-        """End-to-end coverage that the task forwards the bypass kwarg to `RemoteConfig.sync`."""
-        update_team_remote_config(self.team.id, bypass_recordings_quota_cache=True)
-        mock_sync.assert_called_once_with(bypass_recordings_quota_cache=True)
-
-        mock_sync.reset_mock()
-        update_team_remote_config(self.team.id)
-        mock_sync.assert_called_once_with(bypass_recordings_quota_cache=False)
-
     @patch.object(RemoteConfig, "sync_after_token_change", side_effect=RemoteConfigTokenChangeSyncError)
     def test_update_team_remote_config_retries_an_incomplete_token_change(self, mock_sync: MagicMock) -> None:
         with pytest.raises(Retry):

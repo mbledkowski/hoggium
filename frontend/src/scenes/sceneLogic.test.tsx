@@ -470,30 +470,39 @@ describe('sceneLogic', () => {
 
         it.each([
             [
-                'on a cloud install with the proprietary components',
+                'cloud with proprietary components',
+                'production',
                 { cloud: true, proprietary_features_available: true },
                 Scene.ReplayVision,
             ],
             [
-                'on a dev install with the proprietary components',
-                { cloud: false, is_debug: true, proprietary_features_available: true },
+                'dev backend with proprietary components',
+                'production',
+                { is_debug: true, proprietary_features_available: true },
                 Scene.ReplayVision,
             ],
             [
-                'on a dev install without the proprietary components',
-                { cloud: false, is_debug: true, proprietary_features_available: false },
-                Scene.ErrorFeatureUnavailable,
+                'dev backend without proprietary components',
+                'production',
+                { is_debug: true, proprietary_features_available: false },
+                Scene.Error404,
             ],
-            ['on a Hobby install', { cloud: false }, Scene.ErrorFeatureUnavailable],
-        ])('replay vision shows %s', async (_, overrides, expectedScene) => {
-            preflightLogic.mount()
-            loadPreflight(overrides)
-            router.actions.push(urls.replayVision())
-            await expectLogic(logic).delay(1)
+            ['Hobby without proprietary components', 'development', { cloud: false }, Scene.ErrorFeatureUnavailable],
+            ['Hobby without proprietary components', 'production', { cloud: false }, Scene.Error404],
+        ])('routes replay vision on %s in a %s build', async (_, build, overrides, expectedScene) => {
+            const previousEnv = process.env.NODE_ENV
+            process.env.NODE_ENV = build
+            try {
+                loadPreflight(overrides)
+                router.actions.push(urls.replayVision())
+                await expectLogic(logic).delay(1)
 
-            expect(logic.values.activeSceneId).toEqual(expectedScene)
-            expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
-            expect(testLogicMounts).toBe(expectedScene === Scene.ReplayVision ? mountsAtStart : mountsAtStart - 1)
+                expect(logic.values.activeSceneId).toEqual(expectedScene)
+                expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
+                expect(testLogicMounts).toBe(expectedScene === Scene.ReplayVision ? mountsAtStart : mountsAtStart - 1)
+            } finally {
+                process.env.NODE_ENV = previousEnv
+            }
         })
 
         it('keeps the address and unmounts the scene logic once preflight says it cannot run', async () => {
@@ -508,7 +517,7 @@ describe('sceneLogic', () => {
             loadPreflight({ cloud: false })
             await expectLogic(logic).delay(1)
 
-            expect(logic.values.activeSceneId).toEqual(Scene.ErrorFeatureUnavailable)
+            expect(logic.values.activeSceneId).toEqual(Scene.Error404)
             expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
             expect(testLogicMounts).toBe(mountsAtStart - 1)
         })
@@ -526,7 +535,7 @@ describe('sceneLogic', () => {
                 await waitFor(() => expect(importer).toHaveBeenCalled())
                 loadPreflight({ cloud: true, proprietary_features_available: false })
                 resolve({ scene: { component: Component, logic: testLogic } })
-                await waitFor(() => expect(logic.values.activeSceneId).toEqual(Scene.ErrorFeatureUnavailable))
+                await waitFor(() => expect(logic.values.activeSceneId).toEqual(Scene.Error404))
                 expect(testLogicMounts).toBe(mountsAtStart - 1)
             } finally {
                 testScenes[Scene.Experiment] = sceneImport
@@ -534,7 +543,7 @@ describe('sceneLogic', () => {
         })
 
         it.each([
-            ['refuses them', { proprietary_features_available: false }, Scene.ErrorFeatureUnavailable],
+            ['refuses them', { proprietary_features_available: false }, Scene.Error404],
             ['allows them', { proprietary_features_available: true }, Scene.Experiment],
         ])('%s a proprietary-only scene when preflight %s it', async (_, overrides, expectedScene) => {
             preflightLogic.mount()

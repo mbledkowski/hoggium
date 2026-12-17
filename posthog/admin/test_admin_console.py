@@ -1,7 +1,6 @@
 import re
 import json
 from collections.abc import Callable
-from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from importlib import import_module
@@ -28,7 +27,7 @@ from django.http import HttpRequest, HttpResponse
 from django.template.loader import render_to_string
 from django.test import Client, RequestFactory, SimpleTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
-from django.urls import URLResolver, resolve, reverse
+from django.urls import URLResolver, resolve
 from django.urls.exceptions import Resolver404
 from django.urls.resolvers import RegexPattern
 from django.utils import timezone
@@ -45,7 +44,6 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from posthog.admin import register_all_admin
 from posthog.admin.console.api_key_search_tool import ApiKeySearchForm
 from posthog.admin.console.moved import MovedAction, MovedPage
-from posthog.admin.console.organization_panels import BillingPanel, QuotaLimits
 from posthog.admin.console.panels import (
     COLLAPSE_FACT_CHARS,
     MAX_FACTS_PER_PANEL,
@@ -99,8 +97,6 @@ from posthog.admin.console.urls import moved_url_patterns
 from posthog.admin.console.user_panels import is_acting_as
 from posthog.admin.console.views import OperationTarget, _offered_operations
 from posthog.csp_middleware import CSPMiddleware
-from posthog.helpers.impersonation import Impersonation
-from posthog.middleware import IMPERSONATION_READ_ONLY_SESSION_KEY, IMPERSONATION_REASON_SESSION_KEY
 from posthog.models.activity_logging.activity_log import ActivityLog
 from posthog.models.activity_logging.utils import activity_visibility_manager
 from posthog.models.data_deletion_request import DataDeletionRequest, RequestType
@@ -112,7 +108,7 @@ from posthog.models.personal_api_key import PersonalAPIKey
 from posthog.models.project import Project
 from posthog.models.team.team import Team
 from posthog.models.tophog.queries import TopHogFilterOptions
-from posthog.models.user import User, UserType
+from posthog.models.user import User
 from posthog.models.utils import generate_random_token_personal, hash_key_value, mask_key_value
 from posthog.paging import (
     Page as FacadePage,
@@ -122,11 +118,6 @@ from posthog.session.models import Session
 from posthog.tasks.email import PERSONAL_API_KEY_EXPOSED_TEXT
 from posthog.templatetags.admin_console import opens_django_admin
 from posthog.test.api_keys import create_project_secret_api_key
-
-from products.posthog_ai.backend.models.assistant import Conversation
-
-from ee.billing.quota_limiting import QuotaResource
-from ee.hogai.django_checkpoint.compaction import CompactionResult
 
 _PATH_PARAMETER = re.compile(r"<(?:(\w+):)?(\w+)>")
 _SAMPLE_VALUES = {"int": "7", "uuid": "0d7b8a52-4f0e-4b8e-9a43-6f1c2e5d9b10", "str": "example", "path": "example"}
@@ -572,22 +563,6 @@ class TestAdminConsoleContract(SimpleTestCase):
 
         assert type(registry.get_panel("team", "overview")).__name__ == "RetriedPanel"
         assert [moved.old_path for moved in registry.moved()] == ["admin/posthog/apikey/<str:key_id>/roll/"]
-
-    @parameterized.expand(
-        [
-            ("fits", MAX_FACTS_PER_PANEL, MAX_FACTS_PER_PANEL, False),
-            ("overflows", MAX_FACTS_PER_PANEL + 1, MAX_FACTS_PER_PANEL, True),
-        ]
-    )
-    def test_billing_facts_count_the_limits_past_the_panel_cap(
-        self, _name: str, limited_count: int, expected_facts: int, mentions_more: bool
-    ) -> None:
-        limited: dict[QuotaResource, int | None] = dict.fromkeys(list(QuotaResource)[:limited_count])
-        with patch.object(QuotaLimits, "limited", return_value=limited):
-            facts = BillingPanel().facts(Organization(name="Many limits"))
-
-        assert len(facts) == expected_facts
-        assert (facts[-1].label == "More limits") == mentions_more
 
 
 class TestAdminConsoleRelations(SimpleTestCase):
@@ -1340,7 +1315,6 @@ class TestAdminConsoleViews(BaseTest):
             ("token_of_another_team", "phc_taken", 400, "phc_console_old"),
         ]
     )
-    @patch("posthog.tasks.integrations.push_vercel_secrets.delay")
     @patch("posthog.models.team.team.set_team_in_cache")
     def test_set_api_token_changes_the_token_or_shows_the_form_again(
         self, _name: str, new_token: str, expected_status: int, expected_token: str, *_mocks: MagicMock
@@ -1495,37 +1469,6 @@ class TestAdminConsoleViews(BaseTest):
 
     @parameterized.expand(
         [
-            ("limit_without_reason", "limit", {"resource": "events", "reason": " "}, True, 400, False),
-            ("limit_without_billing_period", "limit", {"resource": "events", "reason": "Abuse"}, False, 400, False),
-            ("limit", "limit", {"resource": "events", "reason": "Abuse"}, True, 302, True),
-            ("unlimit", "unlimit", {"resource": "events"}, True, 302, False),
-        ]
-    )
-    @time_machine.travel("2026-10-20T12:00:00Z", tick=False)
-    def test_billing_operations_limit_and_unlimit_a_product(
-        self,
-        _name: str,
-        operation_key: str,
-        data: dict[str, str],
-        has_billing_period: bool,
-        expected_status: int,
-        expect_limited: bool,
-    ) -> None:
-        if has_billing_period:
-            self.organization.usage = {"period": ["2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z"]}
-            self.organization.save()
-        if operation_key == "unlimit":
-            self.organization.limit_product_until_end_of_billing_cycle(QuotaResource.EVENTS)
-
-        response = self.client.post(
-            f"/admin/console/organizations/{self.organization.pk}/billing/{operation_key}/", data
-        )
-
-        assert response.status_code == expected_status
-        assert (QuotaResource.EVENTS in QuotaLimits.limited(self.organization)) == expect_limited
-
-    @parameterized.expand(
-        [
             ("starts_the_workflow", True, False, None, None, False, 302, True),
             ("staff_outside_the_deletion_group", False, False, None, None, False, 403, False),
             ("clickhouse_staff", True, False, None, None, False, 302, True),
@@ -1612,56 +1555,6 @@ class TestAdminConsoleViews(BaseTest):
             assert text in content
         organization_page = self.client.get(f"/admin/console/organizations/{self.organization.pk}/").content.decode()
         assert tool_url in organization_page
-
-    @parameterized.expand(
-        [
-            ("compacted", CompactionResult(compacted=True, checkpoints_deleted=3, blobs_deleted=5)),
-            ("nothing_to_compact", CompactionResult(compacted=False)),
-        ]
-    )
-    @patch("posthog.admin.console.conversation_checkpoints_tool.compact_conversation")
-    def test_compacting_conversations_previews_then_runs_on_confirm(
-        self, _name: str, result: CompactionResult, compact: MagicMock
-    ) -> None:
-        compact.return_value = result
-        ids = [str(Conversation.objects.create(team=self.team, user=self.user).id) for _ in range(2)]
-        url = "/admin/console/tools/ai-conversation-checkpoints/compact/"
-
-        preview = self.client.post(url, {"conversations": "\n".join(ids), "reason": "Threads too large to load"})
-
-        assert preview.status_code == 200
-        assert compact.call_count == 0
-        preview_content = preview.content.decode()
-        assert all(conversation_id in preview_content for conversation_id in ids)
-        assert "Deletes up to 0 checkpoints" in preview_content
-
-        confirmed = self.client.post(url, {"confirm_token": preview.context["confirm_token"]})
-
-        assert confirmed.status_code == 302
-        assert compact.call_count == 2
-
-    @patch("posthog.admin.console.conversation_checkpoints_tool.compact_conversation")
-    def test_compaction_preview_refuses_an_unknown_conversation(self, compact: MagicMock) -> None:
-        known = str(Conversation.objects.create(team=self.team, user=self.user).id)
-        unknown = "01920000-0000-0000-0000-000000000000"
-
-        response = self.client.post(
-            "/admin/console/tools/ai-conversation-checkpoints/compact/",
-            {"conversations": f"{known}\n{unknown}", "reason": "Threads too large to load"},
-        )
-
-        assert response.status_code == 400
-        assert unknown in response.content.decode()
-        compact.assert_not_called()
-
-    def test_the_old_compact_url_opens_the_console_form_for_the_conversation(self) -> None:
-        conversation = Conversation.objects.create(team=self.team, user=self.user)
-
-        response = self.client.post(f"/admin/posthog_ai/conversation/{conversation.id}/compact/", follow=True)
-
-        tool_url = f"/admin/console/tools/ai-conversation-checkpoints/compact/?conversation={conversation.id}"
-        assert response.redirect_chain == [(tool_url, 302)]
-        assert str(conversation.id) in response.content.decode()
 
     @parameterized.expand([("billing_staff", True, 302), ("other_staff", False, 403)])
     @patch("posthog.admin.console.usage_reports_tool.call_command")
@@ -2057,38 +1950,6 @@ class TestAdminConsoleViews(BaseTest):
         assert activity_visibility_manager.is_restricted(log, restrict_for_staff=True)
 
 
-class TestAdminConsoleDuringImpersonation(BaseTest):
-    def setUp(self) -> None:
-        super().setUp()
-        self.user.is_staff = True
-        self.user.save()
-        self.customer = User.objects.create_and_join(self.organization, "customer@example.com", None)
-        self.client.force_login(self.user)
-
-    @parameterized.expand([("read_only", "true"), ("read_write", "false")])
-    @patch("posthog.admin.console.redis_tool.get_client")
-    @patch("posthog.admin.console.redis_tool.log_activity")
-    def test_a_console_write_runs_as_the_staff_user_while_impersonating(
-        self, _name: str, read_only: str, log_activity: MagicMock, get_client: MagicMock
-    ) -> None:
-        get_client.return_value.ttl.return_value = -1
-        self.client.post(
-            reverse("loginas-user-login", kwargs={"user_id": self.customer.id}),
-            data={"read_only": read_only, "reason": "Debugging a ticket"},
-        )
-
-        response = self.client.post(
-            "/admin/console/tools/redis-values/set-ttl/",
-            data={"key": "test:key", "ttl_seconds": "60", "reason": "Test"},
-        )
-
-        # The read-only impersonation middleware answers 403 to writes, and the admin swap must keep the
-        # console out of its reach. Audit entries must name the staff user, never the customer.
-        assert response.status_code == 302, response.content
-        get_client.return_value.expire.assert_called_once_with("test:key", 60)
-        assert {call.kwargs["user"].id for call in log_activity.call_args_list} == {self.user.id}
-
-
 @time_machine.travel("2026-10-20T12:00:00Z", tick=False)
 class TestAdminConsoleProjectDeletion(BaseTest):
     def setUp(self) -> None:
@@ -2315,69 +2176,6 @@ class TestAdminConsoleUserSignIn(BaseTest):
         assert response.status_code == 302
         assert not Session.objects.filter(session_key__in=target_keys).exists()
         assert Session.objects.filter(session_key=other_key).exists()
-
-
-class TestAdminConsoleLogInAsUser(BaseTest):
-    ticket = "https://support.example.com/tickets/42"
-
-    def setUp(self) -> None:
-        super().setUp()
-        self.user.is_staff = True
-        self.user.save()
-        self.client.force_login(self.user)
-        self.target = User.objects.create_and_join(self.organization, "impersonation-target@example.com", None)
-        self.url = f"/admin/console/users/{self.target.pk}/log-in-as/log-in/"
-
-    @parameterized.expand([("read_only", {"read_only": "on"}, True), ("read_and_write", {}, False)])
-    def test_logging_in_starts_the_impersonation_in_the_chosen_mode(
-        self, _name: str, mode: dict[str, str], read_only: bool
-    ) -> None:
-        response = self.client.post(self.url, {"reason": "For ticket 42", **mode})
-
-        assert response.status_code == 302
-        assert response["Location"] == la_settings.LOGIN_REDIRECT
-        session = self.client.session
-        assert session[SESSION_KEY] == str(self.target.pk)
-        assert session.get(IMPERSONATION_READ_ONLY_SESSION_KEY, False) == read_only
-        assert session[IMPERSONATION_REASON_SESSION_KEY] == "For ticket 42"
-
-    @parameterized.expand(
-        [
-            ("blank_reason", {}, {"reason": " "}, False, 400),
-            ("staff_target", {"is_staff": True}, {"reason": "For ticket 42"}, False, 404),
-            ("service_account", {"type": UserType.SERVICE_ACCOUNT}, {"reason": "For ticket 42"}, False, 404),
-            ("target_turned_it_off", {"allow_impersonation": False}, {"reason": "For ticket 42"}, False, 404),
-            # CAN_LOGIN_AS still refuses when the panel offers the operation by mistake.
-            ("staff_target_offered_by_mistake", {"is_staff": True}, {"reason": "For ticket 42"}, True, 302),
-        ]
-    )
-    def test_refused_log_in_leaves_the_staff_session_alone(
-        self, _name: str, target_state: dict[str, bool | str], data: dict[str, str], offered: bool, expected_status: int
-    ) -> None:
-        User.objects.filter(pk=self.target.pk).update(**target_state)
-
-        if target_state.get("type") == UserType.SERVICE_ACCOUNT:
-            page = self.client.get(f"/admin/console/users/{self.target.pk}/")
-            self.assertContains(page, "Service accounts cannot use browser sessions")
-            self.assertNotContains(page, f'href="{self.url}"')
-
-        with patch.object(Impersonation, "refusal", return_value=None) if offered else nullcontext():
-            response = self.client.post(self.url, data)
-
-        assert response.status_code == expected_status
-        assert self.client.session[SESSION_KEY] == str(self.user.pk)
-
-    def test_a_support_ticket_fills_in_the_reason(self) -> None:
-        record_page = self.client.get(f"/admin/console/users/{self.target.pk}/", {"ticket": self.ticket})
-        operation_url = f"{self.url}?{urlencode({'ticket': self.ticket})}"
-        assert record_page.content.decode().count(f'href="{escape(operation_url)}"') == 1
-        assert 'id="panel-log-in-as"' in record_page.content.decode()
-        assert operation_url in [link.href for link in record_page.context["record_links"]]
-
-        form = self.client.get(operation_url).context["form"]
-
-        assert form["reason"].value() == f"For ticket {self.ticket}"
-        assert form["read_only"].value() is True
 
 
 class _RefusesDeletionAdmin(admin.ModelAdmin):

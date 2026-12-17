@@ -41,7 +41,6 @@ rules:
       owners: team-workflows
     - match:
           - '/entitlements/'
-          - '/temporal/entitlement_reactions/'
           - '/models/organization_entitlement_applied_state.py'
       owners: team-billing
     - match: '/heatmaps/'
@@ -127,10 +126,8 @@ rules:
     - match:
           - '/quota_redis.py'
           - '/quota_migration.py'
-          - '/quota_spine_comparison.py'
           - '/test/test_quota_migration.py'
           - '/test/test_quota_redis.py'
-          - '/test/test_quota_spine_comparison.py'
           - '/usage_ingestion/test_*.py'
       owners: team-billing
     - match:

@@ -12,9 +12,6 @@ one-step operation (drop the file, add the ``@admin.register`` decorator) —
 no central list to keep in sync. Modules without ``@admin.register`` are
 also imported during discovery.
 
-Every submodule has to import without the enterprise ``ee`` package: this package
-is imported on every build, so an enterprise import at module level takes the whole
-Django admin down on a FOSS instance. Guard it with ``EE_AVAILABLE``.
 """
 
 import pkgutil

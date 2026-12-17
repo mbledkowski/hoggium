@@ -17,12 +17,10 @@ from posthog.sync import database_sync_to_async_pool
 from posthog.temporal.common.errors import NonReportableError
 from posthog.utils import get_machine_id
 
-from products.warehouse_sources.backend.billing import is_in_free_historical_window
 from products.warehouse_sources.backend.logic.source_inputs import SourceInputsStore, UnreadableSourceInputsError
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.common.load import get_incremental_field_value
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.core.arrow_utils import (
     DUPLICATE_PRIMARY_KEYS_ERROR,
-    BillingLimitsWillBeReachedException,
     DuplicatePrimaryKeysException,
     MissingPrimaryKeysException,
 )
@@ -30,12 +28,6 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.core.del
     is_transient_object_store_error,
 )
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.core.delta.table import DeltaTableRef
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import (
-    decrement_rows,
-    increment_rows,
-    setup_row_tracking,
-    will_hit_billing_limit,
-)
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.primary_keys import resolve_merge_keys
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.sql.metadata import (
     extract_available_column_names,
@@ -468,27 +460,6 @@ def validate_incremental_sync(
         raise MissingPrimaryKeysException()
 
 
-async def setup_row_tracking_with_billing_check(
-    team_id: int,
-    schema: "ExternalDataSchema",
-    resource: SourceResponse,
-    source: "ExternalDataSource",
-    logger: FilteringBoundLogger,
-    billable: bool | None = True,
-) -> None:
-    # The limit check sums these rows over every running sync in the organization. A run the check skips (a
-    # non-billable job, or a source in its free first week at the start) must stay out, or it blocks the others.
-    if not resource.rows_to_sync or not billable or is_in_free_historical_window(source.created_at):
-        return
-
-    await increment_rows(team_id, schema.id, resource.rows_to_sync)
-    if await will_hit_billing_limit(team_id=team_id, source=source, logger=logger):
-        raise BillingLimitsWillBeReachedException(
-            f"Your account will hit your Sources billing limits syncing {resource.name} "
-            f"with {resource.rows_to_sync} rows"
-        )
-
-
 def reset_pipeline_requested(
     schema: "ExternalDataSchema",
     *,
@@ -804,9 +775,6 @@ async def handle_corrupted_delta_log(
     if job.billable:
         job.billable = False
         await database_sync_to_async_pool(job.save)(update_fields=["billable"])
-        # The run registered its row estimate while the job was still billable. The estimate must
-        # stop counting toward the limit check, the same as for a job that starts non-billable.
-        await setup_row_tracking(schema.team_id, schema.id)
 
     _capture_delta_revived(schema, job, outcome="reset_rebuild", made_non_billable=was_billable)
     await logger.awarning(
@@ -885,19 +853,6 @@ async def update_incremental_field_values(
     return IncrementalFieldValues(
         last_value=last_incremental_field_value, earliest_value=earliest_incremental_field_value
     )
-
-
-async def update_row_tracking_after_batch(
-    job_id: str,
-    team_id: int,
-    schema_id: Any,
-    row_count: int,
-    logger: FilteringBoundLogger,
-) -> None:
-    from products.warehouse_sources.backend.temporal.data_imports.pipelines.common.load import update_job_row_count
-
-    await update_job_row_count(job_id, row_count, logger)
-    await decrement_rows(team_id, schema_id, row_count)
 
 
 def is_young_first_attempt(shutdown_grace_seconds: float = 0.0) -> bool:

@@ -11,13 +11,11 @@ import structlog
 import posthoganalytics
 from posthoganalytics.types import FeatureFlagResult
 
-from posthog.cloud_utils import get_cached_instance_license
 from posthog.dataclasses import frozen
 from posthog.models.user import User
 from posthog.ph_client import feature_enabled_or_false, get_feature_flag_or_none
 
 from products.tasks.backend.facade.contracts import DesktopAccessReason
-from products.tasks.backend.logic.services.desktop_gateway_token import best_customer_trust_score
 from products.tasks.backend.metrics import (
     DesktopAccessOutcome,
     observe_desktop_access_decision,
@@ -28,13 +26,10 @@ if TYPE_CHECKING:
     from posthog.models.organization import Organization
     from posthog.models.team.team import Team
 
-    from ee.billing.billing_manager import OrganizationFundingStatus
-
 logger = structlog.get_logger(__name__)
 
 DESKTOP_ACCESS_OVERRIDE_FLAG = "posthog-desktop-access-override"
 DESKTOP_SIGNUP_GATE_FLAG = "posthog-desktop-signup-gate"
-_FUNDING_DECISION_CACHE_KEY = "desktop_access_funding_decision:{organization_id}"
 
 
 class DesktopAccessResolutionError(Exception):
@@ -60,24 +55,12 @@ class DesktopAccessDecision(StrEnum):
         return None
 
 
-def _get_funding_status(user: User, organization: "Organization") -> "OrganizationFundingStatus":
-    from ee.billing.billing_manager import BillingManager, FundingStatusUnavailable  # noqa: PLC0415
-
-    try:
-        return BillingManager(get_cached_instance_license(), user).get_funding_status(organization)
-    except FundingStatusUnavailable as error:
-        raise DesktopAccessResolutionError("Could not resolve organization funding status") from error
-
-
 _DECISION_OUTCOMES: dict[DesktopAccessDecision, DesktopAccessOutcome] = {
     DesktopAccessDecision.ALLOWED: "allowed",
     DesktopAccessDecision.STARTUP_PLAN: "startup_plan",
     DesktopAccessDecision.PREPAID_CREDITS: "prepaid_credits",
     DesktopAccessDecision.SIGNUPS_PAUSED: "signups_paused",
 }
-
-
-_DECISION_VALUES = frozenset(decision.value for decision in DesktopAccessDecision)
 
 
 def _signup_cutoff() -> datetime | None:
@@ -129,45 +112,9 @@ def _override_enabled(user: User, organization: "Organization") -> bool:
     return enabled
 
 
-def _funding_decision(user: User, organization: "Organization") -> DesktopAccessDecision:
-    from ee.billing.billing_manager import PrepaidCreditState  # noqa: PLC0415
-
-    funding_status = _get_funding_status(user, organization)
-    if funding_status.startup_program_label is not None:
-        return DesktopAccessDecision.STARTUP_PLAN
-    if funding_status.prepaid_credit_state in {PrepaidCreditState.PENDING, PrepaidCreditState.ACTIVE}:
-        return DesktopAccessDecision.PREPAID_CREDITS
-    return DesktopAccessDecision.ALLOWED
-
-
-def _cached_funding_decision(user: User, organization: "Organization", cache_seconds: int) -> DesktopAccessDecision:
-    """A cache error falls through to the live lookup; a resolution failure is never cached."""
-    cache_key = _FUNDING_DECISION_CACHE_KEY.format(organization_id=organization.id)
-    try:
-        cached = cache.get(cache_key)
-    except Exception:
-        logger.warning("desktop_access_decision_cache_read_failed", exc_info=True)
-        cached = None
-    if isinstance(cached, str) and cached in _DECISION_VALUES:
-        return DesktopAccessDecision(cached)
-    decision = _funding_decision(user, organization)
-    try:
-        cache.set(cache_key, decision.value, timeout=cache_seconds)
-    except Exception:
-        logger.warning("desktop_access_decision_cache_write_failed", exc_info=True)
-    return decision
-
-
-def get_desktop_access_decision(
-    user: User, organization: "Organization", *, funding_cache_seconds: int = 0
-) -> DesktopAccessDecision:
-    """`funding_cache_seconds` caches the billing funding lookup per org; the per-user override
-    flag is evaluated on every call."""
+def get_desktop_access_decision(user: User, organization: "Organization") -> DesktopAccessDecision:
     if not user or not user.is_authenticated or not user.distinct_id:
         raise DesktopAccessResolutionError("Authentication is required to evaluate Desktop access")
-
-    if not settings.EE_AVAILABLE:
-        raise DesktopAccessResolutionError("Desktop is not available on this instance")
 
     if settings.DEBUG:
         observe_desktop_access_decision(outcome="override")
@@ -180,10 +127,8 @@ def get_desktop_access_decision(
         # The gate flag is evaluated only for users past the cutoff, so existing users pay no extra flag call.
         if _signed_up_after_cutoff(user) and _flag_enabled(DESKTOP_SIGNUP_GATE_FLAG, user, organization):
             decision = DesktopAccessDecision.SIGNUPS_PAUSED
-        elif funding_cache_seconds > 0:
-            decision = _cached_funding_decision(user, organization, funding_cache_seconds)
         else:
-            decision = _funding_decision(user, organization)
+            decision = DesktopAccessDecision.ALLOWED
     except DesktopAccessResolutionError:
         observe_desktop_access_decision(outcome="resolution_failure")
         raise
@@ -198,10 +143,7 @@ class PostHogAIAccessDecision(StrEnum):
     GRANDFATHERED = "grandfathered"
     ALLOWED = "allowed"
     BETA_OFF = "beta_off"
-    STARTUP_PROGRAM = "startup_program"
-    PREPAID_CREDITS = "prepaid_credits"
     CREATED_AFTER_CUTOFF = "created_after_cutoff"
-    LOW_TRUST = "low_trust"
     UNRESOLVED = "unresolved"
 
     @property
@@ -215,11 +157,10 @@ _POSTHOG_AI_DECISION_VALUES = frozenset(decision.value for decision in PostHogAI
 # the gate, whatever the beta rules say. Its `beta` variant is the rollout, and the rules in its payload apply.
 POSTHOG_AI_ACCESS_FLAG = "phai-2-beta"
 POSTHOG_AI_GRANDFATHERED_VARIANT = "grandfathered"
-_POSTHOG_AI_FUNDING_CACHE_SECONDS = 300
 _POSTHOG_AI_DECISION_CACHE_KEY = "posthog_ai_access_decision:{organization_id}:{user_id}:{flags_fingerprint}"
 # Most page loads come more than a minute after the user's previous one, so a short cache misses on nearly every
 # load, and each miss waits on a remote flag lookup. An edit to a deciding flag changes the cache key, so only other
-# inputs, such as billing or the trust score, can make the UI lag an access change, by up to this long.
+# inputs can make the UI lag an access change, by up to this long.
 _POSTHOG_AI_PAGE_RENDER_CACHE_SECONDS = 24 * 60 * 60
 # Before the flag definitions load, a flag edit cannot change the cache key, so the cache stays short.
 _POSTHOG_AI_UNLOADED_DEFINITIONS_CACHE_SECONDS = 60
@@ -228,7 +169,6 @@ _POSTHOG_AI_UNLOADED_DEFINITIONS_CACHE_SECONDS = 60
 @frozen
 class PostHogAIBetaRules:
     created_before: datetime
-    min_trust_score: float
 
 
 def _posthog_ai_beta_rules(payload: object) -> PostHogAIBetaRules | None:
@@ -242,13 +182,9 @@ def _posthog_ai_beta_rules(payload: object) -> PostHogAIBetaRules | None:
         return None
     try:
         cutoff = datetime.fromisoformat(str(payload["cutoff_date"]))
-        min_trust_score = float(payload["min_trust_score"])
     except (KeyError, TypeError, ValueError):
         return None
-    return PostHogAIBetaRules(
-        created_before=cutoff if cutoff.tzinfo is not None else cutoff.replace(tzinfo=UTC),
-        min_trust_score=min_trust_score,
-    )
+    return PostHogAIBetaRules(created_before=cutoff if cutoff.tzinfo is not None else cutoff.replace(tzinfo=UTC))
 
 
 def _posthog_ai_person_properties(user: User) -> dict[str, str]:
@@ -277,9 +213,6 @@ def get_posthog_ai_access_decision(user: User, organization: "Organization") -> 
     if not user or not user.is_authenticated or not user.distinct_id:
         return PostHogAIAccessDecision.UNRESOLVED
 
-    if not settings.EE_AVAILABLE:
-        return PostHogAIAccessDecision.BETA_OFF
-
     decision = _decide_posthog_ai_access(user, organization)
     # A fresh decision replaces the page-render copy, so a denied caller's next page shows classic Hoggium AI.
     _remember_page_render_decision(user, organization, decision)
@@ -300,18 +233,8 @@ def _decide_posthog_ai_access(user: User, organization: "Organization") -> PostH
         logger.warning("posthog_ai_beta_rules_invalid", flag_key=POSTHOG_AI_ACCESS_FLAG)
         return PostHogAIAccessDecision.UNRESOLVED
 
-    try:
-        funding = _cached_funding_decision(user, organization, _POSTHOG_AI_FUNDING_CACHE_SECONDS)
-    except DesktopAccessResolutionError:
-        return PostHogAIAccessDecision.UNRESOLVED
-    if funding == DesktopAccessDecision.STARTUP_PLAN:
-        return PostHogAIAccessDecision.STARTUP_PROGRAM
-    if funding == DesktopAccessDecision.PREPAID_CREDITS:
-        return PostHogAIAccessDecision.PREPAID_CREDITS
     if organization.created_at >= rules.created_before:
         return PostHogAIAccessDecision.CREATED_AFTER_CUTOFF
-    if best_customer_trust_score(organization) < rules.min_trust_score:
-        return PostHogAIAccessDecision.LOW_TRUST
     return PostHogAIAccessDecision.ALLOWED
 
 
@@ -348,9 +271,6 @@ def _remember_page_render_decision(user: User, organization: "Organization", dec
 def get_cached_posthog_ai_access_decision(user: User, organization: "Organization") -> PostHogAIAccessDecision:
     """For page renders, so a load does not wait on remote flag lookups. Enforcement points call the uncached
     decision, which also refreshes this copy. An unresolved decision is never cached."""
-    if not settings.EE_AVAILABLE:
-        return PostHogAIAccessDecision.BETA_OFF
-
     cache_key, _timeout = _page_render_cache_key_and_timeout(user, organization)
     try:
         cached = cache.get(cache_key)
@@ -363,7 +283,7 @@ def get_cached_posthog_ai_access_decision(user: User, organization: "Organizatio
 
 
 def has_loops_access(user: User, team: "Team | None" = None) -> bool:
-    if not settings.EE_AVAILABLE or not user.distinct_id:
+    if not user.distinct_id:
         return False
 
     organization = team.organization if team is not None else getattr(user, "organization", None)

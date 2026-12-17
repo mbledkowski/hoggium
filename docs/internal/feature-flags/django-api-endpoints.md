@@ -173,4 +173,3 @@ Remote config (`/array/{token}/config`, `/array/{token}/config.js`, `/array/{tok
 - [Flag evaluation engine](flag-evaluation-engine.md) - How flags are matched and evaluated
 - [HyperCache system](hypercache-system.md) - Multi-tier caching for flag definitions
 - [Experience continuity](experience-continuity.md) - Hash key overrides design
-- [Billing](billing.md) - Quota enforcement for feature flag requests

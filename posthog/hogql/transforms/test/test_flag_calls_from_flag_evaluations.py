@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 import time_machine
-from posthog.test.base import BaseTest, ClickhouseTestMixin, materialized
+from posthog.test.base import BaseTest, ClickhouseTestMixin
 
 from django.test import SimpleTestCase
 
@@ -925,9 +925,7 @@ class TestSwapFlagCallsWithPromotedPersonsFilter(BaseTest):
 class TestSwapFlagCallsPropertyParityInPromotedPersonsFilter(ClickhouseTestMixin, BaseTest):
     @parameterized.expand(
         [
-            ("materialized_on_events", True, False, " AS p", False),
             ("not_materialized", False, False, " AS p", True),
-            ("moved_into_the_lazy_table_filter_materialized", True, True, " AS p", False),
             ("moved_into_the_lazy_table_filter_not_materialized", False, True, " AS p", False),
             ("moved_with_a_column_aliased_persons_table", False, True, " AS p(id)", False),
         ]
@@ -947,8 +945,4 @@ class TestSwapFlagCallsPropertyParityInPromotedPersonsFilter(ClickhouseTestMixin
             swap = _swap_flag_evaluations_query(self.team, query, only_in_flag_evaluations=False)
             return "FROM events" not in swap.source.to_hogql()
 
-        if materialize_it:
-            with materialized("events", "$current_url"):
-                assert swapped() is expected
-        else:
-            assert swapped() is expected
+        assert swapped() is expected

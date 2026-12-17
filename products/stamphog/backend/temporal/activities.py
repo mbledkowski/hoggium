@@ -322,8 +322,15 @@ def _hosted_analytics_properties(run: ReviewRun) -> dict[str, object]:
 
 
 def _engine_analytics_environment(properties: dict[str, object]) -> dict[str, str]:
-    """The env the engine reads to emit its events: the capture key and host, plus the extra properties."""
-    env = {key: value for key in ("POSTHOG_API_KEY", "POSTHOG_HOST") if (value := os.environ.get(key))}
+    """The env the engine reads to emit its events: the capture key and host, plus the extra properties.
+
+    The host is this instance's own capture origin (``POSTHOG_HOST``, else ``SITE_URL``), never a
+    PostHog Cloud default: the sandbox must not ship events — or the capture key — to a third party.
+    """
+    env = {key: value for key in ("POSTHOG_API_KEY",) if (value := os.environ.get(key))}
+    host = os.environ.get("POSTHOG_HOST") or settings.POSTHOG_HOST or settings.SITE_URL
+    if host:
+        env["POSTHOG_HOST"] = host
     env["STAMPHOG_EXTRA_PROPERTIES"] = json.dumps(properties, separators=(",", ":"))
     return env
 
@@ -389,7 +396,7 @@ def _sandbox_egress_allowlist(gateway_url: str) -> list[str]:
     The docker backend (local dev) ignores the allowlist.
     """
     domains = ["github.com", "pypi.org", "files.pythonhosted.org"]
-    for url in (gateway_url, os.environ.get("POSTHOG_HOST", "")):
+    for url in (gateway_url, os.environ.get("POSTHOG_HOST") or settings.POSTHOG_HOST or settings.SITE_URL):
         host = urlparse(url).hostname
         if host:
             domains.append(host)

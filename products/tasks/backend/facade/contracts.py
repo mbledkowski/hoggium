@@ -9,9 +9,9 @@ with runtime validation on construction) so a malformed mapper surfaces a
 ``ValidationError`` at the boundary instead of a confusing failure deep in a caller.
 
 Behavioral/wiring surfaces (sandbox classes, the multi-turn agent machinery, temporal
-workflows, max tools, webhook handlers) are NOT data and are not modelled here — they
+workflows, webhook handlers) are NOT data and are not modelled here — they
 cross the boundary through sibling facade submodules (``sandbox``, ``warm``,
-``agents``, ``temporal``, ``max_tools``, ``webhooks``, …), with DTOs here only for
+``agents``, ``temporal``, ``webhooks``, …), with DTOs here only for
 their data results.
 """
 

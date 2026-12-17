@@ -1,5 +1,6 @@
 from collections.abc import Callable
 
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from parameterized import parameterized
@@ -14,10 +15,8 @@ from products.experiments.backend.experiment_saved_metric_service import Experim
 from products.experiments.backend.models.experiment import Experiment, ExperimentSavedMetric, ExperimentToSavedMetric
 from products.feature_flags.backend.models.feature_flag import FeatureFlag
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestExperimentSavedMetricsCRUD(APILicensedTest):
+class TestExperimentSavedMetricsCRUD(APIBaseTest):
     def test_http_saved_metric_validation_runs_once(self) -> None:
         original_validate_query = ExperimentSavedMetricService.validate_query
         validate_query_call_count = 0

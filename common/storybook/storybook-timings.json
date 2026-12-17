@@ -3744,81 +3744,6 @@
 		"firefox": 6.302,
 		"webkit": 2.019
 	},
-	"products/engineering_analytics/frontend/components/DeliveryPipeline.stories.tsx": {
-		"chromium": 7.68,
-		"firefox": 5.943,
-		"webkit": 2.793
-	},
-	"products/engineering_analytics/frontend/components/LeadTimeBoxPlot.stories.tsx": {
-		"chromium": 5.429,
-		"firefox": 5.872,
-		"webkit": 2.556
-	},
-	"products/engineering_analytics/frontend/components/RunActivityChart.stories.tsx": {
-		"chromium": 4.214,
-		"firefox": 4.36,
-		"webkit": 1.733
-	},
-	"products/engineering_analytics/frontend/scenes/CIExplorerScene.stories.tsx": {
-		"chromium": 7.847,
-		"firefox": 3.095,
-		"webkit": 4.041
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsAuthorScene.stories.tsx": {
-		"chromium": 11.359,
-		"firefox": 5.824,
-		"webkit": 6.109
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsAuthors.stories.tsx": {
-		"chromium": 8.388,
-		"firefox": 5.041,
-		"webkit": 3.506
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsDeploys.stories.tsx": {
-		"chromium": 15.421,
-		"firefox": 7.991,
-		"webkit": 5.514
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsTeamScene.stories.tsx": {
-		"chromium": 17.417,
-		"firefox": 4.549,
-		"webkit": 5.507
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsTeams.stories.tsx": {
-		"chromium": 7.516,
-		"firefox": 4.177,
-		"webkit": 2.627
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsTests.stories.tsx": {
-		"chromium": 10.507,
-		"firefox": 5.491,
-		"webkit": 4.201
-	},
-	"products/engineering_analytics/frontend/scenes/EngineeringAnalyticsWorkflows.stories.tsx": {
-		"chromium": 7.491,
-		"firefox": 4.649,
-		"webkit": 3.296
-	},
-	"products/engineering_analytics/frontend/scenes/PullRequestDetailScene.stories.tsx": {
-		"chromium": 9.648,
-		"firefox": 5.486,
-		"webkit": 5.137
-	},
-	"products/engineering_analytics/frontend/scenes/RepoOverviewScene.stories.tsx": {
-		"chromium": 14.495,
-		"firefox": 4.548,
-		"webkit": 4.622
-	},
-	"products/engineering_analytics/frontend/scenes/WorkflowRunDetailScene.stories.tsx": {
-		"chromium": 11.312,
-		"firefox": 5.334,
-		"webkit": 4.662
-	},
-	"products/engineering_analytics/frontend/scenes/WorkflowRunsScene.stories.tsx": {
-		"chromium": 9.662,
-		"firefox": 5.446,
-		"webkit": 5.509
-	},
 	"products/error_tracking/frontend/ErrorTracking.stories.tsx": {
 		"chromium": 78.254,
 		"firefox": 38.626,
@@ -4003,11 +3928,6 @@
 		"chromium": 12.206,
 		"firefox": 7.967,
 		"webkit": 3.98
-	},
-	"products/games/frontend/ShipIt/ShipIt.stories.tsx": {
-		"chromium": 5.948,
-		"firefox": 2.656,
-		"webkit": 3.007
 	},
 	"products/groups/frontend/pages/Groups.stories.tsx": {
 		"chromium": 8.331,
@@ -4844,11 +4764,6 @@
 		"firefox": 5.022,
 		"webkit": 4.366
 	},
-	"products/review_hog/frontend/CodeReviewScene.stories.tsx": {
-		"chromium": 41.686,
-		"firefox": 18.804,
-		"webkit": 21.213
-	},
 	"products/signals/frontend/inbox/InboxScene.stories.tsx": {
 		"chromium": 45.782,
 		"firefox": 23.202,
@@ -5194,21 +5109,6 @@
 		"firefox": 4.369,
 		"webkit": 3.672
 	},
-	"products/stamphog/frontend/scenes/StamphogAreaScene/CodeYouOwn.stories.tsx": {
-		"chromium": 3.582,
-		"firefox": 4.397,
-		"webkit": 3.457
-	},
-	"products/stamphog/frontend/scenes/StamphogDigestsScene/DigestHistoryModal.stories.tsx": {
-		"chromium": 7.825,
-		"firefox": 3.672,
-		"webkit": 3.669
-	},
-	"products/stamphog/frontend/scenes/StamphogRunsScene/AutoApprovalRuns.stories.tsx": {
-		"chromium": 5.647,
-		"firefox": 4.003,
-		"webkit": 2.477
-	},
 	"products/subscriptions/frontend/components/SubscriptionSummaries/SubscriptionSummaries.stories.tsx": {
 		"chromium": 3.945,
 		"firefox": 2.467,
@@ -5328,16 +5228,6 @@
 		"chromium": 4.451,
 		"firefox": 3.099,
 		"webkit": 2.006
-	},
-	"products/visual_review/frontend/scenes/VisualReviewFlakinessScene.stories.tsx": {
-		"chromium": 9.519,
-		"firefox": 5.543,
-		"webkit": 4.278
-	},
-	"products/visual_review/frontend/scenes/VisualReviewRunScene.stories.tsx": {
-		"chromium": 24.609,
-		"firefox": 14.462,
-		"webkit": 16.39
 	},
 	"products/warehouse_sources/frontend/components/SourceDestinationsBanner.stories.tsx": {
 		"chromium": 6.044,

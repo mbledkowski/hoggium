@@ -42,13 +42,6 @@ tools:
       copy:
           - ~/.config/graphite
 
-    - name: metabase
-      description: 'Metabase SSO cookies for the querying-production-databases-via-metabase skill (hogli metabase:*, regions us/eu/dev)'
-      copy:
-          - ~/.config/posthog/metabase/cookie-us
-          - ~/.config/posthog/metabase/cookie-eu
-          - ~/.config/posthog/metabase/cookie-dev
-
     - name: opencode
       description: 'opencode (opencode.ai): terminal-based AI coding agent'
       install: |

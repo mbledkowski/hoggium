@@ -28,7 +28,7 @@ describe("validationCommandKey", () => {
       "env CI=1 timeout -k 5s 2m npx --no-install tsgo --noEmit",
       "cd frontend && npx -y --package typescript tsc --noEmit",
       "hogli test tests/unit",
-      ".codex/with-mise hogli test tests/unit",
+      ".agents/with-mise hogli test tests/unit",
       "bin/dev-exec hogli test tests/unit",
       'mise x -- bash -c "pnpm test tests/unit"',
       "mise exec -C . -- pnpm test tests/unit",

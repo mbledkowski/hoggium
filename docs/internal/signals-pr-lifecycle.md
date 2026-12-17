@@ -46,7 +46,7 @@ A step closed this way does not roll up into its plan, so the plan stays open.
 A person can restore the report, and a later matching signal starts a new report linked to it.
 A project that never chose has the setting on only when the project was created on or after 2026-12-01.
 
-Web and Desktop use the same report action and run-state rules from `@posthog/agent-contracts/signal-report-state`.
+The web app uses report action and run-state rules from `@posthog/agent-contracts/signal-report-state`.
 A person can resolve Ready, Pending input, Failed, Closed, and Monitoring reports.
 Monitoring and Closed reports show a completed agent run.
 A closed or merged implementation PR does not trigger an open-PR warning in a resolve or dismiss dialog.
@@ -557,7 +557,7 @@ They apply to current membership so unrelated concurrent edits survive.
 Replacement and confirmation require the state the person saw.
 Read the reviewer artefact named by that state when preparing either operation.
 Clients can send explicit `targets` with an add/remove action while retaining a full `content` list for older servers.
-Protected reports reject full replacements without state; older Desktop/mobile clients must update before rollout.
+Protected reports reject full replacements without state.
 
 Automatic results distinguish `selected`, `no_suitable_owner`, and `lookup_failed`.
 Generated clients omit `reviewer_outcome` unless the caller supplies it; the backend treats an omitted outcome as `selected` only while processing reviewer state.
@@ -743,7 +743,6 @@ New failed reports consume a daily inbox slot when they first become visible.
 Existing failed reports without a visibility timestamp remain historical backlog; they do not consume the rollout day's slots.
 Signal admission checks the daily report limit before billable processing. Accepted signals finish buffering, report generation, and automatic implementation even if the limit is reached meanwhile. This can take the day's count above the configured limit; new work remains blocked. The configured limit, visibility-based count, and project-local day boundary are unchanged.
 Provider 400 errors containing `specified API usage limits` in the signal safety filter skip activity retries. The buffer carries the failed signals into a fresh run and pauses for 15 minutes before trying again, so the pause does not consume the previous run's one-hour timeout. Safe signals in the same batch still proceed to grouping. Before each safety-filter attempt, the buffer drops the entire batch if its oldest signal has waited more than seven days, including newer signals in that batch. Each signal retains its first buffer arrival time across retries and fresh runs; signals from older workflow histories start aging when the buffer first records that time. Expired signals increment `signals_dropped_total` with stage `buffer` and reason `expired`. Other failures keep their existing retry behavior. Processing resumes on the next retry after the provider limit is raised or resets; a lower error count alone does not confirm recovery.
-The desktop eligibility change must ship separately after this backend transition is deployed.
 A suppressed report can resolve if its prior status was `ready`, `pending_input`, `failed`, or `resolved`.
 
 ## Scout revisions

@@ -165,9 +165,7 @@ from posthog.schema_enums import (
     GroupMathType as GroupMathType,
     GroupTypeIndex as GroupTypeIndex,
     HeatmapSortOrder as HeatmapSortOrder,
-    HedgehogActorAccessoryOption as HedgehogActorAccessoryOption,
-    HedgehogActorColorOption as HedgehogActorColorOption,
-    HedgehogActorSkinOption as HedgehogActorSkinOption,
+    HedgehogColorOptions as HedgehogColorOptions,
     HideViewedRecordings as HideViewedRecordings,
     HogLanguage as HogLanguage,
     HogQLAlertEvaluation as HogQLAlertEvaluation,
@@ -3159,9 +3157,9 @@ class MinimalHedgehogConfig(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    accessories: list[HedgehogActorAccessoryOption] | None = None
-    color: HedgehogActorColorOption | None = None
-    skin: HedgehogActorSkinOption | None = None
+    accessories: list[str]
+    color: HedgehogColorOptions | None = None
+    skin: str | None = None
     use_as_profile: bool
 
 

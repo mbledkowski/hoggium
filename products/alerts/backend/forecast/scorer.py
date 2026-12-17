@@ -132,8 +132,6 @@ def _forecast(
     if access_error:
         raise ForecastDetectorPausedError(f"{access_error} {messages.paused_suffix}".strip())
 
-    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
-
     try:
         return forecast(
             series,
@@ -141,7 +139,7 @@ def _forecast(
             ai_product=FORECAST_DETECTOR_AI_PRODUCT,
             team_id=attribution.team.id,
             trace_id=f"alert-forecast-detector-{uuid.uuid4()}",
-            privacy_mode=is_privacy_mode_enabled(attribution.team),
+            privacy_mode=False,
         )
     except ForecastNotConfiguredError as error:
         raise ForecastDetectorNotConfiguredError(messages.not_configured) from error

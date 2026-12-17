@@ -92,7 +92,6 @@
         "@hoggium/products-authorization": "workspace:*",
         "@hoggium/products-autoresearch": "workspace:*",
         "@hoggium/products-batch-exports": "workspace:*",
-        "@hoggium/products-billing-alerts": "workspace:*",
         "@hoggium/products-business-intelligence": "workspace:*",
         "@hoggium/products-business-knowledge": "workspace:*",
         "@hoggium/products-canvas": "workspace:*",

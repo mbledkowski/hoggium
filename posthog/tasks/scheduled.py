@@ -28,7 +28,6 @@ from posthog.tasks.hypercache_verification import (
 from posthog.tasks.integrations import expire_unverified_email_senders, refresh_integrations
 from posthog.tasks.js_snippet_versioning import sync_js_snippet_manifest
 from posthog.tasks.proxy import reconcile_managed_proxies
-from posthog.tasks.quota_migration import schedule_quota_redis_comparison
 from posthog.tasks.remote_config import (
     cleanup_stale_remote_config_expiry_tracking_task,
     refresh_expiring_remote_config_cache_entries,
@@ -45,7 +44,6 @@ from posthog.tasks.tasks import (
     clear_expired_sessions,
     clickhouse_clear_removed_data,
     clickhouse_errors_count,
-    clickhouse_materialize_columns,
     clickhouse_mutation_count,
     clickhouse_part_count,
     clickhouse_row_count,
@@ -74,7 +72,6 @@ from posthog.tasks.tasks import (
 )
 from posthog.tasks.team_event_volume import update_team_event_volumes
 from posthog.tasks.team_llm_gateway_policy import refresh_expiring_llm_gateway_policy_cache_entries
-from posthog.tasks.team_llm_gateway_quota import reconcile_llm_gateway_quota_projection
 from posthog.tasks.team_metadata import cleanup_stale_expiry_tracking_task, refresh_expiring_team_metadata_cache_entries
 from posthog.tasks.uploaded_media import sweep_abandoned_media_uploads_task
 from posthog.tasks.wizard_blocklist import revoke_blocklisted_gateway_credentials
@@ -306,14 +303,6 @@ def add_periodic_task_with_expiry(
 
 
 def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
-    if settings.QUOTA_LIMITING_REDIS_URL:
-        add_periodic_task_with_expiry(
-            sender,
-            crontab(minute="*/10"),
-            schedule_quota_redis_comparison.s(),
-            name="compare-quota-redis",
-            expires_seconds=300,
-        )
     add_periodic_task_with_expiry(
         sender, crontab(minute="11"), delete_orphaned_fragments.s(), name="delete-orphaned-ui-customization"
     )
@@ -831,15 +820,6 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
     )
 
     if settings.EE_AVAILABLE:
-        materialize_columns_crontab = get_crontab(settings.MATERIALIZE_COLUMNS_SCHEDULE_CRON)
-
-        if materialize_columns_crontab:
-            sender.add_periodic_task(
-                materialize_columns_crontab,
-                clickhouse_materialize_columns.s(),
-                name="clickhouse materialize columns",
-            )
-
         sender.add_periodic_task(
             crontab(minute="10", hour="*/12"),
             find_flags_with_enriched_analytics.s(),
@@ -1241,15 +1221,6 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
         crontab(hour="*", minute="10"),
         refresh_gateway_credentials.s(),
         name="gateway credential cache sync",
-    )
-
-    # Gateway quota projection reconcile - every 15 min, offset from the quota-limiting run and
-    # the :05/:10 gateway cache refreshes, so a missed signal or an expiring blob heals within a tick
-    add_periodic_task_with_expiry(
-        sender,
-        crontab(minute="7,22,37,52"),
-        reconcile_llm_gateway_quota_projection.s(),
-        name="llm-gateway quota projection reconcile",
     )
 
     # Gateway credential last-used drain - every 5 min; the only writer of last_used_at for gateway keys.

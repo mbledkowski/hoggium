@@ -1706,17 +1706,15 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
 
     @patch("products.slack_app.backend.api.does_other_region_claim_workspace", return_value=False)
     @patch("products.slack_app.backend.api._post_slack_user_feedback")
-    @patch("ee.billing.quota_limiting.is_team_limited", return_value=True)
     @patch("products.slack_app.backend.api.SlackIntegration")
     @patch("products.slack_app.backend.api.asyncio.run")
     @patch("products.slack_app.backend.api.sync_connect")
     @override_settings(DEBUG=False, CLOUD_DEPLOYMENT="US")
-    def test_over_quota_team_still_starts_workflow_for_in_workflow_enforcement(
+    def test_workflow_starts_for_in_workflow_enforcement(
         self,
         mock_sync_connect,
         mock_asyncio_run,
         mock_slack_cls,
-        _mock_is_team_limited,
         mock_post_feedback,
         _mock_us_claim,
     ):

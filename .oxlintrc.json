@@ -231,14 +231,6 @@
             }
         },
         {
-            "files": ["services/stripe-app/src/**/*.{ts,tsx}"],
-            "rules": {
-                "react/forbid-elements": "off",
-                "react/forbid-dom-props": "off",
-                "no-restricted-imports": "off"
-            }
-        },
-        {
             "files": [
                 "services/mcp/src/ui-apps/**/*.{ts,tsx}",
                 "products/**/mcp/apps/**/*.{ts,tsx}",

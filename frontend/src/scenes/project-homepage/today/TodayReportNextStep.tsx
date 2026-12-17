@@ -32,7 +32,7 @@ export function TodayReportNextStep({
     surface?: InboxReportActionSurface
 }): JSX.Element | null {
     const { createPrDisabledReason, aiConsentDisabledReason } = useValues(inboxTaskKickoffLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const logic = todayReportLogic({ reportId: report.id })
     const { reportState, reportUrl, isSample, page, askingAi, composerOpen, draft } = useValues(logic)
     const { askAboutReport, openComposer, setDraft } = useActions(logic)
@@ -80,15 +80,17 @@ export function TodayReportNextStep({
                         surface={surface}
                     />
                 )}
-                <Button
-                    className={primary ? undefined : '-ms-2'}
-                    onClick={focusComposer}
-                    disabledReason={askDisabledReason}
-                    data-attr="today-report-ask"
-                >
-                    <IconSparkles />
-                    Ask about it
-                </Button>
+                {aiChatRenderable && (
+                    <Button
+                        className={primary ? undefined : '-ms-2'}
+                        onClick={focusComposer}
+                        disabledReason={askDisabledReason}
+                        data-attr="today-report-ask"
+                    >
+                        <IconSparkles />
+                        Ask about it
+                    </Button>
+                )}
             </div>
             {note && (
                 <Text size="xs" render={<p />} className="flex items-center gap-1.5">
@@ -96,7 +98,7 @@ export function TodayReportNextStep({
                     <span>{note}</span>
                 </Text>
             )}
-            {composerOpen && (
+            {composerOpen && aiChatRenderable && (
                 <Composer.Root
                     value={draft}
                     onChange={setDraft}

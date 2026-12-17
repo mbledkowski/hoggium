@@ -32,8 +32,8 @@ export function HelpMenu({ iconOnly = false }: { iconOnly?: boolean }): JSX.Elem
     const { isHelpMenuOpen, triggerBadgeContent, triggerBadgeStatus } = useValues(helpMenuLogic)
     const { setHelpMenuOpen } = useActions(helpMenuLogic)
     const { user } = useValues(userLogic)
-    const { preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { preflight, proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { healthSummary, unsnoozedCount, snoozedCount } = useValues(healthSummaryLogic)
 
     return (
@@ -97,54 +97,58 @@ export function HelpMenu({ iconOnly = false }: { iconOnly?: boolean }): JSX.Elem
                                 <Label intent="menu" className="px-2">
                                     Help
                                 </Label>
-                                <Menu.Item
-                                    render={(props) =>
-                                        aiChatBackendAvailable ? (
-                                            <Link
-                                                {...props}
-                                                to={urls.ai()}
-                                                buttonProps={{ menuItem: true }}
-                                                data-attr="more-menu-ask-ai-button"
-                                            >
-                                                Ask Hoggium AI
-                                                <IconSparkles className="text-ai" />
-                                            </Link>
-                                        ) : (
-                                            <ButtonPrimitive
-                                                {...props}
-                                                menuItem
-                                                disabled
-                                                disabledReasons={{ [AI_CHAT_UNAVAILABLE_REASON]: true }}
-                                                data-attr="more-menu-ask-ai-button"
-                                            >
-                                                Ask Hoggium AI
-                                                <IconSparkles className="text-ai" />
-                                            </ButtonPrimitive>
-                                        )
-                                    }
-                                />
-                                <Menu.Item
-                                    onClick={() => {
-                                        if (!proprietaryFeaturesDisabledReason) {
-                                            openSidePanel(SidePanelTab.Support)
+                                {aiChatRenderable && (
+                                    <Menu.Item
+                                        render={(props) =>
+                                            aiChatBackendAvailable ? (
+                                                <Link
+                                                    {...props}
+                                                    to={urls.ai()}
+                                                    buttonProps={{ menuItem: true }}
+                                                    data-attr="more-menu-ask-ai-button"
+                                                >
+                                                    Ask Hoggium AI
+                                                    <IconSparkles className="text-ai" />
+                                                </Link>
+                                            ) : (
+                                                <ButtonPrimitive
+                                                    {...props}
+                                                    menuItem
+                                                    disabled
+                                                    disabledReasons={{ [AI_CHAT_UNAVAILABLE_REASON]: true }}
+                                                    data-attr="more-menu-ask-ai-button"
+                                                >
+                                                    Ask Hoggium AI
+                                                    <IconSparkles className="text-ai" />
+                                                </ButtonPrimitive>
+                                            )
                                         }
-                                    }}
-                                    render={
-                                        <ButtonPrimitive
-                                            menuItem
-                                            disabled={!!proprietaryFeaturesDisabledReason}
-                                            disabledReasons={
-                                                proprietaryFeaturesDisabledReason
-                                                    ? { [proprietaryFeaturesDisabledReason]: true }
-                                                    : undefined
+                                    />
+                                )}
+                                {proprietaryFeaturesRenderable && (
+                                    <Menu.Item
+                                        onClick={() => {
+                                            if (!proprietaryFeaturesDisabledReason) {
+                                                openSidePanel(SidePanelTab.Support)
                                             }
-                                            data-attr="more-menu-support-button"
-                                        >
-                                            Support
-                                            <IconOpenSidebar className="size-3" />
-                                        </ButtonPrimitive>
-                                    }
-                                />
+                                        }}
+                                        render={
+                                            <ButtonPrimitive
+                                                menuItem
+                                                disabled={!!proprietaryFeaturesDisabledReason}
+                                                disabledReasons={
+                                                    proprietaryFeaturesDisabledReason
+                                                        ? { [proprietaryFeaturesDisabledReason]: true }
+                                                        : undefined
+                                                }
+                                                data-attr="more-menu-support-button"
+                                            >
+                                                Support
+                                                <IconOpenSidebar className="size-3" />
+                                            </ButtonPrimitive>
+                                        }
+                                    />
+                                )}
                                 <Label intent="menu" className="px-2 mt-3">
                                     System
                                 </Label>

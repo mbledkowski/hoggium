@@ -46,14 +46,13 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # DEV_API_KEY ships with ee/settings.py, which OSS builds never load.
         dev_api_key = getattr(settings, "DEV_API_KEY", None)
         if not settings.DEBUG:
             raise CommandError("This command can only run with DEBUG=True")
         if settings.CLOUD_DEPLOYMENT:
             raise CommandError("This command cannot run in cloud deployments")
         if not dev_api_key:
-            raise CommandError("settings.DEV_API_KEY is not configured (it ships with the EE settings)")
+            raise CommandError("settings.DEV_API_KEY is not configured")
 
         email = options["email"]
         scopes = options["scopes"]

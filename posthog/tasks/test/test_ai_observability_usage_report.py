@@ -46,7 +46,6 @@ from posthog.utils import DayRange, get_previous_day
 
 from products.ai_observability.backend.models.offline_evaluations import OfflineEvaluationUsageLedger
 from products.ai_observability.backend.models.score_definitions import ScoreDefinition
-from products.ai_observability.backend.offline_evaluation_billing import get_offline_evaluation_usage
 from products.ai_observability.backend.offline_evaluation_service import (
     OfflineEvaluationIngestionService,
     OfflineExperimentService,
@@ -57,8 +56,6 @@ from products.ai_observability.backend.offline_evaluation_types import (
     ResultSubmission,
     UploadSubmission,
 )
-
-from ee.billing.quota_limiting import _aggregate_quota_usage
 
 
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
@@ -649,12 +646,6 @@ class TestAIObservabilityUsageReport(APIBaseTest, ClickhouseTestMixin, Clickhous
             )
         else:
             self.assertEqual(analytics_reports, {})
-        quotas = _aggregate_quota_usage(
-            [self.team],
-            all_data,
-            offline_usage=get_offline_evaluation_usage(period.start, period.start + timedelta(days=1)),
-        )
-        self.assertEqual(quotas.usage[org_id]["llm_events"], ingested + offline)
         self.assertEqual(
             list(OfflineEvaluationUsageLedger.objects.for_team(self.team.id).order_by("id").values()), before
         )

@@ -105,7 +105,7 @@ export function MarkdownNotebookV2({
     } = useValues(notebookLogic)
     const { user } = useValues(userLogic)
     const { dataProcessingAccepted } = useValues(aiConsentLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { session: btwSession } = useValues(notebookBtwLogic({ shortId }))
     const { openBtw, closeBtw } = useActions(notebookBtwLogic({ shortId }))
     const markdownRegistry = NOTEBOOK_MARKDOWN_REGISTRY
@@ -791,8 +791,8 @@ export function MarkdownNotebookV2({
                         onConflict={reportMarkdownMergeConflicts}
                         remoteCarets={remoteCarets}
                         onCaretChange={isEditable ? publishMarkdownCaret : undefined}
-                        onAskAI={isEditable ? handleAskAI : undefined}
-                        onBtw={isEditable ? openBtw : undefined}
+                        onAskAI={isEditable && aiChatRenderable ? handleAskAI : undefined}
+                        onBtw={isEditable && aiChatRenderable ? openBtw : undefined}
                         convertExternalDataTransferToNodes={isEditable ? convertExternalDataTransferToNodes : undefined}
                         isAskAIDisabled={inlineAIRequests.length > 0}
                         askAIDisabledReason={

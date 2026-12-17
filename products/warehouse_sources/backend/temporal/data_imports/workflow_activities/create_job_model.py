@@ -9,7 +9,6 @@ from django.db import IntegrityError, close_old_connections
 from django.db.models import Max
 from django.utils import timezone
 
-import redis
 from structlog.contextvars import bind_contextvars
 from temporalio import activity
 
@@ -48,13 +47,7 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.core.rep
 from products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline_v3.sync_lock import (
     get_v3_pipeline_lock_holder,
 )
-from products.warehouse_sources.backend.temporal.data_imports.util import (
-    NonRetryableException,
-    retry_internal_db_operation,
-)
-from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits import (
-    billing_limit_reached,
-)
+from products.warehouse_sources.backend.temporal.data_imports.util import NonRetryableException
 from products.warehouse_sources.backend.types import ExternalDataSourceType
 
 LOGGER = get_logger(__name__)
@@ -373,11 +366,6 @@ class CreateExternalDataJobModelActivityOutputs:
     # True when the pre-extraction repartition activity has a rewrite, swap or on-disk measurement to
     # do. Defaults True so a payload from a worker that predates the field still schedules it.
     repartition_needed: bool = True
-    # True when this activity already answered the billing-limit question, so the workflow reads
-    # `hit_billing_limit` instead of scheduling the separate check. Defaults False so a payload
-    # recorded before the field existed still replays the check activity it recorded.
-    billing_limit_checked: bool = False
-    hit_billing_limit: bool = False
     # True when the post-import source-templates activity has anything to create: only a Stripe
     # source's first completed sync does. Defaults True so a payload that predates the field still
     # schedules the activity its history recorded.
@@ -521,21 +509,6 @@ def create_external_data_job_model_activity(
         # scheduling it at all, which for most syncs is its whole cost.
         repartition_needed = repartition_activity_has_work(schema, job)
 
-        # Answered here, after the job row exists, in the order the separate activity ran it. A
-        # transient app-DB failure is retried in place: this activity has one Temporal attempt.
-        # A quota-limiter Redis outage that outlasts the in-place retries leaves the question
-        # unanswered instead, so the workflow asks the separate activity, which has Temporal
-        # retries of its own, rather than failing the run here.
-        try:
-            hit_billing_limit = retry_internal_db_operation(
-                lambda: billing_limit_reached(job, source, inputs.team_id, logger)
-            )
-            billing_limit_checked = True
-        except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError):
-            logger.warning("Billing limit check could not reach Redis, deferring it to the billing activity")
-            hit_billing_limit = False
-            billing_limit_checked = False
-
         # Read before this run's own outcome can move it, so it is not counted against itself.
         failed_runs_in_a_row = schema.failed_runs_in_a_row
 
@@ -560,8 +533,6 @@ def create_external_data_job_model_activity(
             fast_return_eligible=fast_return_eligible,
             scheduled_full_refresh=scheduled_full_refresh,
             repartition_needed=repartition_needed,
-            billing_limit_checked=billing_limit_checked,
-            hit_billing_limit=hit_billing_limit,
             source_templates_needed=source_templates_needed,
             import_handoffs_are_free=settings.DATA_WAREHOUSE_IMPORT_FREE_HANDOFFS_ENABLED,
             failed_runs_in_a_row=failed_runs_in_a_row,

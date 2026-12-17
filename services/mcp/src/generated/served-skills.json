@@ -449,9 +449,6 @@
             "audience": "customer",
             "feature_flag": "engineering-analytics"
         },
-        "understanding-billing-usage": {
-            "audience": "customer"
-        },
         "validating-and-publishing-canvases": {
             "audience": "customer",
             "feature_flag": "today-rail-nav"

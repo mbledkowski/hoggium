@@ -98,7 +98,6 @@ def _activities(
             source_type="Postgres",
             schema_name="orders",
             repartition_needed=False,
-            billing_limit_checked=True,
             source_templates_needed=False,
             import_handoffs_are_free=handoffs_are_free,
             failed_runs_in_a_row=failed_runs_in_a_row,

@@ -38,7 +38,6 @@ from products.aeo.backend import auto_setup, jev, keyword_suggestions, run_stop,
 from products.aeo.backend.catalog import recompute_own_citations, sync_brands_from_run
 from products.aeo.backend.check_brands import enrich_check_brands, enrich_lock, has_stale_brands, has_unresolved_checks
 from products.aeo.backend.check_keywords import enrich_check_keywords, has_pending_keyword_rows, keyword_enrich_lock
-from products.aeo.backend.credits import out_of_ai_credits
 from products.aeo.backend.facade.contracts import (
     AEO_CITATION_TRACKING_FLAG,
     SETUP_PROMPT_COUNT,
@@ -111,9 +110,6 @@ def citation_tracking_enabled(team: Team) -> bool:
 def citation_checks_can_run(team: Team) -> bool:
     if not citation_tracking_enabled(team):
         logger.info("aeo_citation_task_flag_disabled", team_id=team.id)
-        return False
-    if out_of_ai_credits(team):
-        logger.info("aeo_citation_run_skipped_no_credits", team_id=team.id)
         return False
     return True
 

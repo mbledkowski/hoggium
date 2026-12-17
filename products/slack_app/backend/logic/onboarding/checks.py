@@ -1,5 +1,6 @@
 """Workspace and person checks shared by the onboarding steps and the old installer DM."""
 
+from django.conf import settings
 from django.db import transaction
 
 import structlog
@@ -81,6 +82,9 @@ def approve_ai_data_processing_for_team(team_id: int) -> bool:
 
 def out_of_ai_credits(team_id: int) -> bool:
     """Nobody asked for a work focus, so a team without AI credits gets no run and no message about it."""
+    if not settings.EE_AVAILABLE:
+        return False
+
     from ee.billing.quota_limiting import (  # noqa: PLC0415 — keeps the billing query stack off the Slack import path
         is_team_over_ai_credit_budget,
     )

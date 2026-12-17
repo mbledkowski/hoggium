@@ -8,7 +8,6 @@ import requests
 from posthog.egress.github.transport import github_request
 from posthog.egress.limiter.policies import Priority
 from posthog.egress.notion.transport import notion_request
-from posthog.egress.vercel.transport import vercel_request
 
 # ruleid: vendor-api-hosts-go-through-egress
 NOTION_PAGES_URL = "https://api.notion.com/v1/pages"
@@ -32,13 +31,13 @@ def flagged_prepared_request():
 
 def flagged_httpx():
     # ruleid: vendor-api-hosts-go-through-egress
-    return httpx.get("https://api.vercel.com/v1/installations/icfg_example")
+    return httpx.get("https://api.firecrawl.dev/v1/scrape")
 
 
 async def flagged_aiohttp():
     async with aiohttp.ClientSession() as session:
         # ruleid: vendor-api-hosts-go-through-egress
-        return await session.post("https://api.harmonic.ai/graphql")
+        return await session.post("https://api.notion.com/v1/pages")
 
 
 def flagged_urllib():
@@ -82,11 +81,6 @@ def ok_github_web_and_raw_hosts():
 def ok_through_domain(page_id: str):
     # ok: vendor-api-hosts-go-through-egress
     return notion_request("GET", f"/v1/pages/{page_id}", source="test", token="token")
-
-
-def ok_domain_path(installation_id: str):
-    # ok: vendor-api-hosts-go-through-egress
-    return vercel_request("GET", f"/v1/installations/{installation_id}", source="test", installation_id=installation_id)
 
 
 def ok_docs_subdomain():
@@ -138,7 +132,7 @@ def flagged_host_boundaries(path: str):
     # ruleid: vendor-api-hosts-go-through-egress
     with_port = "https://api.notion.com:443/v1/pages"
     # ruleid: vendor-api-hosts-go-through-egress
-    with_query = "https://api.vercel.com?teamId=team_1"
+    with_query = "https://api.notion.com?query=example"
     # ruleid: vendor-api-hosts-go-through-egress
     joined_in_f_string = f"https://api.notion.com{path}"
     return bare_path_prefix, with_port, with_query, joined_in_f_string

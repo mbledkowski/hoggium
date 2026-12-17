@@ -10,9 +10,13 @@ import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLog
 
 import { todayNewChatUrl } from './todayShellLogic'
 
-export function TodayNewChatButton(): JSX.Element {
+export function TodayNewChatButton(): JSX.Element | null {
     const { location, searchParams } = useValues(router)
-    const { effectivePhaiView, aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { effectivePhaiView, aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    // Production builds omit the unavailable new-chat entry point entirely.
+    if (!aiChatRenderable) {
+        return null
+    }
     const newChatUrl = todayNewChatUrl(effectivePhaiView)
     // A legacy chat in progress also sits on `/ai`, with its id in `chat`.
     const starting = location.pathname.endsWith(newChatUrl) && !searchParams.chat && !searchParams.task

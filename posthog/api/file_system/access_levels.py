@@ -15,12 +15,9 @@ from rest_framework import serializers
 from posthog.api.file_system.deletion import (
     ModelRegistration,
     get_file_system_registration,
-    get_non_pk_keyed_file_system_types,
     is_pk_keyed_file_system_type,
 )
-from posthog.models import Team
 from posthog.scopes.catalog import APIScopeObject
-from posthog.settings import EE_AVAILABLE
 
 from products.access_control.backend.facade.user_access_control import (
     ACCESS_CONTROL_RESOURCES,
@@ -382,66 +379,6 @@ def entries_missing_access_level(
         if (level := levels.get((entry_type, ref, team_id))) is None
         or not access_level_satisfied_for_resource(cast(APIScopeObject, entry_type), level, required_level)
     ]
-
-
-def denied_short_id_refs(user_access_control: UserAccessControl, project_id: int) -> dict[tuple[str, int], list[str]]:
-    """Refs denied by a 'none' grant, for the file system types not keyed by primary key.
-
-    AccessControl rows always store the object's pk in `resource_id`, so for types whose file
-    system `ref` is a short_id the grant has to be translated into refs before it can be matched
-    against the tree. The tree lists rows from every environment in the project, so a grant has
-    to be checked - and its matching ref translated - against the team it was actually made in:
-    keyed by (type, team_id) so the caller can exclude a denied ref only within its own team,
-    not project-wide.
-
-    Costs one `Team` query per request plus one access-control preload per environment; the
-    per-team instances are memoized on `user_access_control`, so the serializer's own resolution
-    pass later in the same request reuses them rather than repeating either.
-    """
-    # Mirrors the early returns in `filter_and_annotate_file_system_queryset`, which discards
-    # this result in exactly these cases: these users see everything, and without the
-    # entitlement stale rules in the DB must be ignored rather than enforced.
-    if user_access_control.user.is_staff or user_access_control.is_organization_admin:
-        return {}
-    if not EE_AVAILABLE or not user_access_control.access_controls_supported:
-        return {}
-
-    resources = [
-        entry_type for entry_type in get_non_pk_keyed_file_system_types() if _is_access_controlled_type(entry_type)
-    ]
-    if not resources:
-        return {}
-
-    team_ids = Team.objects.filter(project_id=project_id).values_list("id", flat=True)
-    access_controls_by_team = _user_access_controls_by_team(user_access_control, team_ids)
-
-    denied_refs: dict[tuple[str, int], list[str]] = {}
-    for team_id, team_uac in access_controls_by_team.items():
-        denied_pks = team_uac.none_denied_object_ids(cast(Sequence[APIScopeObject], resources))
-        for entry_type, pks in denied_pks.items():
-            registration = get_file_system_registration(entry_type)
-            if registration is None:
-                continue
-            model = apps.get_model(registration.app_label, registration.model_name)
-            # Grants are stored as strings, so coerce through the model's own pk field rather
-            # than assuming a shape - these types include both integer and UUID primary keys,
-            # and a value the pk field rejects would make the query raise.
-            pk_field = model._meta.pk
-            valid_pks = []
-            for pk in pks:
-                try:
-                    valid_pks.append(pk_field.to_python(pk))
-                except (DjangoValidationError, ValueError, TypeError):
-                    continue
-            if not valid_pks:
-                continue
-            manager = getattr(model, registration.manager_name, model._default_manager)
-            refs = manager.filter(**{f"{registration.team_field}_id": team_id, "pk__in": valid_pks}).values_list(
-                registration.lookup_field, flat=True
-            )
-            if refs:
-                denied_refs[(entry_type, team_id)] = [str(ref) for ref in refs]
-    return denied_refs
 
 
 # Adds a `user_access_level` field to serializers of models that reference project objects

@@ -4976,14 +4976,12 @@ class TestTaskAPI(BaseTaskAPITest):
     @parameterized.expand([(1, 2), (1, 1), (2, 1)])
     @patch("products.tasks.backend.presentation.views.api.TaskViewSet._warm_enabled", return_value=True)
     @patch("products.tasks.backend.facade.api._resolve_cloud_pr_authorship_mode", return_value=(None, None))
-    @patch("products.tasks.backend.logic.services.warm.is_team_limited", return_value=False)
     @patch("products.tasks.backend.logic.services.warm.execute_task_processing_workflow")
     def test_github_api_resume_warm_history_limit_returns_empty(
         self,
         count: int,
         limit: int,
         _dispatch: MagicMock,
-        _limited: MagicMock,
         _authorship: MagicMock,
         _enabled: MagicMock,
     ) -> None:

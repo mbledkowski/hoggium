@@ -1,11 +1,4 @@
-from posthog.test.base import (
-    APIBaseTest,
-    BaseTest,
-    ClickhouseTestMixin,
-    _create_event,
-    flush_persons_and_events,
-    materialized,
-)
+from posthog.test.base import APIBaseTest, BaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events
 
 from parameterized import parameterized
 
@@ -367,34 +360,3 @@ class TestExportedPropertiesExecution(ClickhouseTestMixin, APIBaseTest):
     )
     def test_narrowing_returns_the_same_rows(self, _name: str, select: str) -> None:
         self._assert_same_rows(select)
-
-    @parameterized.expand(
-        [
-            (
-                "string_empty_value",
-                "utm_source",
-                False,
-                None,
-                f"SELECT count() FROM {STAR_EVENTS} WHERE properties.utm_source = ''",
-            ),
-            (
-                "nullable_string_escapes",
-                "utm_source",
-                True,
-                None,
-                f"SELECT properties.utm_source FROM {STAR_EVENTS} WHERE event = 'signup' ORDER BY 1",
-            ),
-            (
-                "float_under_a_string_parser",
-                "amount",
-                False,
-                "Float64",
-                f"SELECT sum(toFloatOrZero(properties.amount)), arraySort(groupArray(properties.amount)) FROM {STAR_EVENTS} WHERE event = '$pageview'",
-            ),
-        ]
-    )
-    def test_narrowing_ignores_a_materialized_column(
-        self, _name: str, property_name: str, is_nullable: bool, column_type: str | None, select: str
-    ) -> None:
-        with materialized("events", property_name, is_nullable=is_nullable, column_type=column_type):
-            self._assert_same_rows(select)

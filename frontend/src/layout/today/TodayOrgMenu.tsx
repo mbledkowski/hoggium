@@ -1,7 +1,7 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconGear, IconPlusSmall, IconReceipt } from '@posthog/icons'
-import { Button } from '@hoggium/quill'
 
 import { newAccountMenuLogic } from 'lib/components/Account/newAccountMenuLogic'
 import { PendingInviteDot } from 'lib/components/Account/ProjectMenu'
@@ -29,7 +29,7 @@ const ACTION_ROWS: Record<OrgMenuActionKey, Pick<TodaySwitcherRow, 'label' | 'le
 /** The org switcher shortcut opens this menu too. */
 export function TodayOrgMenu(): JSX.Element {
     const { currentOrganization } = useValues(organizationLogic)
-    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
     const { orgSeverity, orgProblems, billingSeverity, billingText } = useValues(todayRailStatusLogic)
     const { isOrgSwitcherOpen } = useValues(newAccountMenuLogic)
     const { openOrgSwitcher, closeOrgSwitcher } = useActions(newAccountMenuLogic)
@@ -97,16 +97,18 @@ export function TodayOrgMenu(): JSX.Element {
                     })),
                 },
             ]}
-            actions={orgMenuActions.map((key) => ({
-                value: key,
-                ...ACTION_ROWS[key],
-                disabledReason: key === 'billing' ? proprietaryFeaturesDisabledReason : null,
-                description:
-                    key === 'billing' && billingText ? (
-                        <span className={SEVERITY_TEXT_CLASS[billingSeverity]}>{billingText}</span>
-                    ) : undefined,
-                onSelect: () => runOrgMenuAction(key),
-            }))}
+            actions={orgMenuActions
+                .filter((key) => key !== 'billing' || proprietaryFeaturesRenderable)
+                .map((key) => ({
+                    value: key,
+                    ...ACTION_ROWS[key],
+                    disabledReason: key === 'billing' ? proprietaryFeaturesDisabledReason : null,
+                    description:
+                        key === 'billing' && billingText ? (
+                            <span className={SEVERITY_TEXT_CLASS[billingSeverity]}>{billingText}</span>
+                        ) : undefined,
+                    onSelect: () => runOrgMenuAction(key),
+                }))}
             selectedValue={currentOrganization?.id ?? null}
             defaultWidth={256}
             resizeKey="today-org-menu"

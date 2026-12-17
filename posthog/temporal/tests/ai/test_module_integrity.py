@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from posthog.temporal import ai
 from posthog.temporal.ai_observability import (
     ACTIVITIES as LLM_ANALYTICS_ACTIVITIES,
@@ -12,75 +14,17 @@ from products.signals.backend.temporal import (
 
 class TestAITemporalModuleIntegrity:
     def test_workflows_remain_unchanged(self):
-        """Ensure all expected workflows are present in the module."""
-        expected_workflows = [
-            "AssistantConversationRunnerWorkflow",
-            "ChatAgentWorkflow",
-            "ConversationMirrorWorkflow",
-            "ResearchAgentWorkflow",
-            "SummarizeLLMTracesWorkflow",
-            "AnomalyInvestigationWorkflow",
-            "CheckpointCompactionWorkflow",
-        ]
+        expected_workflows: list[str] = []
         actual_workflow_names = [workflow.__name__ for workflow in ai.AI_WORKFLOWS]
-        assert len(actual_workflow_names) == len(expected_workflows), (
-            f"Workflow count mismatch. Expected {len(expected_workflows)}, got {len(actual_workflow_names)}. "
-            "If you're adding/removing workflows, update this test accordingly."
-        )
-        for expected in expected_workflows:
-            assert expected in actual_workflow_names, (
-                f"Workflow '{expected}' is missing from ai.AI_WORKFLOWS. If this was intentional, update the test."
-            )
-        for actual in actual_workflow_names:
-            assert actual in expected_workflows, (
-                f"Unexpected workflow '{actual}' found in ai.AI_WORKFLOWS. If this was intentional, update the test."
-            )
+        assert actual_workflow_names == expected_workflows
 
     def test_activities_remain_unchanged(self):
-        """Ensure all expected activities are present in the module."""
-        expected_activities = [
-            "process_conversation_activity",
-            "process_chat_agent_activity",
-            "mirror_conversation_to_task_activity",
-            "process_research_agent_activity",
-            "summarize_llm_traces_activity",
-            "investigate_anomaly_activity",
-            "record_investigation_deliveries_started_activity",
-            "select_checkpoint_compaction_batch",
-            "compact_checkpoint_conversations",
-        ]
+        expected_activities: list[str] = []
         actual_activity_names = [activity.__name__ for activity in ai.AI_ACTIVITIES]
-        assert len(actual_activity_names) == len(expected_activities), (
-            f"Activity count mismatch. Expected {len(expected_activities)}, got {len(actual_activity_names)}. "
-            "If you're adding/removing activities, update this test accordingly."
-        )
-        for expected in expected_activities:
-            assert expected in actual_activity_names, (
-                f"Activity '{expected}' is missing from ai.AI_ACTIVITIES. If this was intentional, update the test."
-            )
-        for actual in actual_activity_names:
-            assert actual in expected_activities, (
-                f"Unexpected activity '{actual}' found in ai.AI_ACTIVITIES. If this was intentional, update the test."
-            )
+        assert actual_activity_names == expected_activities
 
     def test_all_exports_remain_unchanged(self):
-        """Ensure __all__ exports remain unchanged."""
-        expected_exports = [
-            "SummarizeLLMTracesInputs",
-        ]
-        actual_exports = ai.__all__
-        assert len(actual_exports) == len(expected_exports), (
-            f"Export count mismatch. Expected {len(expected_exports)}, got {len(actual_exports)}. "
-            "If you're adding/removing exports, update this test accordingly."
-        )
-        for expected in expected_exports:
-            assert expected in actual_exports, (
-                f"Export '{expected}' is missing from __all__. If this was intentional, update the test."
-            )
-        for actual in actual_exports:
-            assert actual in expected_exports, (
-                f"Unexpected export '{actual}' found in __all__. If this was intentional, update the test."
-            )
+        assert ai.__all__ == []
 
 
 class TestSignalsProductModuleIntegrity:
@@ -245,12 +189,20 @@ class TestSignalsProductModuleIntegrity:
         assert not missing, f"Activities defined but not registered: {sorted(missing)}"
 
 
+# Trace summarization registers only with the enterprise package (it embeds through ee.hogai).
+_TRACE_SUMMARIZATION_WORKFLOWS = ["BatchTraceSummarizationWorkflow", "BatchTraceSummarizationCoordinatorWorkflow"]
+_TRACE_SUMMARIZATION_ACTIVITIES = [
+    "sample_items_in_window_activity",
+    "fetch_and_format_activity",
+    "summarize_and_save_activity",
+]
+
+
 class TestAIObservabilityModuleIntegrity:
     def test_workflows_remain_unchanged(self):
         """Ensure all expected LLMA-worker workflows are present."""
         expected_workflows = [
-            "BatchTraceSummarizationWorkflow",
-            "BatchTraceSummarizationCoordinatorWorkflow",
+            *(_TRACE_SUMMARIZATION_WORKFLOWS if settings.EE_AVAILABLE else []),
             "DailyTraceClusteringWorkflow",
             "TraceClusteringCoordinatorWorkflow",
             "ScheduleAllEvalReportsWorkflow",
@@ -272,9 +224,7 @@ class TestAIObservabilityModuleIntegrity:
         """Ensure all expected LLMA-worker activities are present."""
         expected_activities = [
             "get_team_ids_for_ai_observability",
-            "sample_items_in_window_activity",
-            "fetch_and_format_activity",
-            "summarize_and_save_activity",
+            *(_TRACE_SUMMARIZATION_ACTIVITIES if settings.EE_AVAILABLE else []),
             "check_ai_data_processing_consent_activity",
             "fetch_all_clustering_filters_activity",
             "fetch_all_clustering_jobs_activity",

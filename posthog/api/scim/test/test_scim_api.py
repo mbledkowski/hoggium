@@ -1,3 +1,4 @@
+from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import check_password
@@ -35,10 +36,8 @@ from posthog.test.authentication_checks import covers_authentication
 
 from products.access_control.backend.models.role import Role
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestSCIMAPI(APILicensedTest):
+class TestSCIMAPI(APIBaseTest):
     def setUp(self):
         super().setUp()
 
@@ -570,7 +569,7 @@ class TestSCIMAPI(APILicensedTest):
         assert Role.objects.filter(id=other_role.id).exists()
 
 
-class TestSCIMEmailDomainValidation(APILicensedTest):
+class TestSCIMEmailDomainValidation(APIBaseTest):
     """Security tests: SCIM must not adopt users from other orgs or bypass email domain verification."""
 
     def setUp(self):
@@ -875,7 +874,7 @@ class TestSCIMEmailDomainValidation(APILicensedTest):
         assert user.email == "user@partner.com"
 
 
-class TestSCIMAuditLogging(APILicensedTest):
+class TestSCIMAuditLogging(APIBaseTest):
     """Verify that SCIM mutations create activity log entries."""
 
     def setUp(self):
@@ -977,7 +976,7 @@ class TestSCIMAuditLogging(APILicensedTest):
         assert log.detail.get("context", {}).get("identity_provider_config_id") == str(self.config.id)
 
 
-class TestSCIMGroupAuditLogging(APILicensedTest):
+class TestSCIMGroupAuditLogging(APIBaseTest):
     def setUp(self):
         super().setUp()
 

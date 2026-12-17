@@ -177,6 +177,7 @@ describe('preflightLogic', () => {
                 .toMatchValues({
                     proprietaryFeaturesAvailable: false,
                     proprietaryFeaturesDisabledReason: PROPRIETARY_FEATURE_UNAVAILABLE_REASON,
+                    proprietaryFeaturesRenderable: false,
                 })
         })
 
@@ -195,6 +196,7 @@ describe('preflightLogic', () => {
                 .toMatchValues({
                     proprietaryFeaturesAvailable: true,
                     proprietaryFeaturesDisabledReason: undefined,
+                    proprietaryFeaturesRenderable: true,
                 })
         })
     })

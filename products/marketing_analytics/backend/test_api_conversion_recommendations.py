@@ -57,12 +57,6 @@ class TestConversionRecommendations(APIBaseTest):
         )
         self.worker_flags.start()
         self.addCleanup(self.worker_flags.stop)
-        privacy_mode = patch(
-            "ee.hogai.utils.feature_flags.is_privacy_mode_enabled",
-            return_value=False,
-        )
-        privacy_mode.start()
-        self.addCleanup(privacy_mode.stop)
         event_usage = patch(
             "products.marketing_analytics.backend.services.conversion_recommendations.fetch_most_used_event_names",
             return_value=[],
@@ -571,10 +565,6 @@ class TestConversionRecommendations(APIBaseTest):
                 "products.marketing_analytics.backend.services.conversion_recommendations.MAX_CATALOG_CHARACTERS", 1600
             ),
             patch(
-                "ee.hogai.utils.feature_flags.is_privacy_mode_enabled",
-                return_value=True,
-            ),
-            patch(
                 "products.marketing_analytics.backend.services.conversion_recommendations.restricted_property_names",
                 return_value={"private_amount"},
             ),
@@ -595,7 +585,7 @@ class TestConversionRecommendations(APIBaseTest):
         self.assertNotIn(f"event:{event_names[-1]}", refs)
         self.assertNotIn("private_amount", json.dumps(catalog))
         for request in requests:
-            self.assertEqual(request.kwargs["extra_headers"], {"X-PostHog-Privacy-Mode": "true"})
+            self.assertEqual(request.kwargs["extra_headers"], {})
         run.refresh_from_db()
         self.assertEqual(run.status, "failed" if unknown else "completed")
         self.assertEqual(len(requests), 1 if unknown else 2)

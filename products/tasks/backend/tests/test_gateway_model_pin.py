@@ -145,6 +145,15 @@ _TERRA = _listed("gpt-5.6-terra", family="gpt-terra", release_date="2026-06-01")
             id="reserved_model_is_callable_by_its_product_and_not_offered",
         ),
         pytest.param(
+            "posthog_code",
+            (
+                _listed("gpt-5.4", family="gpt", release_date="2026-09-29"),
+                _listed("gpt-5.5", family="gpt", release_date="2026-06-01"),
+            ),
+            FamilyModels(admitted=("gpt-5.4", "gpt-5.5"), offered=frozenset({"gpt-5.5"})),
+            id="reserved_model_is_callable_by_posthog_code_and_not_offered",
+        ),
+        pytest.param(
             "slack_app",
             (_TERRA_TRIAL, _TERRA),
             FamilyModels(admitted=("gpt-5.6-terra",), offered=frozenset({"gpt-5.6-terra"})),

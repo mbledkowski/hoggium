@@ -14,13 +14,4 @@
 #
 # Keep entries alphabetical by `name` for stable diffs.
 
-mcps:
-    - name: posthog
-      description: Hoggium hosted MCP — insights, flags, errors, SQL
-      env:
-          - POSTHOG_PERSONAL_API_KEY
-      server:
-          type: http
-          url: https://mcp.posthog.com/mcp
-          headers:
-              Authorization: 'Bearer ${POSTHOG_PERSONAL_API_KEY}'
+mcps: []

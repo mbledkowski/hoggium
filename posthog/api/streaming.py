@@ -415,8 +415,6 @@ def _release_request_connections() -> None:
             conn.close()
 
 
-# SyncIterableToAsync in ee/hogai/utils/asgi.py does the same job, but code outside ee/ must not
-# import from ee/, which is under a different license.
 async def iterate_in_thread(
     chunks: Iterator[bytes], *, close: Callable[[], None], executor: ThreadPoolExecutor | None = None
 ) -> AsyncGenerator[bytes]:

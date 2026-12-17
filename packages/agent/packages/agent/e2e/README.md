@@ -85,7 +85,7 @@ bash e2e/run-e2e.sh
 bash e2e/run-e2e.sh -t "(codex)"
 ```
 
-Prereqs: a local ai-gateway up (`bin/start-ai-gateway`) and the
+Prereqs: a local ai-gateway up and the
 native codex binary present at `apps/code/resources/codex-acp/codex` (the codex
 arm self-skips if it is missing).
 

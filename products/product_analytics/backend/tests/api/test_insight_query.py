@@ -19,8 +19,6 @@ from products.product_analytics.backend.presentation.insight import (
 )
 from products.product_analytics.backend.presentation.metrics_sql_insight import sql_insight_for_metrics_sql
 
-from ee.api.test.base import LicensedTestMixin
-
 
 class TestMetricsSqlInsight(APIBaseTest):
     def setUp(self) -> None:
@@ -253,7 +251,7 @@ class TestMCPInsightSerializer(SimpleTestCase):
         assert query.chartSettings.boxPlot.medianColumn == "median"
 
 
-class TestInsight(ClickhouseTestMixin, LicensedTestMixin, APIBaseTest, QueryMatchingTest):
+class TestInsight(ClickhouseTestMixin, APIBaseTest, QueryMatchingTest):
     maxDiff = None
 
     def setUp(self) -> None:

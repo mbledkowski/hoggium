@@ -32,9 +32,21 @@ The semgrep rule `temporal-logger-no-keyword-fields` blocks this at review time.
 - [`slack_app`](../../products/slack_app/backend/temporal/README.md) — Slack app workflows, the repo-selection eval script, and post-deploy checks for the repo discovery agent (moved to the slack_app product).
 - [`signals emission`](../../products/signals/backend/emission/AGENTS.md) — signal emission for data-imports events (moved to the signals product).
 - [`experiments timeseries`](../../products/experiments/backend/temporal/timeseries/README.md) — the daily experiment timeseries workflows (moved to the experiments product).
-- [`weekly_digest/`](./weekly_digest/README.md), [`ingestion_acceptance_test/`](./ingestion_acceptance_test/README.md), [`health_checks/`](./health_checks/README.md), [`ai_observability/trace_summarization/`](./ai_observability/trace_summarization/README.md) — each has its own README for context.
+- [`weekly_digest/`](./weekly_digest/README.md), [`health_checks/`](./health_checks/README.md), [`ai_observability/trace_summarization/`](./ai_observability/trace_summarization/README.md) — each has its own README for context.
 
 ## Running tests locally
 
 - Activities and most workflows can be tested without spinning up the dev stack: `pytest posthog/temporal/path/to/your_test.py`. Some require the temporal docker service — see the [Local development](./README.md#local-development) section of the main README.
 - Batch-export destination tests have extra setup (real BigQuery / Redshift / Databricks credentials). See [`products/batch_exports/backend/tests/temporal/README.md`](../../products/batch_exports/backend/tests/temporal/README.md).
+
+## Workflow versioning
+
+The same rule applies to `products/*/backend/temporal/**`.
+
+- Changing the commands a `@workflow.defn` body emits breaks in-flight executions with "Non Deterministic Error". Commands are `execute_activity` calls, child-workflow starts, timers and patch markers. Running executions replay their history on deploy. Replay fails when the new code adds or skips a command.
+- Activity implementations and activity input dataclasses are safe to edit. Command sequences are not.
+- Gate every command-sequence change with `if workflow.patched("my-change-2026-07"): ...`. Keep the old path in the `else` branch. Precedent: `posthog/temporal/ai_observability/run_evaluation.py`. When no pre-patch execution remains, switch to `workflow.deprecate_patch(...)` and unconditional code.
+- New data does not replace the patch. A condition on new data (a new activity output field, a new key in run state) changes the sequence during a rolling deploy, because old workflow code can receive it. Put the patch before the data check: `if workflow.patched("x") and result.skip_it:`.
+- A new condition in front of an existing `workflow.patched(...)` call needs its own patch. If the condition skips the call, Temporal records no marker and histories with the marker fail.
+- Prefer to move the decision into an activity. The workflow keeps the same commands and needs no patch.
+- Never gate commands on values computed in the workflow body (feature flags, settings, clock, DB reads). That is non-deterministic.

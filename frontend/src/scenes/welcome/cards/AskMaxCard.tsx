@@ -10,10 +10,13 @@ import { SidePanelTab } from '~/types'
 
 import { welcomeDialogLogic } from '../welcomeDialogLogic'
 
-export function AskMaxCard(): JSX.Element {
+export function AskMaxCard(): JSX.Element | null {
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { trackCardClick, closeDialog } = useActions(welcomeDialogLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    if (!aiChatRenderable) {
+        return null
+    }
     const unavailableReason = aiChatBackendAvailable ? null : AI_CHAT_UNAVAILABLE_REASON
     const askAiLabel = 'Got questions? Ask Hoggium AI'
 

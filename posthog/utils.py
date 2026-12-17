@@ -1851,23 +1851,14 @@ def get_instance_available_sso_providers() -> dict[str, bool]:
         "chatgpt": not settings.DEMO and bool(settings.SOCIAL_AUTH_CHATGPT_KEY and settings.SOCIAL_AUTH_CHATGPT_SECRET),
     }
 
-    # Get license information
     bypass_license: bool = is_cloud() or settings.DEMO
-    license = None
-    if not bypass_license:
-        try:
-            from ee.models.license import License
-        except ImportError:
-            pass
-        else:
-            license = License.objects.first_valid()
 
     if getattr(settings, "SOCIAL_AUTH_GOOGLE_OAUTH2_KEY", None) and getattr(
         settings,
         "SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET",
         None,
     ):
-        if bypass_license or (license is not None and AvailableFeature.SOCIAL_SSO in license.available_features):
+        if bypass_license:
             output["google-oauth2"] = True
         else:
             logger.warning("You have Google login set up, but not the required license!")

@@ -1,5 +1,4 @@
 import os
-from datetime import datetime
 from functools import partial
 from typing import Any, Literal, cast
 
@@ -9,12 +8,10 @@ from unittest.mock import Mock, patch
 
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
-from django.utils import timezone
 
 from parameterized import parameterized
 from rest_framework import status
 
-from posthog.cloud_utils import TEST_clear_instance_license_cache
 from posthog.credentials_service.client import CredentialsServiceClient
 from posthog.credentials_service.errors import (
     CredentialsServiceFailure,
@@ -27,7 +24,6 @@ from posthog.credentials_service.settings_fallback import get_many_or_settings
 from posthog.helpers.dev_login import is_dev_login_allowed
 from posthog.models.integration import SlackIntegration
 from posthog.models.organization import Organization
-from posthog.models.organization_invite import OrganizationInvite
 from posthog.views import _preflight_oauth_client_id
 
 
@@ -232,7 +228,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == self.preflight_dict({"map_tiles_url": tiles_url, "map_glyphs_url": glyphs_url})
 
-    @pytest.mark.ee
     def test_cloud_preflight_request_unauthenticated(self):
         self.enterContext(override_settings(EMAIL_HOST="localhost", SLACK_APP_CLIENT_ID="slack-client-id"))
 
@@ -260,7 +255,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
                     }
                 )
 
-    @pytest.mark.ee
     def test_cloud_preflight_request(self):
         with self.is_cloud(True):
             with self.settings(
@@ -290,7 +284,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
                 )
                 assert {"Europe/Moscow": 3, "UTC": 0}.items() <= available_timezones.items()
 
-    @pytest.mark.ee
     @snapshot_postgres_queries
     def test_cloud_preflight_limited_db_queries(self):
         with self.is_cloud(True):
@@ -299,7 +292,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
                 response = self.client.get("/_preflight/")
                 assert response.status_code == status.HTTP_200_OK
 
-    @pytest.mark.ee
     def test_cloud_preflight_request_with_social_auth_providers(self):
         self.enterContext(override_settings(EMAIL_HOST="localhost"))
 
@@ -351,29 +343,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == self.preflight_dict({"demo": True, "can_create_org": True, "realm": "demo"})
 
-    @pytest.mark.ee
-    @pytest.mark.skip_on_multitenancy
-    def test_ee_preflight_with_users_limit(self):
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            with self.is_cloud(False):
-                super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                    key="key_123",
-                    plan="free_clickhouse",
-                    valid_until=timezone.make_aware(datetime(2038, 1, 19, 3, 14, 7)),
-                    max_users=3,
-                )
-
-                OrganizationInvite.objects.create(organization=self.organization, target_email="invite@posthog.com")
-
-                response = self.client.get("/_preflight/")
-                assert response.status_code == status.HTTP_200_OK
-                assert response.json()["licensed_users_available"] == 1
-                assert response.json()["can_create_org"] is False
-
     def test_can_create_org_in_fresh_instance(self):
         Organization.objects.all().delete()
 
@@ -381,33 +350,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["can_create_org"] is True
 
-    @pytest.mark.ee
-    @pytest.mark.skip_on_multitenancy
-    def test_can_create_org_with_multi_org(self):
-        TEST_clear_instance_license_cache()
-        # First with no license
-        with self.settings(MULTI_ORG_ENABLED=True):
-            response = self.client.get("/_preflight/")
-        assert response.status_code == status.HTTP_200_OK
-        assert response.json()["can_create_org"] is False
-
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                key="key_123",
-                plan="enterprise",
-                valid_until=timezone.make_aware(datetime(2038, 1, 19, 3, 14, 7)),
-            )
-            TEST_clear_instance_license_cache()
-            with self.settings(MULTI_ORG_ENABLED=True):
-                response = self.client.get("/_preflight/")
-            assert response.status_code == status.HTTP_200_OK
-            assert response.json()["can_create_org"] is True
-
-    @pytest.mark.ee
     def test_cloud_preflight_based_on_region(self):
         with self.settings(CLOUD_DEPLOYMENT="US"):
             response = self.client.get("/_preflight/")

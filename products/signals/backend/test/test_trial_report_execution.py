@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 from posthog.test.base import NonAtomicBaseTest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from django.db import close_old_connections, connection, transaction
 from django.utils import timezone
@@ -70,8 +70,6 @@ from products.signals.backend.trial.reports import (
 from products.signals.backend.trial.signals import admit_signal
 from products.signals.backend.usage import trial_usage
 from products.tasks.backend.models import Task, TaskRun
-
-from ee.models.license import License
 
 
 class TestTrialReportExecution(NonAtomicBaseTest):
@@ -259,10 +257,9 @@ class TestTrialReportExecution(NonAtomicBaseTest):
         )
         prepare_report_pass(team=self.team, report_id=str(report.id), operation_key="quota-pass")
         self.flag_mock.side_effect = lambda key, *args, **kwargs: enabled if key == "self-driving-ubp" else True
-        with patch("ee.billing.quota_limiting.is_team_limited", return_value=True):
-            paused = async_to_sync(check_report_quota_gate_activity)(
-                CheckReportQuotaGateInput(team_id=self.team.id, report_id=str(report.id), stage="summary_entry")
-            )
+        paused = async_to_sync(check_report_quota_gate_activity)(
+            CheckReportQuotaGateInput(team_id=self.team.id, report_id=str(report.id), stage="summary_entry")
+        )
         assert paused is False
         if not enabled:
             assert TrialLLMExecution.prepare(team_id=self.team.id, gateway=None) is None
@@ -958,11 +955,15 @@ class TestTrialReportExecution(NonAtomicBaseTest):
                     raise AssertionError("Billing request was not released")
                 raise ReadTimeout()
 
+            manager = SimpleNamespace(get_billing_read_only=get)
             with (
-                patch("ee.billing.billing_manager.http_session.get", side_effect=get),
+                patch(
+                    "products.signals.backend.trial.billing.billing_manager",
+                    SimpleNamespace(BillingManager=lambda license: manager),
+                ),
                 patch(
                     "products.signals.backend.trial.billing.get_cached_instance_license",
-                    return_value=License(key="trial-test::synthetic-billing-secret-for-tests"),
+                    return_value=Mock(),
                 ),
             ):
                 decision = asyncio.create_task(

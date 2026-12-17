@@ -1,7 +1,6 @@
 import { useValues } from 'kea'
 
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
-
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { SidePanelTab } from '~/types'
 

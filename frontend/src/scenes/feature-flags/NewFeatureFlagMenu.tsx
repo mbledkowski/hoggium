@@ -115,7 +115,7 @@ function IntentSubmenu({ template, onBack }: { template: PresetTemplateKey; onBa
 
 export function OverlayForNewFeatureFlagMenu(): JSX.Element {
     const { featureFlags } = useValues(enabledFeaturesLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setActiveGroup } = useActions(maxLogic({ panelId: SIDE_PANEL_PANEL_ID }))
     const { openSidePanel } = useActions(sidePanelLogic)
@@ -187,27 +187,37 @@ export function OverlayForNewFeatureFlagMenu(): JSX.Element {
                     <span className="text-xs font-sans font-normal">Run A/B tests with statistical analysis</span>
                 </div>
             </LemonButton>
-            <LemonDivider />
-            <LemonButton
-                icon={<IconSparkles />}
-                data-attr="new-feature-flag-ai-menu-item"
-                data-attr-flag-type="ai"
-                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
-                onClick={() => {
-                    setActiveGroup(
-                        createSuggestionGroup(AI_TOOL_DEFINITION.name, React.createElement(IconWrench), AI_SUGGESTIONS)
-                    )
-                    openSidePanel(SidePanelTab.Max, 'Create a feature flag for ')
-                }}
-                fullWidth
-            >
-                <div className="flex flex-col text-sm py-1">
-                    <strong>Ask AI</strong>
-                    <span className="text-xs font-sans font-normal">
-                        {aiChatBackendAvailable ? 'Not sure? Ask AI to do it for you' : AI_CHAT_UNAVAILABLE_REASON}
-                    </span>
-                </div>
-            </LemonButton>
+            {aiChatRenderable && (
+                <>
+                    <LemonDivider />
+                    <LemonButton
+                        icon={<IconSparkles />}
+                        data-attr="new-feature-flag-ai-menu-item"
+                        data-attr-flag-type="ai"
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                        onClick={() => {
+                            setActiveGroup(
+                                createSuggestionGroup(
+                                    AI_TOOL_DEFINITION.name,
+                                    React.createElement(IconWrench),
+                                    AI_SUGGESTIONS
+                                )
+                            )
+                            openSidePanel(SidePanelTab.Max, 'Create a feature flag for ')
+                        }}
+                        fullWidth
+                    >
+                        <div className="flex flex-col text-sm py-1">
+                            <strong>Ask AI</strong>
+                            <span className="text-xs font-sans font-normal">
+                                {aiChatBackendAvailable
+                                    ? 'Not sure? Ask AI to do it for you'
+                                    : AI_CHAT_UNAVAILABLE_REASON}
+                            </span>
+                        </div>
+                    </LemonButton>
+                </>
+            )}
         </>
     )
 }

@@ -20,8 +20,6 @@ with workflow.unsafe.imports_passed_through():
     from django.core.management.base import BaseCommand, CommandError
     from django.db import Error as DjangoDatabaseError
 
-    from posthog.settings import EE_AVAILABLE
-
 from posthog.hogql import parser as hogql_parser
 
 from posthog.clickhouse.query_tagging import tag_queries
@@ -74,10 +72,6 @@ from posthog.temporal.dlq_replay import (
     ACTIVITIES as DLQ_REPLAY_ACTIVITIES,
     WORKFLOWS as DLQ_REPLAY_WORKFLOWS,
 )
-from posthog.temporal.entitlement_reactions.registration import (
-    ACTIVITIES as ENTITLEMENT_REACTIONS_ACTIVITIES,
-    WORKFLOWS as ENTITLEMENT_REACTIONS_WORKFLOWS,
-)
 from posthog.temporal.event_screenshots import (
     ACTIVITIES as EVENT_SCREENSHOTS_ACTIVITIES,
     WORKFLOWS as EVENT_SCREENSHOTS_WORKFLOWS,
@@ -89,10 +83,6 @@ from posthog.temporal.exports import (
 from posthog.temporal.health_checks import (
     ACTIVITIES as HEALTH_CHECK_ACTIVITIES,
     WORKFLOWS as HEALTH_CHECK_WORKFLOWS,
-)
-from posthog.temporal.ingestion_acceptance_test import (
-    ACTIVITIES as INGESTION_ACCEPTANCE_TEST_ACTIVITIES,
-    WORKFLOWS as INGESTION_ACCEPTANCE_TEST_WORKFLOWS,
 )
 from posthog.temporal.mcp_analytics.intent_clustering import (
     MCP_ANALYTICS_INTENT_CLUSTERING_ACTIVITIES,
@@ -106,11 +96,6 @@ from posthog.temporal.sync_events_retention import SYNC_EVENTS_RETENTION_ACTIVIT
 from posthog.temporal.tests.utils.workflow import (
     ACTIVITIES as TEST_ACTIVITIES,
     WORKFLOWS as TEST_WORKFLOWS,
-)
-from posthog.temporal.usage_report import (
-    ACTIVITIES as USAGE_REPORTS_ACTIVITIES,
-    AGGREGATION_ACTIVITIES as USAGE_REPORTS_AGGREGATION_ACTIVITIES,
-    WORKFLOWS as USAGE_REPORTS_WORKFLOWS,
 )
 from posthog.temporal.warehouse_sources_queue_partition_management import (
     ACTIVITIES as WAREHOUSE_SOURCES_QUEUE_PARTITION_ACTIVITIES,
@@ -128,27 +113,6 @@ from products.warehouse_sources.backend.facade.temporal import (
     load_sources_in_use,
 )
 
-# Billing, quota limiting and Salesforce enrichment run on ee.billing. Without the enterprise
-BILLING_ACTIVE_SYNC_ACTIVITIES: list[typing.Any] = []
-BILLING_ACTIVE_SYNC_WORKFLOWS: list[typing.Any] = []
-QUOTA_LIMITING_ACTIVITIES: list[typing.Any] = []
-QUOTA_LIMITING_WORKFLOWS: list[typing.Any] = []
-SALESFORCE_ENRICHMENT_ACTIVITIES: list[typing.Any] = []
-SALESFORCE_ENRICHMENT_WORKFLOWS: list[typing.Any] = []
-if EE_AVAILABLE:
-    from posthog.temporal.billing_active_sync import (
-        ACTIVITIES as BILLING_ACTIVE_SYNC_ACTIVITIES,
-        WORKFLOWS as BILLING_ACTIVE_SYNC_WORKFLOWS,
-    )
-    from posthog.temporal.quota_limiting import (
-        ACTIVITIES as QUOTA_LIMITING_ACTIVITIES,
-        WORKFLOWS as QUOTA_LIMITING_WORKFLOWS,
-    )
-    from posthog.temporal.salesforce_enrichment import (
-        ACTIVITIES as SALESFORCE_ENRICHMENT_ACTIVITIES,
-        WORKFLOWS as SALESFORCE_ENRICHMENT_WORKFLOWS,
-    )
-
 # When adding modules to a queue, also add their paths to that fleet's filter: the
 # check_temporal_worker_changes step of .github/workflows/container-images-cd.yml, or
 # .github/shared-image-releases.yaml for fleets published through their own channel
@@ -159,27 +123,22 @@ _task_queue_specs: list[tuple[str, typing.Any, typing.Any]] = [
         PROXY_SERVICE_WORKFLOWS
         + DELETE_PERSONS_WORKFLOWS
         + DELETE_TEAMS_WORKFLOWS
-        + SALESFORCE_ENRICHMENT_WORKFLOWS
         + LLM_ANALYTICS_WORKFLOWS
         + DLQ_REPLAY_WORKFLOWS
         + CLEANUP_PROPDEFS_WORKFLOWS
         + [BackfillMaterializedPropertiesBatchWorkflow]
         + BACKFILL_GROUP_TYPE_CREATED_AT_WORKFLOWS
-        + INGESTION_ACCEPTANCE_TEST_WORKFLOWS
         + WAREHOUSE_SOURCES_QUEUE_PARTITION_WORKFLOWS
         + SYNC_EVENTS_RETENTION_WORKFLOWS
         + CIMD_PROVISIONING_REVIEW_WORKFLOWS,
         PROXY_SERVICE_ACTIVITIES
         + DELETE_PERSONS_ACTIVITIES
         + DELETE_TEAMS_ACTIVITIES
-        + QUOTA_LIMITING_ACTIVITIES
-        + SALESFORCE_ENRICHMENT_ACTIVITIES
         + LLM_ANALYTICS_ACTIVITIES
         + DLQ_REPLAY_ACTIVITIES
         + CLEANUP_PROPDEFS_ACTIVITIES
         + BACKFILL_MATERIALIZED_PROPERTY_ACTIVITIES
         + BACKFILL_GROUP_TYPE_CREATED_AT_ACTIVITIES
-        + INGESTION_ACCEPTANCE_TEST_ACTIVITIES
         + WAREHOUSE_SOURCES_QUEUE_PARTITION_ACTIVITIES
         + SYNC_EVENTS_RETENTION_ACTIVITIES
         + CIMD_PROVISIONING_REVIEW_ACTIVITIES,
@@ -200,20 +159,6 @@ _task_queue_specs: list[tuple[str, typing.Any, typing.Any]] = [
         TEST_WORKFLOWS,
         TEST_ACTIVITIES,
     ),
-    (
-        settings.BILLING_TASK_QUEUE,
-        QUOTA_LIMITING_WORKFLOWS
-        + SALESFORCE_ENRICHMENT_WORKFLOWS
-        + USAGE_REPORTS_WORKFLOWS
-        + BILLING_ACTIVE_SYNC_WORKFLOWS
-        + ENTITLEMENT_REACTIONS_WORKFLOWS,
-        QUOTA_LIMITING_ACTIVITIES
-        + SALESFORCE_ENRICHMENT_ACTIVITIES
-        + USAGE_REPORTS_ACTIVITIES
-        + BILLING_ACTIVE_SYNC_ACTIVITIES
-        + ENTITLEMENT_REACTIONS_ACTIVITIES,
-    ),
-    (settings.USAGE_REPORT_AGGREGATION_TASK_QUEUE, [], USAGE_REPORTS_AGGREGATION_ACTIVITIES),
     (settings.WEEKLY_DIGEST_TASK_QUEUE, WEEKLY_DIGEST_WORKFLOWS, WEEKLY_DIGEST_ACTIVITIES),
     (
         settings.LLMA_EVALS_TASK_QUEUE,

@@ -230,8 +230,7 @@ class TestRequestUntaggedQuestionConfirmation(TestCase):
             ("C1", "U_ALICE"),
         ]
 
-    @parameterized.expand([("privacy mode on", True), ("privacy mode off", False)])
-    def test_the_classifier_reads_the_channels_task_instructions(self, _name, privacy_mode):
+    def test_the_classifier_reads_the_channels_task_instructions(self):
         SlackChannelSettings.objects.create(
             slack_workspace_id="T_WS",
             slack_channel_id="C1",
@@ -243,13 +242,12 @@ class TestRequestUntaggedQuestionConfirmation(TestCase):
         with (
             patch("posthoganalytics.feature_enabled", return_value=True),
             patch(f"{MODULE}.build_system_one_client", return_value=client) as build_client,
-            patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=privacy_mode),
         ):
             assert classify_untagged_question_activity(self.inputs) is False
 
         assert client.decide.call_args.kwargs["state"]["task_instructions"] == "Open a draft PR for each report."
-        # With privacy mode the gateway keeps no copy of the message or the instructions.
-        assert build_client.call_args.kwargs["privacy_mode"] is privacy_mode
+        # Without enterprise privacy-mode lookup the gateway keeps no copy of the message or the instructions.
+        assert build_client.call_args.kwargs["privacy_mode"] is True
 
     def _classify_tagged_post(self, text: str, slack_web_client: MagicMock) -> MagicMock:
         slack_web_client.users_info.side_effect = RuntimeError("ratelimited")
@@ -270,7 +268,6 @@ class TestRequestUntaggedQuestionConfirmation(TestCase):
                 "products.slack_app.backend.services.slack_user_info.get_cached_bot_user_id", return_value="U0OURBOT"
             ),
             patch(f"{MODULE}.build_system_one_client", return_value=client),
-            patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=False),
         ):
             assert classify_untagged_question_activity(self.inputs) is False
         return client

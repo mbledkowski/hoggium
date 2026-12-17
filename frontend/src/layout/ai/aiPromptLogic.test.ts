@@ -2,10 +2,10 @@ import { router } from 'kea-router'
 
 import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getCurrentTeamId, getCurrentUserIdOrNone } from 'lib/utils/getAppContext'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import * as retryImportModule from 'lib/utils/retryImport'
 import { openInAppAiPrompt } from 'scenes/max/openInAppAiPrompt'
 
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { initKeaTests } from '~/test/init'
 import { PreflightStatus, SidePanelTab } from '~/types'

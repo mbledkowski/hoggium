@@ -3,8 +3,6 @@
 import itertools
 from dataclasses import dataclass
 
-from django.conf import settings
-
 import structlog
 
 from posthog.llm.semantic_enrichment import get_team_business_context
@@ -17,17 +15,13 @@ from products.authorization.backend.presentation.querysets import filter_queryse
 from products.replay_vision.backend.core.scanners.stored_config import ClassifierConfig, parse_scanner_config
 from products.replay_vision.backend.models.replay_scanner import ReplayScanner
 
-if settings.EE_AVAILABLE:
-    from ee.hogai.utils.feature_flags import is_core_memory_disabled
-else:
-
-    def is_core_memory_disabled(_team: Team, _user: User) -> bool:
-        return True
-
-
 from . import draft_result
 
 logger = structlog.get_logger(__name__)
+
+
+def is_core_memory_disabled(_team: Team, _user: User) -> bool:
+    return True
 
 
 # CoreMemory.text is model-capped at 10k chars; cap lower to keep the one-shot draft prompt lean.

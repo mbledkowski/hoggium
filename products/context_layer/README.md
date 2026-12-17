@@ -33,7 +33,7 @@ org/                 mission, ICP, personas, teams, business model
 areas/<area>.md      one hub page per product area
 decisions/<date>-<slug>.md   product decisions: what, why, who, source
 projects/<project-id>/overview.md              project identity and context
-projects/<project-id>/spaces/<slug>.md         one page per Desktop Space (frontmatter: team_id, channel_id, and the goals/reading/watching lists the Context page renders)
+projects/<project-id>/spaces/<slug>.md         one page per Space (frontmatter: team_id, channel_id, and the goals/reading/watching lists the Context page renders)
 projects/<project-id>/slack-channels/<id>.md   one page per Slack channel, named by its Slack channel id (frontmatter: team_id, slack_workspace_id)
 scripts/lint         the structure linter (also run server-side at land)
 scripts/publish      the server-owned publishing client
@@ -41,7 +41,7 @@ scripts/publish      the server-owned publishing client
 
 The root file is AGENTS.md because the layer must work for every model and harness; the CLAUDE.md symlink covers Claude-native tooling.
 
-The `goals`, `reading`, and `watching` frontmatter lists are checked against the schema the Desktop Context page reads (`products/desktop/packages/core/src/canvas/contextDocument.ts`).
+The `goals`, `reading`, and `watching` frontmatter lists are checked against the schema the Context page reads.
 The linter is stdlib-only, so it reads a strict subset of YAML: block lists and mappings, one-line plain or quoted text, and `|` literal blocks.
 Anything outside that subset, an unknown key, or a value of the wrong type rejects the commit with the path of the offending field.
 

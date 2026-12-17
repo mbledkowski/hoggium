@@ -41,7 +41,6 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline
     get_v3_pipeline_lock_holder,
     release_v3_pipeline_lock,
 )
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import finish_row_tracking
 from products.warehouse_sources_queue.backend.sdk import BatchQueue
 
 logger = structlog.get_logger(__name__)
@@ -275,10 +274,6 @@ class Command(BaseCommand):
             ).update(status=ExternalDataSchema.Status.FAILED, latest_error=reason, updated_at=now)
             if schema_updated:
                 self.stdout.write("  schema: marked Failed")
-            try:
-                async_to_sync(finish_row_tracking)(job.team_id, str(job.schema_id))
-            except Exception:
-                logger.exception("unstick_external_data_jobs_row_tracking_failed", job_id=str(job.id))
 
     def _terminate_workflow(self, temporal: Client, job: ExternalDataJob) -> None:
         if not job.workflow_id or not job.workflow_run_id:

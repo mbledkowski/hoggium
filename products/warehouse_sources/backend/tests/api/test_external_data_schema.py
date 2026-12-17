@@ -4363,14 +4363,6 @@ class TestUpdateExternalDataSchema:
                 id="frequency_change_under_self_managed_lag",
             ),
             pytest.param(
-                {"reason": "billing_limit_expired", "slot_kept": True},
-                "cdc",
-                True,
-                {"sync_frequency": "1hour"},
-                True,
-                id="frequency_change_after_a_billing_stop_that_kept_the_slot",
-            ),
-            pytest.param(
                 {"reason": "auto_dropped_critical_lag"},
                 "incremental",
                 True,
@@ -4797,13 +4789,9 @@ class TestCancelExternalDataSchema(APIBaseTest):
         return schema, job
 
     @mock.patch(
-        "products.warehouse_sources.backend.presentation.views.external_data_schema.finish_row_tracking",
-        new_callable=mock.AsyncMock,
-    )
-    @mock.patch(
         "products.warehouse_sources.backend.presentation.views.external_data_schema.cancel_external_data_workflow"
     )
-    def test_cancel_running_v3_sync_marks_job_failed(self, mock_cancel, mock_finish_row_tracking):
+    def test_cancel_running_v3_sync_marks_job_failed(self, mock_cancel):
         from products.warehouse_sources.backend.facade.models import ExternalDataJob
 
         schema, job = self._create_schema_with_running_job(pipeline_version=ExternalDataJob.PipelineVersion.V3)
@@ -4820,8 +4808,6 @@ class TestCancelExternalDataSchema(APIBaseTest):
         assert job.status == ExternalDataJob.Status.FAILED
         assert job.latest_error == "Sync cancelled by user"
         assert schema.status == ExternalDataSchema.Status.FAILED
-        # Nothing will finish the in-flight row counter once the job is Failed, so cancel must.
-        mock_finish_row_tracking.assert_awaited_once_with(self.team.pk, str(schema.id))
 
     @parameterized.expand(
         [
@@ -4836,13 +4822,9 @@ class TestCancelExternalDataSchema(APIBaseTest):
         ]
     )
     @mock.patch(
-        "products.warehouse_sources.backend.presentation.views.external_data_schema.finish_row_tracking",
-        new_callable=mock.AsyncMock,
-    )
-    @mock.patch(
         "products.warehouse_sources.backend.presentation.views.external_data_schema.cancel_external_data_workflow"
     )
-    def test_cancel_v3_succeeds_when_cancel_rpc_fails(self, _case, rpc_status_name, mock_cancel, _mock_finish):
+    def test_cancel_v3_succeeds_when_cancel_rpc_fails(self, _case, rpc_status_name, mock_cancel):
         from temporalio.service import RPCError
 
         from products.warehouse_sources.backend.facade.models import ExternalDataJob

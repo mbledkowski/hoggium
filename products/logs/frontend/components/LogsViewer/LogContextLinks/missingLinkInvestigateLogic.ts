@@ -1,9 +1,9 @@
 import { MakeLogicType, actions, connect, kea, listeners, path, selectors } from 'kea'
 
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 
 import { MAX_SIDE_PANEL_ID, type PhaiViewMode } from '~/layout/ai/aiPanelIds'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { type ActiveCreation, runnerPanelLogic } from '~/layout/ai/runnerPanelLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'

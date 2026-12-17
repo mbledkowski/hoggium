@@ -24,8 +24,6 @@ from posthog.hogql_queries.query_runner import (
 )
 from posthog.models.team.team_event_volume import TeamEventVolume
 
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, add_limited_team_tokens
-
 
 @override_settings(API_QUERIES_BUDGET_FREE_BYTES_PER_HOUR=3600, API_QUERIES_BUDGET_CAPACITY_HOURS=1)
 class TestApiQueriesBudgetEnforcement(BaseTest):
@@ -226,15 +224,3 @@ class TestApiQueriesBudgetEnforcement(BaseTest):
             "rate_limited",
             "rate_limiters",
         )
-
-    def test_concurrency_limit_ignores_billing_quota_limited_teams(self):
-        # get_api_queries_concurrency_limit reads the plain `posthog.settings` module
-        # (not django.conf.settings), so @override_settings on the class doesn't reach it.
-        runner = self._runner()
-        add_limited_team_tokens(
-            QuotaResource.API_QUERIES,
-            {self.team.api_token: int(timezone.now().timestamp()) + 3600},
-            QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
-        )
-        with patch("posthog.hogql_queries.query_runner.settings.API_QUERIES_ENABLED", True):
-            assert runner.get_api_queries_concurrency_limit() != 0

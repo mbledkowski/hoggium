@@ -2,6 +2,8 @@ import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
 
 import type { FileSystemImport, FileSystemSearchTab } from '~/queries/schema/schema-general'
 
+import { isProductSceneVisible } from './accessControlUtils'
+
 /** Whether a navigation item's feature flag gate is open. An item with no flag is always shown. */
 export function isFileSystemImportFlagEnabled(
     item: Pick<FileSystemImport, 'flag' | 'alternativeFlags'>,
@@ -20,7 +22,10 @@ export function isFileSystemSearchTabShown(tab: FileSystemSearchTab, featureFlag
 }
 
 export function isFileSystemImportShown(
-    item: Pick<FileSystemImport, 'flag' | 'alternativeFlags' | 'hiddenWhenFlags' | 'requiresOrganizationAdmin'>,
+    item: Pick<
+        FileSystemImport,
+        'flag' | 'alternativeFlags' | 'hiddenWhenFlags' | 'requiresOrganizationAdmin' | 'sceneKey'
+    >,
     featureFlags: FeatureFlagsSet,
     isOrganizationAdmin: boolean
 ): boolean {
@@ -29,6 +34,7 @@ export function isFileSystemImportShown(
     return (
         (!item.requiresOrganizationAdmin || isOrganizationAdmin) &&
         !hiddenByFlags &&
+        isProductSceneVisible(item) &&
         isFileSystemImportFlagEnabled(item, featureFlags)
     )
 }

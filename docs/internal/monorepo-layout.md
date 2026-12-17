@@ -11,8 +11,6 @@ posthog/               # Legacy monolith code
   queries/             # HogQL query runners
   ...
 
-ee/                    # Enterprise features (being migrated to products/ and posthog/)
-
 products/              # Product-specific apps (see products/README.md for layout)
   <product>/
     backend/           # Django app (models, logic, api/, presentation/, tasks/, tests/)
@@ -25,7 +23,6 @@ products/              # Product-specific apps (see products/README.md for layou
 services/              # Independent services NOT owned by any one product
   mcp/                 # Model Context Protocol service
   oauth-proxy/         # OAuth proxy (Cloudflare Worker)
-  stripe-app/          # Stripe integration app
 
 packages/              # Libraries shared across more than one product/service (e.g. quill)
   owners/              # owners.yaml resolver (owners_yaml) — Python uv workspace member, RUNTIME dependency
@@ -45,8 +42,18 @@ devenv/                # Developer environment config (intent map, process model
 ```
 
 `tools/` is developer and CI tooling: code no runtime process imports.
-`packages/owners-yaml` is the counterexample that used to sit there.
-It is installed into the production venv, because stamphog's digest resolves a team's Slack channel
+
+### Products
+
+User-facing features with their own backend (Django app) and frontend (React). Examples: Feature Flags, Experiments, Session Replay.
+
+- Vertical slices: each product owns its models, logic, API, and UI
+- Isolated: products don't import each other's internals
+- Turbo for selective testing, Hoglint for import boundaries
+
+See [products/README.md](/products/README.md) for how to create products. For new isolated products, see [products/architecture.md](/products/architecture.md) for design principles (DTOs, facades, isolation rules).
+
+`packages/owners-yaml` is installed into the production venv, because stamphog's digest resolves a team's Slack channel
 through `owners_yaml` rather than reparsing `owners.yaml` itself.
 It is also copied into the production image as source, alongside stamphog's review engine at
 `products/stamphog/packages/pr-approval-agent/`, because stamphog ships both into its review sandbox
@@ -58,16 +65,6 @@ engine finds its repo root by walking up from its own file, so the path decides 
 reads, and downstream repos vendor the two directories in exactly that arrangement.
 The engine resolves the resolver by fixed offsets from its own file, `packages/owners-yaml` first and the
 sibling `owners/` second, so the monorepo and the vendored layout both work.
-
-### Products
-
-User-facing features with their own backend (Django app) and frontend (React). Examples: Feature Flags, Experiments, Session Replay.
-
-- Vertical slices: each product owns its models, logic, API, and UI
-- Isolated: products don't import each other's internals
-- Turbo for selective testing, Hoglint for import boundaries
-
-See [products/README.md](/products/README.md) for how to create products. For new isolated products, see [products/architecture.md](/products/architecture.md) for design principles (DTOs, facades, isolation rules).
 
 One exception to the Django-plus-React shape: `products/desktop/` is the Hoggium desktop app (Electron, plus a web host), imported from the PostHog/code repo. It is a nested standalone pnpm workspace with its own lockfile, Node version and Biome toolchain, deliberately excluded from the root pnpm workspace, with its own `desktop-*` CI. Its `AGENTS.md` covers the architecture. Day to day, drive it through `hogli desktop:*` commands, or `cd products/desktop` and use pnpm directly.
 
@@ -115,10 +112,10 @@ A distribution only CI and developer workflows use belongs in `tools/`, like `ho
 
 Rules that follow from being a distribution rather than a module:
 
-- It is a leaf: no imports of `posthog/`, `ee/`, `products/`, `common/`, Django, or DRF. Hoglint's `leaves-stay-leaves` rule holds every package under `packages/` to this, with no per-package config.
+- It is a leaf: no imports of `posthog/`, `products/`, `common/`, Django, or DRF. Hoglint's `leaves-stay-leaves` rule holds every package under `packages/` to this, with no per-package config.
 - It carries a `package.json` (`@posthog/<name>`, private) and a `turbo.json` whose `backend:test` inputs cover its sources, so turbo can tell when it changed. The manifest also declares `pythonImportName`. `turbo-discover` reads that name, scans `products/` for imports of it, and re-tests the importers plus their dependents in the import map (`hoglint map`). Consumers declare nothing.
 - Its own tests are a step in `ci-python.yml`, not a matrix entry: `turbo-discover` treats it as a cascade source only.
-- Core (`posthog/`, `ee/`, `common/`) should not import it, so that a package change re-tests its product consumers rather than the Django suite. `turbo-discover` scans those trees too, and runs the full suite when one of them imports it.
+- Core (`posthog/`, `common/`) should not import it, so that a package change re-tests its product consumers rather than the Django suite. `turbo-discover` scans those trees too, and runs the full suite when one of them imports it.
 - Register its path in `pnpm-workspace.yaml`, in `.dockerignore` (an allowlist), and in the Dockerfile bind-mount list, because `uv sync` validates workspace membership at build time.
 - Same nest-then-promote rule as pnpm packages: promote on a second real consumer, not on intent.
 

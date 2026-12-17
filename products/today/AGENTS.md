@@ -20,6 +20,3 @@ The highlights facade (`contracts.py`, `enums.py`, `api.py`) and Today's `facade
 Change them only in a backward-compatible way: an added field gets a default, because Today validates stored results against these types.
 `products/highlights/` imports no other product. Hoglint gives it the foundation role, so an import of a feature product fails CI.
 A producer that imports Today outside its tests closes a package cycle with every product that Today reads.
-
-**Status:** every other team's source lives in its own product.
-`backend/logic/highlight_sources/` and its `SOURCE` lookup are gone, so a file there no longer loads.

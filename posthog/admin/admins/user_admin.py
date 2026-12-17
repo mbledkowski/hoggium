@@ -83,7 +83,6 @@ class UserAdmin(DjangoUserAdmin):
                     "two_factor_status",
                     "passkeys_enabled_for_2fa",
                     "allow_impersonation",
-                    "log_in_as_moved",
                 )
             },
         ),
@@ -119,7 +118,6 @@ class UserAdmin(DjangoUserAdmin):
         "revoke_sessions_link",
         "two_factor_status",
         "allow_impersonation",
-        "log_in_as_moved",
         "last_login",
         "date_joined",
         "deletion_moved",
@@ -216,12 +214,6 @@ class UserAdmin(DjangoUserAdmin):
         # Deleting a user asks for a reason, checks what cascades with the account and logs the reason to every
         # organization of the user, so it runs as an operation in Hoggium Admin. The old delete URL redirects there.
         return False
-
-    @admin.display(description="Log in as user")
-    def log_in_as_moved(self, user: User):
-        if not user.pk:
-            return "-"
-        return MovedToConsole.action("user", user, "log-in-as", "Logging in as the user")
 
     @admin.display(description="Delete user")
     def deletion_moved(self, user: User):

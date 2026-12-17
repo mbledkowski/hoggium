@@ -1050,18 +1050,18 @@ export interface WelcomeResponseApi {
  * * `service_jwt` - service_jwt
  * * `internal_api_secret` - internal_api_secret
  * * `scim` - scim
- * * `vercel` - vercel
- * * `partner` - partner
  * * `sharing_access_token` - sharing_access_token
  * * `sharing_password` - sharing_password
  * * `widget_token` - widget_token
- * * `billing_service` - billing_service
  * * `gateway_agent` - gateway_agent
  * * `export_renderer` - export_renderer
  * * `webhook` - webhook
  * * `cross_region_signature` - cross_region_signature
  * * `unattributed` - unattributed
  * * `team_secret_token` - team_secret_token
+ * * `vercel` - vercel
+ * * `partner` - partner
+ * * `billing_service` - billing_service
  */
 export type ActivityLogCredentialTypeEnumApi =
     (typeof ActivityLogCredentialTypeEnumApi)[keyof typeof ActivityLogCredentialTypeEnumApi]
@@ -1077,18 +1077,18 @@ export const ActivityLogCredentialTypeEnumApi = {
     ServiceJwt: 'service_jwt',
     InternalApiSecret: 'internal_api_secret',
     Scim: 'scim',
-    Vercel: 'vercel',
-    Partner: 'partner',
     SharingAccessToken: 'sharing_access_token',
     SharingPassword: 'sharing_password',
     WidgetToken: 'widget_token',
-    BillingService: 'billing_service',
     GatewayAgent: 'gateway_agent',
     ExportRenderer: 'export_renderer',
     Webhook: 'webhook',
     CrossRegionSignature: 'cross_region_signature',
     Unattributed: 'unattributed',
     TeamSecretToken: 'team_secret_token',
+    Vercel: 'vercel',
+    Partner: 'partner',
+    BillingService: 'billing_service',
 } as const
 
 export interface ActivityLogApi {
@@ -1127,18 +1127,18 @@ export interface ActivityLogApi {
      * * `service_jwt` - service_jwt
      * * `internal_api_secret` - internal_api_secret
      * * `scim` - scim
-     * * `vercel` - vercel
-     * * `partner` - partner
      * * `sharing_access_token` - sharing_access_token
      * * `sharing_password` - sharing_password
      * * `widget_token` - widget_token
-     * * `billing_service` - billing_service
      * * `gateway_agent` - gateway_agent
      * * `export_renderer` - export_renderer
      * * `webhook` - webhook
      * * `cross_region_signature` - cross_region_signature
      * * `unattributed` - unattributed
-     * * `team_secret_token` - team_secret_token */
+     * * `team_secret_token` - team_secret_token
+     * * `vercel` - vercel
+     * * `partner` - partner
+     * * `billing_service` - billing_service */
     readonly credential_type: ActivityLogCredentialTypeEnumApi | null
     /**
      * Id of the credential that authenticated the change: the login session id for 'session', or the key id for 'personal_api_key' and 'project_secret_key'. Null for every other credential type and for impersonated changes.

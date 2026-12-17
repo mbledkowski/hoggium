@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts `phrocs mcp` for the MCP client in .mcp.json.
+# Starts `phrocs mcp` for the MCP client in .agents/mcp-settings.json.
 # stdout carries the MCP protocol, so everything else goes to stderr.
 set -euo pipefail
 

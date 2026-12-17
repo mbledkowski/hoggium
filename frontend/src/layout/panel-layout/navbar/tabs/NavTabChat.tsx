@@ -14,11 +14,11 @@ import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
 import { Collapsible } from 'lib/ui/Collapsible/Collapsible'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { AiChatListItem } from 'scenes/max/components/List/AiChatListItem'
-import { MaxNotConfigured } from 'scenes/max/components/MaxNotConfigured'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { urls } from 'scenes/urls'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { MaxNotConfigured } from '~/layout/ai/MaxNotConfigured'
 import type { Conversation } from '~/types'
 
 import { tasksLogic } from 'products/posthog_ai/frontend/api/logics'
@@ -254,9 +254,9 @@ const TaskRow = memo(function TaskRow({
     )
 })
 
-export function NavTabChat(): JSX.Element {
+export function NavTabChat(): JSX.Element | null {
     const searchInputId = useId()
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const {
         conversationHistory,
         conversationHistoryLoading,
@@ -318,7 +318,8 @@ export function NavTabChat(): JSX.Element {
     }
 
     if (!aiChatBackendAvailable && !tasksEnabled) {
-        return <MaxNotConfigured />
+        // Production builds omit the unavailable chat surface; development builds keep the placeholder.
+        return aiChatRenderable ? <MaxNotConfigured /> : null
     }
 
     return (

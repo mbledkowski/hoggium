@@ -8,7 +8,6 @@ from posthog.test.base import (
     ClickhouseTestMixin,
     _create_event,
     _create_person,
-    also_test_with_materialized_columns,
     flush_persons_and_events,
     snapshot_clickhouse_queries,
 )
@@ -259,7 +258,6 @@ class TestFunnelPersons(ClickhouseTestMixin, APIBaseTest):
         results = get_actors(query, self.team, funnel_step=1, offset=100)
         self.assertEqual(10, len(results))
 
-    @also_test_with_materialized_columns(["$browser"])
     def test_first_step_breakdowns(self):
         person1, person2 = self._create_browser_breakdown_events()
         query = FunnelsQuery(
@@ -304,7 +302,6 @@ class TestFunnelPersons(ClickhouseTestMixin, APIBaseTest):
         # self.assertCountEqual([val[0]["id"] for val in results], [person2.uuid])
         self.assertCountEqual([results[0][0]], [person2.uuid])
 
-    @also_test_with_materialized_columns(person_properties=["$country"])
     def test_first_step_breakdown_person(self):
         person1, person2 = self._create_browser_breakdown_events()
         query = FunnelsQuery(
@@ -327,7 +324,6 @@ class TestFunnelPersons(ClickhouseTestMixin, APIBaseTest):
         # self.assertCountEqual([val[0]["id"] for val in results], [person1.uuid])
         self.assertCountEqual([results[0][0]], [person1.uuid])
 
-    @also_test_with_materialized_columns(["$browser"], verify_no_jsonextract=False)
     def test_funnel_cohort_breakdown_persons(self):
         person = _create_person(distinct_ids=[f"person1"], team_id=self.team.pk, properties={"key": "value"})
         _create_event(

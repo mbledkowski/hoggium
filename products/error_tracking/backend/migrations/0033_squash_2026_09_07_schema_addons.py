@@ -17,7 +17,6 @@ class Migration(migrations.Migration):
         ("approvals", "0001_squash_2026_09_07_initial"),
         ("autoresearch", "0001_squash_2026_09_07_initial"),
         ("batch_exports", "0001_squash_2026_09_07_initial"),
-        ("billing_alerts", "0001_squash_2026_09_07_initial"),
         ("business_knowledge", "0001_squash_2026_09_07_initial"),
         ("canvas", "0017_squash_2026_09_07_finalize_fks"),
         ("cohorts", "0013_squash_2026_09_07_finalize_fks"),

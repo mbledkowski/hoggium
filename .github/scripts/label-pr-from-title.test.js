@@ -309,25 +309,10 @@ test('the shipped config still maps the flags scope to labels', () => {
 })
 
 // Contributors write the flags scope several ways; these aliases were silently
-// unlabeled until they were added to the config. Bind each to the shipped
-// config (not just the RULES mirror) so a future edit that drops one regresses
-// loudly here.
+// unlabeled until they were added to the config.
 for (const scope of ['flag', 'feature-flag', 'feature_flags', 'feature_flag']) {
-    test(`the shipped config maps the ${scope} scope to labels`, () => {
-        assert.ok(labelsForTitle(`feat(${scope}): x`, loadRules()).length > 0, `${scope} scope maps to no labels`)
-    })
-}
-
-// Desktop PRs rely on these scopes for the `feature/desktop` label; bind each
-// to the shipped config so an edit that drops or mislabels one regresses
-// loudly here. Asserts containment rather than the exact list so the rule can
-// gain labels without breaking.
-for (const scope of ['desktop', 'canvas']) {
-    test(`the shipped config maps the ${scope} scope to the desktop label`, () => {
-        assert.ok(
-            labelsForTitle(`feat(${scope}): x`, loadRules()).includes('feature/desktop'),
-            `${scope} scope does not map to feature/desktop`
-        )
+    test(`the ${scope} scope maps to labels`, () => {
+        assert.ok(labelsForTitle(`feat(${scope}): x`, RULES).length > 0, `${scope} scope maps to no labels`)
     })
 }
 
@@ -352,7 +337,7 @@ const FLAGS_CANDIDATE_CASES = [
     },
     {
         author: 'posthog[bot]',
-        labels: ['feature/desktop'],
+        labels: ['feature/onboarding'],
         expected: false,
         description: 'AI PR for another team is not a candidate',
     },
@@ -500,7 +485,6 @@ test('flagsWithoutGeneratedFiles drops generated files and keeps hand-written on
     const files = [
         file('frontend/src/generated/core/api.schemas.ts', 300),
         file('products/feature_flags/frontend/generated/api.ts', 120),
-        file('products/desktop/packages/ui/src/router/routeTree.gen.ts', 40),
         file('frontend/src/scenes/feature-flags/FeatureFlag.tsx', 10),
     ]
     assert.deepEqual(flagsWithoutGeneratedFiles(files), [

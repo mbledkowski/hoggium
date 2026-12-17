@@ -4176,17 +4176,6 @@ export const DataWarehouseRunningActivityRetrieveKind = {
     Model: 'model',
 } as const
 
-export type FixHogqlListParams = {
-    /**
-     * Number of results to return per page.
-     */
-    limit?: number
-    /**
-     * The initial index from which to return the results.
-     */
-    offset?: number
-}
-
 export type InsightVariablesListParams = {
     /**
      * A page number within the paginated result set.

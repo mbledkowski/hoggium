@@ -1,12 +1,11 @@
 import re
 import json
 import hashlib
-from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 import time_machine
-from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events, materialized
+from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, flush_persons_and_events
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -268,18 +267,15 @@ class TestListMCPSessions(_MCPAnalyticsTeamScopedTestMixin, ClickhouseTestMixin,
 
     @parameterized.expand(
         [
-            ("no_filter", None, False, 2),
-            ("json_property_filter", _tool_name_filter("query_run"), False, 3),
-            ("materialized_property_filter", _tool_name_filter("query_run"), True, 2),
+            ("no_filter", None, 2),
+            ("json_property_filter", _tool_name_filter("query_run"), 3),
         ]
     )
-    # Materialized columns exist only on the legacy events table.
     @override_settings(CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA=False)
     def test_narrows_to_window_sessions_only_when_a_filter_reads_the_properties_json(
         self,
         _name: str,
         properties: list[AnyPropertyFilterDiscriminated] | None,
-        materialize_tool_name: bool,
         event_scans: int,
     ) -> None:
         session_id = str(uuid7())
@@ -293,10 +289,7 @@ class TestListMCPSessions(_MCPAnalyticsTeamScopedTestMixin, ClickhouseTestMixin,
             printed.append(response.clickhouse or "")
             return response
 
-        with (
-            materialized("events", "$mcp_tool_name") if materialize_tool_name else nullcontext(),
-            patch.object(logic, "execute_hogql_query", side_effect=execute_and_record),
-        ):
+        with patch.object(logic, "execute_hogql_query", side_effect=execute_and_record):
             page = api.list_mcp_sessions(self.team, limit=50, offset=0, properties=properties)
 
         assert [s.session_id for s in page.results] == [session_id]

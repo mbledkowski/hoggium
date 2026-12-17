@@ -18,8 +18,6 @@ A pull request can edit ownership files, so a read at its head would let it name
 
 ## Callers
 
-- Engineering analytics: the team that owns a quarantined test.
-- Visual review: the team that owns a Storybook snapshot, and the debt digest that splits per team.
 - Signals: the team that owns the files a pull request changes.
 
 ## Behavior

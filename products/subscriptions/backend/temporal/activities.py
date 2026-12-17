@@ -514,13 +514,7 @@ async def _deliver_subscription(inputs: DeliverSubscriptionInputs) -> DeliverSub
     )
 
     if subscription.resource_type == Subscription.ResourceType.AI_PROMPT:
-        if not settings.EE_AVAILABLE:
-            raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
-        from products.subscriptions.backend.temporal.ai_subscription.activities import (  # noqa: PLC0415
-            _deliver_ai_subscription,
-        )
-
-        return await _deliver_ai_subscription(subscription, inputs, recipient_results)
+        raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
 
     return await _deliver_insight_dashboard_subscription(
         subscription, inputs, recipient_results, send_only_to_new_recipients

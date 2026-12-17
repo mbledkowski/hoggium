@@ -178,7 +178,7 @@ A test pins the whole table, so a change to it is visible in review.
 | `temporal-worker-video-export` (also runs signals, conversations and review workflows)         | `read`, `resolve`, `refresh`, `mint`                                                              | `github`, `gitlab`, `google-calendar`, `jira`, `linear`, `slack`                                                                 |
 | the listed `cdp-*` deployments and `ingestion-*` lanes (hog functions and hog transformations) | `resolve`                                                                                         | any                                                                                                                              |
 
-`temporal-worker-health-check`, `temporal-worker-stamphog` and every other name get nothing.
+`temporal-worker-health-check` and every other name get nothing.
 Only `posthog-worker-django` holds `mirror`, `mirror_purge` and `reconcile`. Only `posthog-web-django` holds `delete`, `revoke`, `oauth_exchange`, `write_by_external_id`, `delete_by_external_id` and `delete_owner`. `read_by_external_id` also goes to `temporal-worker-tasks-agent`, for the Slack kinds only.
 
 A warehouse source row holds the typed-in credentials of a warehouse source and is marked by `config.warehouse_source_type`.

@@ -1,12 +1,12 @@
+from posthog.test.base import APIBaseTest
+
 from parameterized import parameterized
 from rest_framework import status
 
 from products.actions.backend.facade.testing import create_action, update_action
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestExperimentActionNameRefresh(APILicensedTest):
+class TestExperimentActionNameRefresh(APIBaseTest):
     @parameterized.expand(
         [
             ("primary_metrics", "metrics"),

@@ -105,19 +105,8 @@ def record_gateway_token_refusal(surface: GatewayRefusalSurface, reason: str, *,
 def _team_credit_refusal(team_id: int, bucket: str) -> str | None:
     from posthog.models import Team  # noqa: PLC0415
 
-    row = Team.objects.filter(id=team_id).values_list("api_token", "organization__is_active").first()
-    if not row:
-        return None
-    api_token, org_active = row
-    if org_active is False:
-        return "org_deactivated"
-    if not settings.EE_AVAILABLE:
-        return None
-    from ee.billing.quota_limiting import QuotaResource, get_fresh_team_limited_resources  # noqa: PLC0415
-
-    if api_token and get_fresh_team_limited_resources(api_token)[QuotaResource(bucket)]:
-        return f"{bucket}_exhausted"
-    return None
+    org_active = Team.objects.filter(id=team_id).values_list("organization__is_active", flat=True).first()
+    return "org_deactivated" if org_active is False else None
 
 
 def _report_invalid_caps(setting_name: str, problem: str) -> None:
@@ -196,39 +185,6 @@ def plan_allowed_models(plan: PosthogCodePlan) -> list[str]:
     return (product_pin(POSTHOG_CODE_PRODUCT) or []) if plan == "paid" else list(FREE_TIER_MODELS)
 
 
-def posthog_code_billing_synced(organization: "Organization") -> bool:
-    """True once billing has synced posthog_code_credits usage and a period: the inputs quota
-    limiting needs before it can limit the org (ee/billing/quota_limiting.py). Billing writes an
-    empty entry for an org it does not bill, so the entry must carry usage or a limit."""
-    usage = organization.usage or {}
-    entry = usage.get("posthog_code_credits")
-    return bool(usage.get("period")) and isinstance(entry, dict) and ("usage" in entry or "limit" in entry)
-
-
-# Billing's SUBSCRIBED_PAYING_TRUSTED (a paid invoice). Billing sets score 3 when a card subscribes, before any payment.
-_PAID_TRUST_MINIMUM = 7.0
-
-
-def best_customer_trust_score(organization: "Organization") -> float:
-    """The org's best trust score across billed resources; a missing or malformed score counts as zero.
-    Credit resources do not count: billing can score them from a default spend limit with no payment behind it."""
-    from ee.billing.quota_limiting import (  # noqa: PLC0415 — keeps the quota limiting stack off the facade import path
-        GRACE_PERIOD_EXEMPT_RESOURCES,
-    )
-
-    credit_resources = {resource.value for resource in GRACE_PERIOD_EXEMPT_RESOURCES}
-    scores = organization.customer_trust_scores or {}
-    return max(
-        (float(v) for k, v in scores.items() if k not in credit_resources and isinstance(v, int | float)),
-        default=0.0,
-    )
-
-
-def posthog_code_trusted(organization: "Organization") -> bool:
-    """Whether the org's best trust score shows a paid invoice."""
-    return best_customer_trust_score(organization) >= _PAID_TRUST_MINIMUM
-
-
 def _override_tier(raw: object) -> LimitTier | None:
     if isinstance(raw, str):
         try:
@@ -247,8 +203,7 @@ def _override_tier(raw: object) -> LimitTier | None:
 def desktop_limit_tier(
     *, organization: "Organization", team: "Team", distinct_id: str | None, email: str | None = None
 ) -> LimitTier:
-    """The override flag's tier, else provisional until billing has synced and the org clears the
-    trust minimum, else standard. A flag outage falls back to the default tier, never a looser one."""
+    """The override flag's tier, or provisional if no override is available."""
     raw: object = None
     if distinct_id:
         # Always sent: the stored person email is client-writable ($set). Blank matches nothing.
@@ -267,11 +222,7 @@ def desktop_limit_tier(
             )
         except Exception:
             logger.warning("desktop_gateway_token: limit override flag unavailable", exc_info=True)
-    tier: LimitTier = _override_tier(raw) or (
-        "standard"
-        if posthog_code_billing_synced(organization) and posthog_code_trusted(organization)
-        else "provisional"
-    )
+    tier: LimitTier = _override_tier(raw) or "provisional"
     DESKTOP_GATEWAY_LIMIT_TIERS.labels(tier=tier).inc()
     return tier
 

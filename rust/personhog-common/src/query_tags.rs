@@ -1,5 +1,5 @@
-//! Query tags for statements built at runtime, in the SQLCommenter shape pganalyze
-//! and pgcollector both parse. The comment goes in front because
+//! Query tags for statements built at runtime, in SQLCommenter format.
+//! The comment goes in front because
 //! `pg_stat_activity.query` is cut at `track_activity_query_size`.
 
 /// A quote or `*/` in a value would end the comment early, so any character outside

@@ -1,3 +1,5 @@
+from posthog.test.base import APIBaseTest
+
 from parameterized import parameterized
 from rest_framework import status
 
@@ -15,10 +17,8 @@ from products.access_control.backend.facade.user_access_control import UserAcces
 from products.access_control.backend.models.access_control import AccessControl
 from products.access_control.backend.models.role import RoleMembership
 
-from ee.api.test.base import APILicensedTest
 
-
-class TestSCIMUsersAPI(APILicensedTest):
+class TestSCIMUsersAPI(APIBaseTest):
     def setUp(self):
         super().setUp()
 

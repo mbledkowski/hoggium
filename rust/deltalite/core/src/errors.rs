@@ -95,7 +95,7 @@ impl From<object_store::Error> for Error {
 
 impl Error {
     /// Static label for metrics/tracing, one per variant. `&'static str` on purpose:
-    /// per rust/CLAUDE.md, metric label values must never be freshly-allocated
+    /// per rust/AGENTS.md, metric label values must never be freshly-allocated
     /// `String`s, and a fixed variant name needs no `Arc<str>` either.
     pub fn kind(&self) -> &'static str {
         match self {

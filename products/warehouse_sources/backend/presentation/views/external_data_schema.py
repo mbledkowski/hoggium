@@ -8,7 +8,6 @@ from django.db import transaction
 
 import structlog
 import temporalio
-from asgiref.sync import async_to_sync
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_field, extend_schema_view
 from rest_framework import filters, serializers, status, viewsets
 from rest_framework.exceptions import MethodNotAllowed, PermissionDenied, ValidationError
@@ -84,7 +83,6 @@ from products.warehouse_sources.backend.facade.models import (
     sync_frequency_to_sync_frequency_interval,
     update_sync_type_config_keys,
 )
-from products.warehouse_sources.backend.facade.pipelines import finish_row_tracking
 from products.warehouse_sources.backend.facade.source_inputs import SourceInputsStore, UnreadableSourceInputsError
 from products.warehouse_sources.backend.facade.source_management import (
     BUFFER_LANE,
@@ -3819,14 +3817,6 @@ class ExternalDataSchemaViewset(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
                 # v3 loader cleans up off the marker), so the cancel stands - but the workflow
                 # may keep running until it finishes on its own, so surface the failure.
                 logger.exception("cancel_sync_workflow_cancel_rpc_failed", schema_id=str(instance.id))
-
-        try:
-            # Clear the schema's in-flight row counter; nothing will finish it once the job is Failed.
-            async_to_sync(finish_row_tracking)(instance.team_id, str(instance.id))
-        except Exception as e:
-            # Best-effort: the counter is rebuilt from scratch by the next sync.
-            logger.exception("cancel_sync_row_tracking_cleanup_failed", schema_id=str(instance.id))
-            capture_exception(e)
 
         return Response(status=status.HTTP_200_OK)
 

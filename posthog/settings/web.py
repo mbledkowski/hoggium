@@ -92,7 +92,6 @@ PRODUCTS_APPS = [
     "products.event_definitions.backend.apps.EventDefinitionsConfig",
     "products.review_hog.backend.apps.ReviewHogConfig",
     "products.logs.backend.apps.LogsConfig",
-    "products.billing_alerts.backend.apps.BillingAlertsConfig",
     "products.context_layer.backend.apps.ContextLayerAppConfig",
     "products.tracing.backend.apps.TracingConfig",
     "products.metrics.backend.apps.MetricsConfig",
@@ -273,16 +272,7 @@ if DEBUG:
     # rebase_migration command
     INSTALLED_APPS.append("django_linear_migrations")
 
-# Install the app that owns the `ee` label. The proprietary Enterprise Edition app owns it when
-# available; otherwise the FOSS app does, so the shared access-control models registered under the
-# historical `ee` label (products/access_control/backend/models) have an installed app and their
-# FOSS migration history (products/access_control/backend/ee_label/migrations).
-try:
-    from ee.apps import EnterpriseConfig  # noqa: F401
-except ImportError:
-    INSTALLED_APPS.append("products.access_control.backend.ee_label.apps.EeLabelConfig")
-else:
-    INSTALLED_APPS.append("ee.apps.EnterpriseConfig")
+INSTALLED_APPS.append("products.access_control.backend.ee_label.apps.EeLabelConfig")
 
 # Use django-extensions if it exists
 try:
@@ -444,17 +434,6 @@ SESSION_COOKIE_CREATED_AT_KEY = get_from_env("SESSION_COOKIE_CREATED_AT_KEY", "s
 # off in the test suite (like AXES_ENABLED) so its per-request feature-flag check doesn't run during
 # tests that assert posthoganalytics.feature_enabled call counts.
 SESSION_RISK_ENABLED = get_from_env("SESSION_RISK_ENABLED", not TEST, type_cast=str_to_bool)
-# GROWTH_SIGNUP_ENRICHMENT_ENABLED and GROWTH_ICP_REENRICH_DAILY_CAP are instance settings
-# (dynamic_settings.py): the env var seeds the default, the DB row is the value every pod reads.
-# The internal analytics project the enrichment pipeline reads/writes bridge and mirror data
-# against (products/growth/backend/enrichment). Region-defaulted to the deployment's own internal
-# project (the same team split the usage report uses), so enrichment lookups never touch another
-# region's project.
-GROWTH_ENRICHMENT_INTERNAL_TEAM_ID = get_from_env(
-    "GROWTH_ENRICHMENT_INTERNAL_TEAM_ID", 1 if (CLOUD_DEPLOYMENT or "").upper() == "EU" else 2, type_cast=int
-)
-# Checked against the X-PostHog-Webhook-Secret header of the wizard-stamp ICP re-score webhook.
-GROWTH_RESCORE_WEBHOOK_SECRET: str = get_from_env("GROWTH_RESCORE_WEBHOOK_SECRET", "")
 # Session keys for risk-based step-up (posthog/session/risk.py). Named so every reader/writer shares
 # one source of truth, like SESSION_COOKIE_CREATED_AT_KEY above.
 SESSION_STEP_UP_REQUIRED_KEY = get_from_env("SESSION_STEP_UP_REQUIRED_KEY", "step_up_required")
@@ -696,8 +675,6 @@ SPECTACULAR_SETTINGS = {
             "ScannerProviderEnum": "products.replay_vision.backend.facade.enums.ScannerProvider.choices",
             # Matches replay_vision's VisionAlertState.
             "LogsAlertConfigurationStateEnum": "products.logs.backend.models.LogsAlertConfiguration.State",
-            # Matches the shared alerts skeleton's PlatformAlert.State.
-            "BillingAlertConfigurationStateEnum": "products.billing_alerts.backend.models.BillingAlertConfiguration.State",
             # The ai_observability playground asks the same System One question kinds, so both share one name.
             "DecisionQuestionTypeEnum": "products.ml_inference.backend.facade.enums.DecisionQuestionType.choices",
             "LogsPatternsSourceEnum": ["stored_patterns", "body_mining"],

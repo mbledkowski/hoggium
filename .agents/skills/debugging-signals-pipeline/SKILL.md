@@ -227,4 +227,4 @@ grep CLICKHOUSE_DATABASE .env
 - Sandbox Dockerfiles: `products/tasks/backend/sandbox/images/`
 - Agent log polling: `products/tasks/backend/logic/services/custom_prompt_internals.py`
 - Cleanup command: `products/signals/backend/management/commands/cleanup_signals.py`
-- Management command docs: `products/signals/backend/management/CLAUDE.md`
+- Management command docs: `products/signals/backend/management/AGENTS.md`

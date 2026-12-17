@@ -176,4 +176,3 @@ Create a new subscription if the user needs it again.
 - `creating-ai-subscription`: Create a report from a free-text AI prompt.
 - `building-a-dashboard`: Create a dashboard before you subscribe to it.
 - `managing-reminders`: Schedule a private prompt to inspect a resource.
-- `understanding-billing-usage`: Investigate Hoggium AI credit use.

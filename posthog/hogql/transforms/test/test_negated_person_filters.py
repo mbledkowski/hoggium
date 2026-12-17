@@ -10,7 +10,6 @@ from posthog.test.base import (
     _create_person,
     create_person_id_override_by_distinct_id,
     flush_persons_and_events,
-    materialized,
 )
 from unittest.mock import patch
 
@@ -26,6 +25,7 @@ from posthog.hogql.printer import prepare_and_print_ast
 from posthog.hogql.property import property_to_expr
 from posthog.hogql.query import execute_hogql_query
 
+from posthog.dataclasses import frozen
 from posthog.models.person.util import create_person
 
 from products.event_definitions.backend.models import PropertyDefinition
@@ -33,7 +33,21 @@ from products.event_definitions.backend.models.property_definition import Proper
 from products.feature_flags.backend.facade.enums import FlagEvaluationsMode
 from products.feature_flags.backend.models.organization_feature_flags_config import OrganizationFeatureFlagsConfig
 
-from ee.clickhouse.materialized_columns.columns import MaterializedColumn, MaterializedColumnDetails
+
+@frozen
+class _MatCol:
+    name: str
+    is_nullable: bool = False
+    has_minmax_index: bool = False
+    has_bloom_filter_index: bool = False
+    has_ngram_lower_index: bool = False
+    has_bloom_filter_lower_index: bool = False
+    column_type: str | None = "String"
+
+    @property
+    def type(self) -> str:
+        return self.column_type or "String"
+
 
 JOINED = PersonsOnEventsMode.PERSON_ID_OVERRIDE_PROPERTIES_JOINED
 
@@ -48,9 +62,8 @@ PERSON_ID_PUSHDOWN = re.compile(r"in\(person\.id, \(SELECT", re.IGNORECASE)
 
 MATERIALIZED_PERSON_COLUMNS = {
     "person": {
-        (name, "properties"): MaterializedColumn(
+        (name, "properties"): _MatCol(
             name=f"pmat_{name}",
-            details=MaterializedColumnDetails(table_column="properties", property_name=name, is_disabled=False),
             is_nullable=False,
             column_type=column_type,
         )
@@ -76,7 +89,6 @@ class TestNegatedPersonFiltersResults(ClickhouseTestMixin, APIBaseTest):
 
     def setUp(self):
         super().setUp()
-        self.enterContext(materialized("person", "email"))
         self.enterContext(
             patch("products.feature_flags.backend.facade.flags.is_flag_evaluations_table_enabled", return_value=True)
         )

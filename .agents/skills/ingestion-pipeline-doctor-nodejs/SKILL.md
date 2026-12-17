@@ -3,12 +3,12 @@ name: ingestion-pipeline-doctor-nodejs
 description: >
   Ingestion pipeline architecture overview and convention reference.
   Use when you need a quick orientation to the pipeline framework
-  or want to know which doctor agent to use for a specific concern.
+  or want the conventions for steps, results, composition and tests.
 ---
 
 # Pipeline Doctor
 
-Quick reference for Hoggium's ingestion pipeline framework and its convention-checking agents.
+Quick reference for Hoggium's ingestion pipeline framework and its conventions.
 
 ## Architecture overview
 
@@ -40,17 +40,7 @@ See `nodejs/src/ingestion/pipelines/analytics/joined-ingestion-pipeline.ts` for 
 | Result types      | `nodejs/src/ingestion/framework/results.ts`                             |
 | Doc-test chapters | `nodejs/src/ingestion/framework/docs/*.test.ts`                         |
 | Joined pipeline   | `nodejs/src/ingestion/pipelines/analytics/joined-ingestion-pipeline.ts` |
-| Doctor agents     | `.claude/agents/ingestion/`                                             |
 | Test helpers      | `nodejs/src/ingestion/framework/docs/helpers.ts`                        |
-
-## Which agent to use
-
-| Concern         | Agent                         | When to use                                               |
-| --------------- | ----------------------------- | --------------------------------------------------------- |
-| Step structure  | `pipeline-step-doctor`        | Factory pattern, type extension, config injection, naming |
-| Result handling | `pipeline-result-doctor`      | ok/dlq/drop/redirect/timeout, side effects, warnings      |
-| Composition     | `pipeline-composition-doctor` | Builder chain, concurrency, grouping, branching, retries  |
-| Testing         | `pipeline-testing-doctor`     | Test helpers, assertions, fake timers, doc-test style     |
 
 ## Quick convention reference
 
@@ -68,6 +58,9 @@ See `nodejs/src/ingestion/pipelines/analytics/joined-ingestion-pipeline.ts` for 
 
 **Testing**: Step tests call factory directly. Use `consumeAll()`/`collectChunks()` helpers. Fake timers for async. Type guards for result assertions. No `any`.
 
-## Running all doctors
+## Review checklist
 
-Ask Claude to "run all pipeline doctors on my recent changes" to get a comprehensive review across all 4 concern areas.
+- Step: a factory returns a named inner function. Config comes by closure. Naming matches neighbouring steps. No `any`.
+- Result: no hand-built result objects, no dropped side effects, no dropped warnings. Steps never return `timeout()`.
+- Composition: no nested concurrency by hand, and retries sit on the step that needs them.
+- Test: the step factory is called directly. Fake timers for async. Result assertions use type guards. Follow `nodejs/src/ingestion/framework/docs/*.test.ts`.

@@ -188,7 +188,7 @@ tail -f /tmp/phrocs-debug.log
 ## MCP server
 
 phrocs exposes process data over a Unix domain socket (IPC) so external tools can query status and logs.
-`phrocs mcp` runs an MCP server over stdio that talks to this socket. `.mcp.json` starts it through `mcp.sh`, which builds phrocs first when Go is available. The tools are:
+`phrocs mcp` runs an MCP server over stdio that talks to this socket. `.agents/mcp-settings.json` starts it through `mcp.sh`, which builds phrocs first when Go is available. The tools are:
 
 - `get_process_status`: one summary line per process, failures first with their last output line; `detail: full` adds timings and resource metrics
 - `get_process_logs`: output of the current run, optionally filtered by a regex across the whole buffer
@@ -204,7 +204,7 @@ The socket path is derived from a hash of the workspace directory, so multiple p
 phrocs/
 ├── main.go                   entry point, arg parsing, program wiring
 ├── mcp.go                    MCP server (`phrocs mcp`) for Claude Code integration
-├── mcp.sh                    builds phrocs and starts `phrocs mcp` for .mcp.json
+├── mcp.sh                    builds phrocs and starts `phrocs mcp`
 └── internal/
     ├── config/               YAML config loader
     ├── docker/               docker-compose container inspection + log streaming

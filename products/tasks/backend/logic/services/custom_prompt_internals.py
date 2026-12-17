@@ -156,7 +156,7 @@ class CustomPromptSandboxContext:
     disable_skills: bool = False
     disable_repo_hooks: bool = False
     """Stop hooks from the cloned repo's ``.claude/settings*.json`` from running. A repo's Stop hook
-    can block the turn that must return the caller's JSON. The agent still reads the repo's CLAUDE.md.
+    can block the turn that must return the caller's JSON. The agent still reads the repo's AGENTS.md.
     Claude-only."""
     initial_permission_mode: str | None = None
     """Agent approval mode. ``None`` lets ``_build_task`` pick the default (``"auto"`` for Codex). A

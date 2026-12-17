@@ -150,7 +150,7 @@ def test_find_removals(base: dict[str, Any], head: dict[str, Any], expected: lis
         pytest.param(["cache-impact-accepted"], "accepted", id="accepted"),
         pytest.param(["cache-impact-deprecated"], "deprecated", id="deprecated"),
         pytest.param(["cache-impact-bumped"], "bumped", id="bumped"),
-        pytest.param(["frontend", "cache-impact-accepted", "stamphog"], "accepted", id="among-other-labels"),
+        pytest.param(["frontend", "cache-impact-accepted", "workflows"], "accepted", id="among-other-labels"),
         pytest.param(["cache-impact-maybe", "cache-impact", "frontend"], None, id="unrelated-labels"),
         pytest.param([], None, id="no-labels"),
     ],

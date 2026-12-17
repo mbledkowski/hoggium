@@ -23,7 +23,7 @@ Objects are written to `s3://{QUERY_CACHE_S3_BUCKET}/{OBJECT_STORAGE_S3_QUERY_CA
 ## Required S3 lifecycle rule
 
 One rule: expire objects after `CACHED_RESULTS_TTL_DAYS` (7) days.
-The cloud buckets (`posthog-query-cache-<region>-<env>`) are dedicated to this cache, so their rule is bucket-wide; it is managed in posthog-cloud-infra, `terraform/modules/s3/main.tf` (`enable_query_cache_lifecycle`).
+On a bucket dedicated to this cache, configure the lifecycle rule bucket-wide.
 
 **On a shared bucket, scope the rule to the `OBJECT_STORAGE_S3_QUERY_CACHE_FOLDER` prefix** (`query_cache/` by default). `QUERY_CACHE_S3_BUCKET` falls back to the shared `OBJECT_STORAGE_BUCKET` when unset, and a bucket-wide expiry rule there would also delete exports, media uploads, and error-tracking source maps.
 

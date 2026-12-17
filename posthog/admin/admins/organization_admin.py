@@ -1,8 +1,6 @@
-from datetime import UTC
 from typing import Any
 
 from django import forms
-from django.conf import settings
 from django.contrib import admin
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -72,10 +70,8 @@ class OrganizationAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "plugins_access_level",
-        *(["billing_link"] if settings.EE_AVAILABLE else []),
         "usage_posthog",
         "usage_display",
-        *(["limited_products_display"] if settings.EE_AVAILABLE else []),
         "customer_trust_scores",
         "bulk_delete_data_display",
         "is_active",
@@ -107,10 +103,8 @@ class OrganizationAdmin(admin.ModelAdmin):
         "id",
         "created_at",
         "updated_at",
-        "billing_link",
         "usage_posthog",
         "usage_display",
-        "limited_products_display",
         "customer_trust_scores",
         "bulk_delete_data_display",
         "ai_training_opt_in_history_display",
@@ -124,7 +118,6 @@ class OrganizationAdmin(admin.ModelAdmin):
         "plugins_access_level",
         "members_count",
         "first_member",
-        *(("billing_link",) if settings.EE_AVAILABLE else ()),
     )
     list_display_links = (
         "id",
@@ -147,57 +140,10 @@ class OrganizationAdmin(admin.ModelAdmin):
             else "None"
         )
 
-    def billing_link(self, organization: Organization) -> str:
-        url = f"{settings.BILLING_SERVICE_URL}/admin/billing/customer/?q={organization.pk}"
-        return format_html('<a href="{}">Billing →</a>', url)
-
     def usage_posthog(self, organization: Organization):
         return format_html(
             '<a target="_blank" href="/insights/new?insight=TRENDS&interval=day&display=ActionsLineGraph&events=%5B%7B%22id%22%3A%22%24pageview%22%2C%22name%22%3A%22%24pageview%22%2C%22type%22%3A%22events%22%2C%22order%22%3A0%2C%22math%22%3A%22dau%22%7D%5D&properties=%5B%7B%22key%22%3A%22organization_id%22%2C%22value%22%3A%22{}%22%2C%22operator%22%3A%22exact%22%2C%22type%22%3A%22person%22%7D%5D&actions=%5B%5D&new_entity=%5B%5D">See usage on Hoggium →</a>',
             organization.id,
-        )
-
-    @admin.display(description="Limited Products")
-    def limited_products_display(self, organization: Organization):
-        from datetime import datetime
-
-        limited = organization.get_limited_products()
-        total_teams = organization.teams.count()
-
-        # Format Unix timestamps to human-readable dates
-        for _resource, info in limited.items():
-            redis_until = info.get("redis_quota_limited_until")
-            if redis_until and redis_until != 0:
-                try:
-                    dt = datetime.fromtimestamp(redis_until, tz=UTC)
-                    info["redis_quota_limited_until_formatted"] = dt.strftime("%Y-%m-%d %H:%M:%S UTC")
-                except (ValueError, OSError, OverflowError):
-                    info["redis_quota_limited_until_formatted"] = str(redis_until)
-            else:
-                info["redis_quota_limited_until_formatted"] = "-"
-
-            usage_until = info.get("usage_quota_limited_until")
-            if usage_until and usage_until != 0:
-                try:
-                    dt = datetime.fromtimestamp(usage_until, tz=UTC)
-                    info["usage_quota_limited_until_formatted"] = dt.strftime("%Y-%m-%d %H:%M:%S UTC")
-                except (ValueError, OSError, OverflowError):
-                    info["usage_quota_limited_until_formatted"] = str(usage_until)
-            else:
-                info["usage_quota_limited_until_formatted"] = "-"
-
-        # nosemgrep: python.django.security.audit.avoid-mark-safe.avoid-mark-safe (admin-only, renders trusted template)
-        return mark_safe(
-            render_to_string(
-                "admin/organization/limited_products.html",
-                {
-                    "limited": limited,
-                    "total_teams": total_teams,
-                    "actions_moved": MovedToConsole.action(
-                        "organization", organization, "billing", "Limit and unlimit"
-                    ),
-                },
-            )
         )
 
     @admin.display(description="Usage")

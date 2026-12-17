@@ -12,10 +12,10 @@ import { IconBell, IconEllipsis, IconRefresh, IconSparkles, IconSupport } from '
 
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { urls } from 'scenes/urls'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { healthSceneLogic } from './healthSceneLogic'
 import { buildHealthOverviewPrompt, HEALTH_OVERVIEW_QUESTIONS } from './healthUtils'
@@ -32,7 +32,7 @@ export function QuillHealthSceneActions({
     cooldownLabel,
 }: QuillHealthSceneActionsProps): JSX.Element {
     const { showDismissed, healthIssuesLoading, isRefreshInFlight, issues } = useValues(healthSceneLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { refreshHealthData, setShowDismissed } = useActions(healthSceneLogic)
     const { openSupportForm } = useActions(supportLogic)
 
@@ -47,7 +47,7 @@ export function QuillHealthSceneActions({
                 Alerts
             </Button>
 
-            {askAiEnabled && (
+            {askAiEnabled && aiChatRenderable && (
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         render={

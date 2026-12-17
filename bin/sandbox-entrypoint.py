@@ -237,8 +237,8 @@ def _force_sandbox_claude_defaults(settings_path: Path) -> None:
     # the one-time confirmation so the unattended tmux window doesn't block.
     settings.setdefault("permissions", {})["defaultMode"] = "bypassPermissions"
     settings["skipDangerousModePermissionPrompt"] = True
-    # Auto-approve the repo's checked-in .mcp.json servers (phrocs, traffic-sim)
-    # so they load on the unattended boot without the approval prompt.
+    # Auto-approve the repo's checked-in .agents/mcp-settings.json servers
+    # (phrocs, traffic-sim) so they load on the unattended boot without the approval prompt.
     settings["enableAllProjectMcpServers"] = True
 
     settings_path.write_text(json.dumps(settings, indent=2) + "\n")

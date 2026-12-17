@@ -1,3 +1,4 @@
+import { toast } from '@hoggium/quill'
 import {
     LogicWrapper,
     MakeLogicType,
@@ -14,13 +15,12 @@ import {
 } from 'kea'
 import posthog from 'posthog-js'
 
-import { toast } from '@hoggium/quill'
-
 import { FEATURE_FLAGS } from 'lib/constants'
 import { FeatureFlagsSet, featureFlagLogic, peekFeatureFlag } from 'lib/logic/featureFlagLogic'
 import { getCurrentTeamIdOrNone } from 'lib/utils/getAppContext'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { teamLogic } from 'scenes/teamLogic'
+
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { todaySeasonalChecklistProgressUpdate } from '../generated/api'
 import type { SeasonalChecklistApi, SeasonalChecklistItemApi } from '../generated/api.schemas'

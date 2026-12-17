@@ -26,8 +26,8 @@ interface SidePanelNavigationProps {
 export function SidePanelNavigation({ activeTab, onTabChange, children }: SidePanelNavigationProps): JSX.Element {
     const { openSidePanel, closeSidePanel } = useActions(sidePanelStateLogic)
     const { visibleTabs, deprecatedTabs } = useValues(sidePanelLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
-    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason, proprietaryFeaturesRenderable } = useValues(preflightLogic)
     // The first deprecated tab takes the auto margin, which pushes it and the rest to the far end.
     const firstDeprecatedTab = visibleTabs.find((tab) => deprecatedTabs.includes(tab))
 
@@ -43,6 +43,17 @@ export function SidePanelNavigation({ activeTab, onTabChange, children }: SidePa
             {/* Tab buttons */}
             <Tabs.List className="h-[50px] flex items-center justify-between gap-1 pl-2 pr-1.5 border-b border-primary shrink-0 relative z-0 grow overflow-x-auto">
                 {visibleTabs.map((tab) => {
+                    // Production builds omit tabs whose feature is unavailable on this installation;
+                    // development builds keep them as disabled placeholders. An active access-control
+                    // tab stays rendered so the user can move off its unavailable state.
+                    if (
+                        (tab === SidePanelTab.Max && !aiChatRenderable) ||
+                        ((tab === SidePanelTab.AccessControl || tab === SidePanelTab.AccessDetail) &&
+                            !proprietaryFeaturesRenderable &&
+                            tab !== activeTab)
+                    ) {
+                        return null
+                    }
                     const { Icon, label } = SIDE_PANEL_TABS[tab]!
                     // Access control needs the proprietary components. Keep the active tab of an unavailable
                     // panel selectable so its "unavailable" state is reachable and the user can move off it.

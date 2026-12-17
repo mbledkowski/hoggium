@@ -19,10 +19,10 @@ import posthog from 'posthog-js'
 import api, { ApiConfig, ApiError } from 'lib/api'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { escapeDottedHogQLIdentifier } from 'lib/utils/hogql'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { sceneAgentPanelLogic } from 'scenes/max/sceneAgentPanelLogic'
 import { urls } from 'scenes/urls'
 
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { Breadcrumb, DataModelingEdge, DataModelingNode, SidePanelTab } from '~/types'
 

@@ -814,12 +814,19 @@ class PropertyDefinitionSerializer(
     TaggedItemSerializerMixin,
     serializers.ModelSerializer,
 ):
+    tags = serializers.ListField(child=serializers.CharField(), required=False, help_text="Tags on the property.")
     warehouse_origin = serializers.JSONField(
         read_only=True,
         help_text=(
             "Provenance for a person property populated from a data warehouse source "
             "(source/table/column/last synced), or null. Read-only."
         ),
+    )
+    is_seen_on_filtered_events = serializers.BooleanField(
+        read_only=True,
+        allow_null=True,
+        required=False,
+        help_text="Whether the property was seen on the events in the `event_names` query param. Null when none were sent.",
     )
 
     class Meta:
@@ -1160,14 +1167,6 @@ class PropertyDefinitionViewSet(
         return query_usage_by_definition_id(
             self.team, PROPERTY_USAGE_APP_SOURCE, instance_ids, with_previous=with_previous
         )
-
-    def get_serializer_class(self) -> type[serializers.Serializer]:
-        serializer_class: type[serializers.Serializer] = self.serializer_class
-        if EE_AVAILABLE:
-            from ee.api.ee_property_definition import EnterprisePropertyDefinitionSerializer
-
-            serializer_class = EnterprisePropertyDefinitionSerializer
-        return serializer_class
 
     def _get_restricted_property_names(self, prop_type: str) -> set[str]:
         """Returns the set of property names that are restricted for the current user and property type."""

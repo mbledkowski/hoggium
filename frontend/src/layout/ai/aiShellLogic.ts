@@ -3,11 +3,11 @@ import { MakeLogicType, actions, connect, kea, listeners, path, reducers, select
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
+import { isDevelopmentBuild, preflightLogic } from 'lib/logic/preflightLogic'
 import type { ToolRegistration } from 'scenes/max/max-constants'
 
 import type { PhaiViewMode } from '~/layout/ai/aiPanelIds'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import type { PreflightStatus } from '~/types'
 
 import { aiPromptLogic } from './aiPromptLogic'
@@ -30,6 +30,8 @@ export interface aiShellLogicValues {
     isCloudOrDev: boolean | undefined // preflightLogic
     preflight: PreflightStatus | null // preflightLogic
     aiChatBackendAvailable: boolean
+    aiChatDisabledReason: string | undefined
+    aiChatRenderable: boolean
     effectivePhaiView: PhaiViewMode
     isAiAvailable: boolean
     isMaxAvailable: boolean
@@ -66,6 +68,8 @@ export interface aiShellLogicActions {
 export interface aiShellLogicMeta {
     __keaTypeGenInternalSelectorTypes: {
         aiChatBackendAvailable: (preflight: PreflightStatus | null) => boolean
+        aiChatRenderable: (aiChatBackendAvailable: boolean) => boolean
+        aiChatDisabledReason: (aiChatBackendAvailable: boolean) => string | undefined
         isMaxAvailable: (
             aiChatBackendAvailable: boolean,
             isCloudOrDev: boolean | undefined,
@@ -140,6 +144,20 @@ export const aiShellLogic = kea<aiShellLogicType>([
         aiChatBackendAvailable: [
             (s) => [s.preflight],
             (preflight: PreflightStatus | null): boolean => preflight?.ai_chat_available !== false,
+        ],
+        // Usable vs renderable, mirroring `proprietaryFeaturesRenderable` in preflightLogic:
+        // when the chat backend is absent, entry points render disabled (with
+        // `aiChatDisabledReason`) in development builds and are omitted in production builds.
+        // Renderability follows the backend only; provider-key readiness stays in
+        // `isMaxAvailable` / `isTaskRunnerAvailable`, whose setup states still render.
+        aiChatRenderable: [
+            (s) => [s.aiChatBackendAvailable],
+            (aiChatBackendAvailable: boolean): boolean => aiChatBackendAvailable || isDevelopmentBuild(),
+        ],
+        aiChatDisabledReason: [
+            (s) => [s.aiChatBackendAvailable],
+            (aiChatBackendAvailable: boolean): string | undefined =>
+                aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON,
         ],
         // On Cloud/dev both provider keys are always present. A self-hosted instance needs both keys:
         // the agent runs on Anthropic, and the conversation title comes from OpenAI. Without the title

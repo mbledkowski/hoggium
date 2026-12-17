@@ -11,19 +11,15 @@ Read the skill `reviewing-personhog-protocol` before you change the PersonHog pr
 
 ## Rust workspace
 
-| Fact                    | Value                                            |
-| ----------------------- | ------------------------------------------------ |
-| Workspace root          | `rust/Cargo.toml`                                |
-| Workspace members       | 85                                               |
-| Docker build            | `rust/Dockerfile` takes `ARG BIN`                |
-| Image source of truth   | `.github/rust-images.yml` (31 entries)           |
-| Local runner            | `bin/start-rust-service <name>`                  |
-| CI affected-crate rules | `rust/affected-services/determinator-rules.toml` |
+| Fact           | Value                             |
+| -------------- | --------------------------------- |
+| Workspace root | `rust/Cargo.toml`                 |
+| Docker build   | `rust/Dockerfile` takes `ARG BIN` |
+| Local runner   | `bin/start-rust-service <name>`   |
 
 Follow these rules:
 
 - Build one image per binary.
-- Add a new image entry to `.github/rust-images.yml`.
 - Add a `case` block for a new local service in `bin/start-rust-service`.
 - An unknown service name exits with an error.
 - Do not build a Rust image in a PR without a `smoke_test:<image>` label.
@@ -48,38 +44,35 @@ cd rust && cargo test -p <crate>
 
 Ports are local dev ports.
 
-| Binary                    | Crate                          | Port             | Role                                       |
-| ------------------------- | ------------------------------ | ---------------- | ------------------------------------------ |
-| `capture`                 | `rust/capture`                 | 3307             | Events intake, mode `events`               |
-| `capture-replay`          | `rust/capture`                 | 3306             | Recordings intake, mode `recordings`       |
-| `capture-ai`              | `rust/capture`                 | 3309             | AI events intake, mode `ai`                |
-| `capture-import`          | `rust/capture`                 | n/a              | Bulk import intake, mode `import`          |
-| `capture-logs`            | `rust/capture-logs`            | 4320             | OTLP logs, management 3304                 |
-| `capture-apm-metrics`     | `rust/capture-logs`            | 4321             | Metrics, `/i/v1/metrics`, Prometheus write |
-| `feature-flags`           | `rust/feature-flags`           | 3001             | `/flags`, `/decide`, local evaluation      |
-| `warm-flags-cache`        | `rust/feature-flags`           | n/a              | Extra binary, cache warmup                 |
-| `flags-cache-builder`     | `rust/feature-flags`           | n/a              | Extra binary, cache build                  |
-| `flags-consumer`          | `rust/feature-flags`           | n/a              | Flags invalidation consumer                |
-| `cohort-event-shuffler`   | `rust/feature-flags`           | 3310             | Realtime cohorts                           |
-| `cohort-stream-processor` | `rust/feature-flags`           | 3311             | Realtime cohorts                           |
-| `cohort-seeder`           | `rust/feature-flags`           | n/a              | Realtime cohorts                           |
-| `cymbal`                  | `rust/cymbal`                  | 3302, gRPC 50061 | Symbolication, three modes                 |
-| `property-defs-rs`        | `rust/property-defs-rs`        | n/a              | Event and property definitions             |
-| `property-vals-rs`        | `rust/property-vals-rs`        | 3303             | Property values                            |
-| `embedding-worker`        | `rust/embedding-worker`        | 3305             | Document embeddings                        |
-| `batch-import-worker`     | `rust/batch-import-worker`     | 3301             | Bulk imports                               |
-| `kafka-deduplicator`      | `rust/kafka-deduplicator`      | n/a              | PoC deduplication                          |
-| `ingestion-consumer`      | `rust/ingestion-consumer`      | n/a              | Kafka to Node gRPC feed                    |
-| `logs-ingestion`          | `rust/logs-ingestion`          | n/a              | Logs consumer, image `logs-ingestion-rust` |
-| `ingestion-control-plane` | `rust/ingestion-control-plane` | n/a              | Internal lag-analysis web tool             |
-| `kafka-assigner`          | `rust/kafka-assigner`          | n/a              | Kafka assignment                           |
-| `hypercache-server`       | `rust/hypercache-server`       | 3002             | `/surveys`, `/array/*`                     |
-| `usage-ingestion`         | `rust/usage-ingestion`         | 7143, 7144       | Usage ingestion                            |
-| `replay-anonymizer`       | `rust/replay-anonymizer`       | n/a              | Replay anonymization                       |
-| `replay-core-v4` family   | `rust/ai-research/`            | n/a              | Replay research                            |
-| `replay-recorder-v4`      | `rust/ai-research/`            | n/a              | Replay recording                           |
-| `pgcollector`             | `rust/pgcollector`             | n/a              | Postgres telemetry                         |
-| `pgapi`                   | `rust/pgapi`                   | n/a              | Postgres telemetry API                     |
+| Binary                    | Crate                      | Port             | Role                                       |
+| ------------------------- | -------------------------- | ---------------- | ------------------------------------------ |
+| `capture`                 | `rust/capture`             | 3307             | Events intake, mode `events`               |
+| `capture-replay`          | `rust/capture`             | 3306             | Recordings intake, mode `recordings`       |
+| `capture-ai`              | `rust/capture`             | 3309             | AI events intake, mode `ai`                |
+| `capture-import`          | `rust/capture`             | n/a              | Bulk import intake, mode `import`          |
+| `capture-logs`            | `rust/capture-logs`        | 4320             | OTLP logs, management 3304                 |
+| `capture-apm-metrics`     | `rust/capture-logs`        | 4321             | Metrics, `/i/v1/metrics`, Prometheus write |
+| `feature-flags`           | `rust/feature-flags`       | 3001             | `/flags`, `/decide`, local evaluation      |
+| `warm-flags-cache`        | `rust/feature-flags`       | n/a              | Extra binary, cache warmup                 |
+| `flags-cache-builder`     | `rust/feature-flags`       | n/a              | Extra binary, cache build                  |
+| `flags-consumer`          | `rust/feature-flags`       | n/a              | Flags invalidation consumer                |
+| `cohort-event-shuffler`   | `rust/feature-flags`       | 3310             | Realtime cohorts                           |
+| `cohort-stream-processor` | `rust/feature-flags`       | 3311             | Realtime cohorts                           |
+| `cohort-seeder`           | `rust/feature-flags`       | n/a              | Realtime cohorts                           |
+| `cymbal`                  | `rust/cymbal`              | 3302, gRPC 50061 | Symbolication, three modes                 |
+| `property-defs-rs`        | `rust/property-defs-rs`    | n/a              | Event and property definitions             |
+| `property-vals-rs`        | `rust/property-vals-rs`    | 3303             | Property values                            |
+| `embedding-worker`        | `rust/embedding-worker`    | 3305             | Document embeddings                        |
+| `batch-import-worker`     | `rust/batch-import-worker` | 3301             | Bulk imports                               |
+| `kafka-deduplicator`      | `rust/kafka-deduplicator`  | n/a              | PoC deduplication                          |
+| `ingestion-consumer`      | `rust/ingestion-consumer`  | n/a              | Kafka to Node gRPC feed                    |
+| `logs-ingestion`          | `rust/logs-ingestion`      | n/a              | Logs consumer, image `logs-ingestion-rust` |
+| `kafka-assigner`          | `rust/kafka-assigner`      | n/a              | Kafka assignment                           |
+| `hypercache-server`       | `rust/hypercache-server`   | 3002             | `/surveys`, `/array/*`                     |
+| `usage-ingestion`         | `rust/usage-ingestion`     | 7143, 7144       | Usage ingestion                            |
+| `replay-anonymizer`       | `rust/replay-anonymizer`   | n/a              | Replay anonymization                       |
+| `replay-core-v4` family   | `rust/ai-research/`        | n/a              | Replay research                            |
+| `replay-recorder-v4`      | `rust/ai-research/`        | n/a              | Replay recording                           |
 
 Follow these facts:
 
@@ -109,13 +102,13 @@ Library-only crates (no image):
 Rust services own their SQL migrations.
 Django migrations do not own these schemas.
 
-| Migration directory                   | Runner wrapper                   |
-| ------------------------------------- | -------------------------------- |
-| `rust/persons_migrations/`            | `bin/migrate-persons`            |
-| `rust/persons_migrations_hobby/`      | hobby variant                    |
-| `rust/behavioral_cohorts_migrations/` | `bin/migrate-behavioral-cohorts` |
-| `rust/cyclotron-node_migrations/`     | `bin/migrate-cyclotron-node`     |
-| `rust/flags_read_store_migrations/`   | `bin/migrate-flags-read-store`   |
+| Migration directory                   | Runner wrapper                              |
+| ------------------------------------- | ------------------------------------------- |
+| `rust/persons_migrations/`            | `rust/bin/migrate-entry persons`            |
+| `rust/persons_migrations_hobby/`      | hobby variant                               |
+| `rust/behavioral_cohorts_migrations/` | `rust/bin/migrate-entry behavioral-cohorts` |
+| `rust/cyclotron-node_migrations/`     | `rust/bin/migrate-entry cyclotron-node`     |
+| `rust/flags_read_store_migrations/`   | `rust/bin/migrate-entry flags-read-store`   |
 
 Follow these rules:
 
@@ -512,8 +505,6 @@ Conventions: `int64` for IDs, `bytes` for JSON, `optional` for nullables, never 
 | `services/agent-proxy`         | Hono/Node                     | n/a        | SSE `/v1/runs/:run/stream`, NDJSON `/v1/runs/:run/ingest` over Redis streams |
 | `services/credentials-service` | HTTP service                  | n/a        | `POST /v1/secrets/resolve`, JWT-scoped credentials                           |
 | `services/page-renderer`       | Browserless Chromium          | 3007, 3008 | Screenshots, seccomp profile                                                 |
-| `services/stripe-app`          | Stripe UI extension           | n/a        | Stripe extension                                                             |
-| `services/stripe-mock`         | Python (uv)                   | n/a        | Local Stripe mock                                                            |
 
 Follow these facts:
 

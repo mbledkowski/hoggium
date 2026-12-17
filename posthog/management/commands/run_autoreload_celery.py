@@ -9,7 +9,7 @@ from django.core.management.base import BaseCommand
 from posthog.tasks.utils import CeleryQueue
 
 # Directories to watch for .py changes
-WATCH_DIRS = ["posthog", "ee", "products"]
+WATCH_DIRS = ["posthog", "products"]
 
 
 class Command(BaseCommand):

@@ -77,9 +77,6 @@ READERS: dict[str, str] = {
     "products/alerts/backend/platform_hooks.py": "creator and viewer of an alert with a row, else of the copy (G3)",
     "products/logs/backend/platform_hooks.py": "creator and viewer of an alert with a row, else of the copy (G2)",
     "products/alerts/backend/evaluation/detector.py": "earlier AI flags by row id and handover time only (G3)",
-    "posthog/temporal/ai/anomaly_investigation/workflow.py::_investigated_alert": (
-        "investigation loads the row with its copy's settings, else the alert from its copy (G3)"
-    ),
     "products/alerts/backend/activity_logging.py": "activity log of row edits (G2)",
     "products/logs/backend/activity_logging.py": "activity log of row edits (G2)",
     # The legacy evaluators, which stop when the source stacks shut down.
@@ -93,7 +90,6 @@ READERS: dict[str, str] = {
     "products/alerts/backend/llm_detector_limits.py": "AI cap counts insight-owned rows, then copies (G3)",
     "products/logs/backend/alert_deletion.py": "deletes the row with its copy (G2)",
     "products/logs/backend/native_alerts.py": "validates a native alert as an unsaved row and saves nothing (G3)",
-    "products/alerts/backend/max_tools.py::UpsertAlertTool": "Max create writes the row; edits write the copy (E1)",
     "products/alerts/backend/presentation/views/alert.py::AlertSerializer": (
         "insight API create writes the row (E1); moved edits write the copy"
     ),

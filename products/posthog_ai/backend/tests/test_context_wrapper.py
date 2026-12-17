@@ -10,9 +10,6 @@ from products.posthog_ai.backend.context_wrapper import (
     ContextService,
 )
 
-SERIALIZERS = "ee.hogai.api.serializers"
-WRAPPER = "products.posthog_ai.backend.context_wrapper"
-
 
 def test_wrap_empty_returns_content_verbatim():
     assert ContextService().wrap_user_message("hello", []) == "hello"

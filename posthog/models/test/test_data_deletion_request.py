@@ -4,7 +4,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 import time_machine
-from posthog.test.base import materialized
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
@@ -292,33 +291,6 @@ def test_compile_hogql_predicate_emits_no_table_qualifier(team, snapshot):
     assert sql == snapshot
 
 
-def test_compile_hogql_predicate_emits_unqualified_materialized_column(team, snapshot):
-    """When a property has a materialized column, the printer emits the ``mat_<prop>``
-    column without a table prefix. ClickHouse's lightweight DELETE rewrites the
-    predicate into a mutation whose expression analyzer rejects table-qualified
-    references, so ``sharded_events.mat_$current_url`` would fail with "Missing
-    columns" even when the column exists on every replica.
-    """
-    from posthog.models.data_deletion_request import compile_hogql_predicate
-
-    from ee.clickhouse.materialized_columns.analyze import materialize
-
-    materialize("events", "$current_url")
-
-    request = DataDeletionRequest(
-        **_base_kwargs(
-            team_id=team.id,
-            events=["$pageview"],
-            hogql_predicate="properties.$current_url LIKE '%message=%'",
-        )
-    )
-    sql, _ = compile_hogql_predicate(request)
-    assert "events.`mat_$current_url`" not in sql
-    assert "sharded_events.`mat_$current_url`" not in sql
-    assert "`mat_$current_url`" in sql
-    assert sql == snapshot
-
-
 def test_compile_hogql_predicate_missing_team_raises_validation_error(db):
     """If the team no longer exists, compilation must raise ``ValidationError`` (not
     ``Team.DoesNotExist``) so ``Model.clean()`` callers keep their contract.
@@ -368,12 +340,6 @@ def test_compile_hogql_predicate_boolean_person_property_not_coerced(team):
     assert "transform(" not in sql
 
 
-@pytest.fixture
-def materialized_browser():
-    with materialized("events", "$browser"):
-        yield
-
-
 def _flag_call_request(team: Team, hogql_predicate: str) -> DataDeletionRequest:
     # OPTIMIZED is the cloud setting. It makes events read non-$ keys and $feature/ keys from
     # property-group maps, which flag_evaluations does not have.
@@ -382,23 +348,6 @@ def _flag_call_request(team: Team, hogql_predicate: str) -> DataDeletionRequest:
     return DataDeletionRequest(
         **_base_kwargs(team_id=team.id, events=[FLAG_EVALUATIONS_SOURCE_EVENT], hogql_predicate=hogql_predicate)
     )
-
-
-@pytest.mark.parametrize("table_visible", [True, False], ids=["org_sees_the_table", "org_mode_hides_the_table"])
-def test_compile_hogql_predicate_against_flag_evaluations_reads_its_own_columns(
-    team, materialized_browser, table_visible
-):
-    request = _flag_call_request(team, "properties.$browser = 'Chrome'")
-    events_sql, _ = compile_hogql_predicate(request)
-
-    with patch(
-        "products.feature_flags.backend.facade.flags.is_flag_evaluations_table_enabled", return_value=table_visible
-    ):
-        flag_sql, values = compile_hogql_predicate(request, hogql_table=FLAG_EVALUATIONS_HOGQL_TABLE)
-
-    assert "mat_$browser" in events_sql
-    assert "mat_$browser" not in flag_sql
-    assert "Chrome" in values.values()
 
 
 @pytest.mark.parametrize(

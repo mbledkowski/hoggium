@@ -104,7 +104,6 @@ from products.warehouse_sources.backend.temporal.data_imports.pipelines.pipeline
     relink_orphan_table,
 )
 from products.warehouse_sources.backend.temporal.data_imports.retry_limits import PROGRESSLESS_RESUMABLE_ATTEMPTS
-from products.warehouse_sources.backend.temporal.data_imports.row_tracking import setup_row_tracking
 from products.warehouse_sources.backend.temporal.data_imports.sources import SourceRegistry
 from products.warehouse_sources.backend.temporal.data_imports.sources.common.base import (
     FAST_RETURN_PROBE_TIMEOUT,
@@ -594,12 +593,10 @@ async def _import_data_with_reporting(
 ) -> PipelineResult:
     shutdown_grace_seconds = _import_shutdown_grace_seconds()
     async with Heartbeater(factor=30), ShutdownMonitor(grace_seconds=shutdown_grace_seconds) as shutdown_monitor:
-        await setup_row_tracking(inputs.team_id, inputs.schema_id)
-
         try:
             model = await _get_external_data_job(inputs.run_id)
         except ExternalDataJob.DoesNotExist as e:
-            # The same condition check_billing_limits_activity, repartition_table.py and
+            # The same condition repartition_table.py and
             # calculate_table_size.py already treat as benign: this run_id can point at a job
             # that was never created, e.g. external_data_job.py's legacy-tuple safety net
             # handing through an older worker's create_external_data_job_model_activity result

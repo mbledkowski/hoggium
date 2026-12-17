@@ -52,7 +52,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = REPO_ROOT / "docker-compose.sandbox.yml"
 PROFILES_FILE = REPO_ROOT / "docker-compose.profiles.yml"
 GIT_HELPER_IMAGE = "alpine/git:latest"
-SANDBOX_ORIGIN_URL = "git@github.com:PostHog/posthog.git"
 # In-container workspace path; must match WORKSPACE in bin/sandbox-entrypoint.py.
 SANDBOX_WORKSPACE = "/workspace"
 
@@ -961,7 +960,7 @@ def _populate_workspace_volume(
             "-e",
             f"ORIGIN_BRANCH_SHA={origin_branch_sha or ''}",
             "-e",
-            f"ORIGIN_URL={SANDBOX_ORIGIN_URL}",
+            f"ORIGIN_URL={subprocess.run(['git', '-C', str(REPO_ROOT), 'remote', 'get-url', 'origin'], check=True, capture_output=True, text=True).stdout.strip()}",
             "-e",
             f"USE_FILTER={'true' if partial else 'false'}",
             "-e",

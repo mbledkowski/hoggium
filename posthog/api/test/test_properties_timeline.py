@@ -2,14 +2,7 @@ import json
 import uuid
 import random
 
-from posthog.test.base import (
-    APIBaseTest,
-    ClickhouseTestMixin,
-    _create_event,
-    _create_person,
-    also_test_with_materialized_columns,
-    flush_persons_and_events,
-)
+from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, _create_person, flush_persons_and_events
 
 from django.test import SimpleTestCase
 
@@ -44,7 +37,6 @@ from posthog.api.person import PropertiesTimelineRequestSerializer
 from posthog.hogql_queries.properties_timeline.properties_timeline import PropertiesTimeline, PropertiesTimelineResult
 from posthog.models.person.util import get_person_by_uuid
 
-MATERIALIZED_COLUMN_KWARGS = {"person_properties": ["foo", "bar"]}
 TEST_PERSON_ID = uuid.UUID("12345678-0000-0000-0000-000000000001")
 
 
@@ -323,7 +315,6 @@ class TestPersonPropertiesTimeline(ClickhouseTestMixin, APIBaseTest):
             },
         )
 
-    @also_test_with_materialized_columns(**MATERIALIZED_COLUMN_KWARGS)
     def test_query_timeline_shows_return_to_previous_value(self):
         self._create_person({"foo": "abc", "bar": 123})
         self._create_event(

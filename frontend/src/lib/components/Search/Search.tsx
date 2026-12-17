@@ -32,11 +32,11 @@ import { cn } from 'lib/utils/css-classes'
 import { inStorybookTestRunner } from 'lib/utils/dom'
 import { navigateToHref } from 'lib/utils/navigateToHref'
 import { newInternalTab } from 'lib/utils/newInternalTab'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 import { MenuItems } from '~/layout/panel-layout/ProjectTree/menus/MenuItems'
 import type { UserTheme } from '~/types'
 
@@ -613,7 +613,7 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
         highlightedItemRef,
         filteredItems,
     } = useSearchContext()
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const canAskAi = showAskAiLink && aiChatBackendAvailable
 
     const { text: placeholderText, isVisible: placeholderVisible } = useRotatingPlaceholder(isActive && !searchValue)
@@ -689,7 +689,7 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
                     className="w-full px-1 py-1 text-sm focus:outline-none border-transparent"
                 />
 
-                {showAskAiLink && searchValue.trim() && (
+                {showAskAiLink && aiChatRenderable && searchValue.trim() && (
                     <ButtonPrimitive
                         size="sm"
                         tabIndex={-1}
@@ -1005,8 +1005,8 @@ export interface SearchFooterProps {
 }
 
 function SearchFooter({ children }: SearchFooterProps): JSX.Element {
-    const { filteredItems } = useSearchContext()
-    const { searchValue } = useSearchContext()
+    const { filteredItems, searchValue, showAskAiLink } = useSearchContext()
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     return (
         <div className="border-t px-2 py-1 text-xxs text-tertiary font-medium select-none flex flex-wrap items-center gap-1">
@@ -1025,7 +1025,7 @@ function SearchFooter({ children }: SearchFooterProps): JSX.Element {
                             <KeyboardShortcut command enter /> to open in new tab
                         </span>
                     )}
-                    {searchValue.trim() && (
+                    {showAskAiLink && aiChatBackendAvailable && searchValue.trim() && (
                         <span>
                             <KeyboardShortcut tab /> to ask AI
                         </span>

@@ -6,14 +6,7 @@ from types import MappingProxyType
 from typing import Any
 
 import time_machine
-from posthog.test.base import (
-    APIBaseTest,
-    ClickhouseTestMixin,
-    _create_event,
-    _create_person,
-    cleanup_materialized_columns,
-    flush_persons_and_events,
-)
+from posthog.test.base import APIBaseTest, ClickhouseTestMixin, _create_event, _create_person, flush_persons_and_events
 from unittest.mock import patch
 
 from django.conf import settings
@@ -65,8 +58,6 @@ from products.product_analytics.backend.insight_data_check_results import (
     status_of,
 )
 from products.product_analytics.backend.insight_data_check_team_emails import TeamEmails, team_email_pattern
-
-from ee.clickhouse.materialized_columns.columns import materialize
 
 PASSED = InsightDataCheckLevel.PASSED
 WARNING = InsightDataCheckLevel.WARNING
@@ -806,7 +797,6 @@ class TestInsightDataChecks(ClickhouseTestMixin, APIBaseTest):
     # The native events table reads a property from a subcolumn of its own, so a property filter reads little there.
     @parameterized.expand(
         [
-            ("properties_with_columns_of_their_own", [], None, 10_000, ("warning", "warning")),
             (
                 "a_filter_on_a_property_without_a_column",
                 [SENT_WITHOUT_A_PLAN],
@@ -837,10 +827,6 @@ class TestInsightDataChecks(ClickhouseTestMixin, APIBaseTest):
         legacy_status, native_status = status_by_events_schema
         expected_status = native_status if settings.CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA else legacy_status
         self.enterContext(patch(f"{CHECKS_MODULE}.MAX_JSON_BYTES_PER_EVENT", max_json_bytes_per_event))
-        self.addCleanup(cleanup_materialized_columns)
-        materialize("events", "email", table_column="person_properties")
-        # A lifecycle chart filters on this property, which production reads from a column of its own.
-        materialize("events", "$process_person_profile")
         query = self._query(
             properties=properties, modifiers={"personsOnEventsMode": "person_id_override_properties_on_events"}
         )

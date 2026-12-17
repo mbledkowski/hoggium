@@ -68,7 +68,7 @@ describe('sidePanelLogic', () => {
         await navigate(urls.eventDefinitions())
     })
 
-    it('defaults to an available context tab without removing the Hoggium AI tab', () => {
+    it('defaults to an available context tab and omits the Hoggium AI tab when the chat backend is unavailable', () => {
         expect(logic.values.defaultTab).toBe(SidePanelTab.Max)
 
         preflightLogic.actions.loadPreflightSuccess({
@@ -76,7 +76,21 @@ describe('sidePanelLogic', () => {
         } as PreflightStatus)
 
         expect(logic.values.defaultTab).toBe(SidePanelTab.Notebooks)
-        expect(logic.values.visibleTabs).toContain(SidePanelTab.Max)
+        expect(logic.values.visibleTabs).not.toContain(SidePanelTab.Max)
+    })
+
+    it('keeps the Hoggium AI tab in a development build when the chat backend is unavailable', () => {
+        const originalNodeEnv = process.env.NODE_ENV
+        process.env.NODE_ENV = 'development'
+        try {
+            preflightLogic.actions.loadPreflightSuccess({
+                ai_chat_available: false,
+            } as PreflightStatus)
+
+            expect(logic.values.visibleTabs).toContain(SidePanelTab.Max)
+        } finally {
+            process.env.NODE_ENV = originalNodeEnv
+        }
     })
 
     it('only offers the Discussion tab on scenes that have an activity scope', async () => {

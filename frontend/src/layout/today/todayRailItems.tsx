@@ -21,7 +21,7 @@ export interface TodayPane {
     /** The title on top of the pane. The scene header shows it too while the sidebar is hidden. */
     title: string
     icon: JSX.Element
-    action?: () => JSX.Element
+    action?: () => JSX.Element | null
 }
 
 export const TODAY_PANES: Record<TodayRailPane, TodayPane> = {

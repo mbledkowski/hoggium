@@ -15,7 +15,31 @@ const { execFileSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 
-const { isExcludedFile } = require('./assign-reviewers')
+const { pathMatchesPattern } = require('./codeowners')
+
+const EXCLUDED_PATTERNS = [
+    'frontend/src/generated/**',
+    'products/*/frontend/generated/**',
+    'services/mcp/src/**/generated/**',
+    'pnpm-lock.yaml',
+    'Cargo.lock',
+    'uv.lock',
+    '**/*.lock',
+    '**/*.snap',
+    '**/*.ambr',
+    'nodejs/src/ingestion/pipelines/ai/costs/providers/canonical-providers.ts',
+    'nodejs/src/ingestion/pipelines/ai/costs/providers/llm-costs.json',
+]
+
+function isExcludedFile(filePath, excludedPatterns = EXCLUDED_PATTERNS) {
+    return excludedPatterns.some((pattern) => {
+        try {
+            return pathMatchesPattern(pattern, filePath)
+        } catch {
+            return false
+        }
+    })
+}
 
 // Anchored to this script's location, not the cwd, so it resolves the same
 // whether the workflow runs `node .github/scripts/…` from the repo root or a

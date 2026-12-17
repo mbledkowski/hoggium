@@ -17,8 +17,6 @@ from products.warehouse_sources.backend.temporal.data_imports.sources.postgres.c
 pytestmark = pytest.mark.django_db
 
 _ACTIVITIES = "products.warehouse_sources.backend.temporal.data_imports.cdc.activities"
-_BILLING_EXPIRY = "products.warehouse_sources.backend.temporal.data_imports.cdc.billing_expiry"
-_IS_TEAM_LIMITED = "ee.billing.quota_limiting.is_team_limited"
 
 
 def _create_source(team, *, deleted=False, job_inputs=None):
@@ -418,160 +416,6 @@ def test_sweeper_marks_a_lost_posthog_managed_slot_broken(
     mock_pause.assert_not_called()
 
 
-def _job(team, source, schema, status, age, workflow_id=None):
-    job = ExternalDataJob.objects.create(
-        team_id=team.pk, pipeline=source, schema=schema, status=status, rows_synced=0, workflow_id=workflow_id
-    )
-    ExternalDataJob.objects.filter(id=job.id).update(created_at=dt.datetime.now(tz=dt.UTC) - age)
-
-
-def _billing_blocked_schema(team, source, *, blocked_for, last_load_ago=None, other_outcome_ago=None, name="users"):
-    schema = _create_cdc_schema(team, source, name=name)
-    ExternalDataSchema.objects.filter(id=schema.id).update(
-        status=ExternalDataSchema.Status.BILLING_LIMIT_REACHED,
-        last_synced_at=dt.datetime.now(tz=dt.UTC) - (last_load_ago or blocked_for),
-    )
-    if other_outcome_ago is not None:
-        _job(team, source, schema, ExternalDataJob.Status.FAILED, other_outcome_ago)
-    _job(team, source, schema, ExternalDataJob.Status.BILLING_LIMIT_REACHED, blocked_for)
-    return schema
-
-
-@pytest.mark.parametrize(
-    "job_inputs, dropped, paused",
-    [
-        (_cdc_job_inputs(), True, True),
-        (_cdc_job_inputs(auto_drop_slot=False), False, False),
-        (_cdc_job_inputs(management="self_managed"), False, False),
-    ],
-)
-def test_a_source_blocked_by_billing_past_buffer_retention_is_marked_broken(team, job_inputs, dropped, paused):
-    source = _create_source(team, job_inputs=job_inputs)
-    schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
-    adapter = _mock_adapter()
-
-    with patch(_IS_TEAM_LIMITED, return_value=True):
-        _, _, mock_pause = _run(adapter)
-
-    assert adapter.drop_stream.called is dropped
-    assert mock_pause.called is paused
-    schema.refresh_from_db()
-    assert schema.sync_type_config["cdc_broken"]["reason"] == "billing_limit_expired"
-    adapter.get_lag.assert_not_called()
-
-
-@pytest.mark.parametrize(
-    "blocked_for, other_outcome_ago, team_limited, already_broken",
-    [
-        (dt.timedelta(days=3), None, True, False),
-        (dt.timedelta(days=15), None, False, False),
-        (dt.timedelta(days=15), None, True, True),
-        (dt.timedelta(days=1), dt.timedelta(days=2), True, False),
-    ],
-)
-def test_a_source_is_left_running_unless_billing_blocks_it_past_buffer_retention(
-    team, blocked_for, other_outcome_ago, team_limited, already_broken
-):
-    source = _create_source(team, job_inputs=_cdc_job_inputs())
-    schema = _billing_blocked_schema(
-        team, source, blocked_for=blocked_for, last_load_ago=dt.timedelta(days=15), other_outcome_ago=other_outcome_ago
-    )
-    if already_broken:
-        ExternalDataSchema.objects.filter(id=schema.id).update(
-            sync_type_config={**schema.sync_type_config, "cdc_broken": {"reason": "auto_dropped_critical_lag"}}
-        )
-    adapter = _mock_adapter()
-
-    with patch(_IS_TEAM_LIMITED, return_value=team_limited):
-        _run(adapter)
-
-    adapter.drop_stream.assert_not_called()
-    schema.refresh_from_db()
-    assert (schema.sync_type_config.get("cdc_broken") or {}).get("reason") != "billing_limit_expired"
-
-
-def test_a_slot_that_survives_the_drop_keeps_billing_capture_running(team):
-    # drop_stream only logs a refused drop, so pausing capture on the strength of the call alone
-    # would leave a live slot with nothing advancing it and the customer's WAL growing.
-    source = _create_source(team, job_inputs=_cdc_job_inputs())
-    schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
-    adapter = _mock_adapter(slot_survives_drop=True, lag_bytes=5000 * 1024 * 1024)
-
-    with patch(_IS_TEAM_LIMITED, return_value=True):
-        _, _, mock_pause = _run(adapter)
-
-    adapter.drop_stream.assert_called()
-    mock_pause.assert_not_called()
-    adapter.get_lag.assert_called_once()
-    source.refresh_from_db()
-    assert source.status != ExternalDataSource.Status.ERROR
-    schema.refresh_from_db()
-    assert "cdc_broken" not in schema.sync_type_config
-
-
-@pytest.mark.parametrize("other_job", ["sibling_table_completed", "capture_failed"])
-def test_a_job_that_is_not_the_tables_own_sync_does_not_defer_the_billing_stop(team, other_job):
-    source = _create_source(team, job_inputs=_cdc_job_inputs())
-    schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
-    if other_job == "sibling_table_completed":
-        sibling = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(hours=1), name="events")
-        _job(team, source, sibling, ExternalDataJob.Status.COMPLETED, dt.timedelta(hours=1))
-    else:
-        _job(
-            team,
-            source,
-            schema,
-            ExternalDataJob.Status.FAILED,
-            dt.timedelta(days=1),
-            workflow_id=f"cdc-extraction-{source.id}",
-        )
-    adapter = _mock_adapter()
-
-    with patch(_IS_TEAM_LIMITED, return_value=True):
-        _run(adapter)
-
-    adapter.drop_stream.assert_called_once()
-    schema.refresh_from_db()
-    assert schema.sync_type_config["cdc_broken"]["reason"] == "billing_limit_expired"
-
-
-@pytest.mark.parametrize(
-    "job_inputs, limited_after, cleared",
-    [
-        (_cdc_job_inputs(auto_drop_slot=False), False, True),
-        (_cdc_job_inputs(management="self_managed"), False, True),
-        (_cdc_job_inputs(auto_drop_slot=False), True, False),
-        (_cdc_job_inputs(), False, False),
-    ],
-)
-def test_a_kept_slot_is_no_longer_broken_once_the_team_is_under_the_limit(team, job_inputs, limited_after, cleared):
-    source = _create_source(team, job_inputs=job_inputs)
-    schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
-
-    with patch(_IS_TEAM_LIMITED, return_value=True):
-        _run(_mock_adapter())
-    with patch(_IS_TEAM_LIMITED, return_value=limited_after):
-        _run(_mock_adapter())
-
-    schema.refresh_from_db()
-    source.refresh_from_db()
-    assert ("cdc_broken" not in schema.sync_type_config) is cleared
-    assert (source.status == ExternalDataSource.Status.RUNNING) is cleared
-
-
-def test_a_failed_billing_check_still_checks_the_slots_lag(team):
-    source = _create_source(team, job_inputs=_cdc_job_inputs())
-    schema = _create_cdc_schema(team, source)
-    adapter = _mock_adapter(lag_bytes=5000 * 1024 * 1024)
-
-    with patch(f"{_ACTIVITIES}.blocked_past_buffer_retention", side_effect=RuntimeError("quota cache down")):
-        _run(adapter)
-
-    adapter.drop_stream.assert_called_once()
-    schema.refresh_from_db()
-    assert schema.sync_type_config["cdc_broken"]["reason"] == "auto_dropped_critical_lag"
-
-
 def _set_organization_active(team, is_active):
     team.organization.is_active = is_active
     team.organization.save(update_fields=["is_active"])
@@ -625,7 +469,7 @@ def test_a_deactivated_organization_is_stopped_once(team):
     mock_pause.assert_not_called()
 
 
-@pytest.mark.parametrize("earlier_reason", ["billing_limit_expired", None])
+@pytest.mark.parametrize("earlier_reason", ["critical_lag_self_managed", None])
 def test_a_deactivated_organization_stops_a_source_that_was_not_stopped_for_it(team, earlier_reason):
     _set_organization_active(team, False)
     source = _create_source(team, job_inputs=_cdc_job_inputs())
@@ -635,7 +479,7 @@ def test_a_deactivated_organization_stops_a_source_that_was_not_stopped_for_it(t
     added = _create_cdc_schema(team, source, name="events")
     if earlier_reason is not None:
         ExternalDataSchema.objects.filter(id=added.id).update(
-            sync_type_config={**added.sync_type_config, "cdc_broken": {"reason": earlier_reason, "slot_kept": True}}
+            sync_type_config={**added.sync_type_config, "cdc_broken": {"reason": earlier_reason}}
         )
     adapter = _mock_adapter()
 

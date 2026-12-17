@@ -6,10 +6,6 @@ ACTION_REGISTRY: dict[str, type[BaseAction]] = {}
 
 
 def register_actions():
-    from products.approvals.backend.actions.experiment_holdouts import (
-        DeleteExperimentHoldoutAction,
-        UpdateExperimentHoldoutAction,
-    )
     from products.approvals.backend.actions.experiments import (
         LaunchExperimentAction,
         PauseExperimentAction,
@@ -27,8 +23,6 @@ def register_actions():
     ACTION_REGISTRY[LaunchExperimentAction.key] = LaunchExperimentAction
     ACTION_REGISTRY[PauseExperimentAction.key] = PauseExperimentAction
     ACTION_REGISTRY[UpdateExperimentAction.key] = UpdateExperimentAction
-    ACTION_REGISTRY[UpdateExperimentHoldoutAction.key] = UpdateExperimentHoldoutAction
-    ACTION_REGISTRY[DeleteExperimentHoldoutAction.key] = DeleteExperimentHoldoutAction
 
 
 def get_action(action_key: str) -> Optional[type[BaseAction]]:

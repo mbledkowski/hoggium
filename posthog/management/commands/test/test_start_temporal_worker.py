@@ -11,19 +11,14 @@ from posthog.hogql import parser as hogql_parser
 
 from posthog.management.commands.start_temporal_worker import (
     ACTIVITIES_DICT,
-    AI_WORKFLOWS,
     ALERT_AI_QUEUE_ACTIVITIES,
     DATA_SYNC_WORKFLOWS,
     WORKFLOWS_DICT,
-    _task_queue_specs,
     apply_hogql_shadow_sample_rate_override,
     preload_data_import_sources,
     workflows_include_data_import_syncs,
 )
-from posthog.temporal.ai_observability import BatchTraceSummarizationWorkflow
 from posthog.temporal.common.registration import QueueBinding, combined_registration, load_registrations
-from posthog.temporal.usage_report.activities import aggregate_and_chunk_org_reports
-from posthog.temporal.usage_report.workflow import RunUsageReportsWorkflow
 
 from products.ai_observability.backend.facade.temporal import (
     ACTIVITIES as AI_OBSERVABILITY_ACTIVITIES,
@@ -58,21 +53,6 @@ from products.wizard.backend.facade.temporal import (
 
 class _NotADataSyncWorkflow:
     pass
-
-
-# Queue settings collapse to a single dev queue under DEBUG, so match on the spec entries rather than on queue names.
-def test_aggregation_runs_on_its_own_queue_and_the_billing_queue() -> None:
-    aggregation_entries = [
-        activities
-        for task_queue, workflows, activities in _task_queue_specs
-        if task_queue == settings.USAGE_REPORT_AGGREGATION_TASK_QUEUE and not workflows
-    ]
-    assert any(aggregate_and_chunk_org_reports in activities for activities in aggregation_entries)
-    # A workflow may have scheduled aggregation on the billing queue before the queue change deployed.
-    (billing_activities,) = [
-        activities for _, workflows, activities in _task_queue_specs if RunUsageReportsWorkflow in workflows
-    ]
-    assert aggregate_and_chunk_org_reports in billing_activities
 
 
 @pytest.mark.parametrize(
@@ -173,15 +153,13 @@ def test_wa_digests_are_registered_with_the_weekly_digest() -> None:
 # CheckAlertWorkflow routes an AI detector's evaluation to the AI queue, because only that worker
 # holds the model provider credentials. Routed there without the activity registered, every AI
 # alert check would sit unpolled until it timed out. Queue values collapse to a single dev queue
-# under DEBUG, so match on the spec entry that carries the AI workflows, and on the queue setting that
-# the alerts declaration names.
+# under DEBUG, so assert against the merged worker registration for the AI queue and on the queue
+# setting that the alerts declaration names.
 def test_ai_queue_registers_the_alert_evaluate_activity() -> None:
-    entries = [activities for _, workflows, activities in _task_queue_specs if AI_WORKFLOWS[0] in workflows]
-
-    assert len(entries) == 1
     assert ALERT_AI_QUEUE_ACTIVITIES
-    assert set(ALERT_AI_QUEUE_ACTIVITIES) <= set(entries[0])
+    assert set(ALERT_AI_QUEUE_ACTIVITIES) <= ACTIVITIES_DICT[settings.MAX_AI_TASK_QUEUE]
     assert ALERTS_AI_QUEUE_ACTIVITIES
+    assert set(ALERTS_AI_QUEUE_ACTIVITIES) <= ACTIVITIES_DICT[settings.MAX_AI_TASK_QUEUE]
     assert QueueBinding(queue_setting="MAX_AI_TASK_QUEUE", activities=tuple(ALERTS_AI_QUEUE_ACTIVITIES)) in (
         load_registrations()["alerts"].queues
     )
@@ -197,10 +175,9 @@ def test_trace_summary_runs_on_the_llma_queue() -> None:
     ]
     assert llma.queue_setting == "LLMA_TASK_QUEUE"
     assert set(AI_OBSERVABILITY_ACTIVITIES) <= set(llma.activities)
-    assert any(
-        queue == settings.LLMA_TASK_QUEUE and BatchTraceSummarizationWorkflow in workflows
-        for queue, workflows, _ in _task_queue_specs
-    )
+    assert AI_OBSERVABILITY_WORKFLOWS
+    assert set(AI_OBSERVABILITY_WORKFLOWS) <= WORKFLOWS_DICT[settings.LLMA_TASK_QUEUE]
+    assert set(AI_OBSERVABILITY_ACTIVITIES) <= ACTIVITIES_DICT[settings.LLMA_TASK_QUEUE]
 
 
 @pytest.mark.parametrize(

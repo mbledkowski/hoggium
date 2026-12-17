@@ -1251,10 +1251,6 @@ class TestCleanupOrphanSlotsRetentionCap:
         "products.warehouse_sources.backend.temporal.data_imports.cdc.activities.restore_missing_extraction_schedule",
         return_value=False,
     )
-    @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.cdc.activities.blocked_past_buffer_retention",
-        return_value=False,
-    )
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.HeartbeaterSync")
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.activity")
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.get_cdc_adapter")
@@ -1269,7 +1265,6 @@ class TestCleanupOrphanSlotsRetentionCap:
         mock_get_adapter,
         mock_activity,
         mock_heartbeater,
-        _billing,
         _restore,
     ):
         # Configured critical is 10240 MB, but the engine caps retention at 1000 MB:
@@ -1286,10 +1281,6 @@ class TestCleanupOrphanSlotsRetentionCap:
         "products.warehouse_sources.backend.temporal.data_imports.cdc.activities.restore_missing_extraction_schedule",
         return_value=False,
     )
-    @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.cdc.activities.blocked_past_buffer_retention",
-        return_value=False,
-    )
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.HeartbeaterSync")
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.activity")
     @patch("products.warehouse_sources.backend.temporal.data_imports.cdc.activities.get_cdc_adapter")
@@ -1304,7 +1295,6 @@ class TestCleanupOrphanSlotsRetentionCap:
         mock_get_adapter,
         mock_activity,
         mock_heartbeater,
-        _billing,
         _restore,
     ):
         source, mock_adapter = self._setup(mock_get_adapter, MockSourceModel, lag_mb=900, cap_mb=None)
@@ -1798,7 +1788,7 @@ class TestQuietRunSlotAdvance:
         [
             ("lost_slot", "slot_missing", True),
             ("auto_dropped_slot", "auto_dropped_critical_lag", True),
-            ("billing_stop", "billing_limit_expired", False),
+            ("self_managed_lag", "critical_lag_self_managed", False),
         ]
     )
     def test_a_successful_read_lifts_a_marker_that_reports_the_slot_lost(self, _name, reason, lifted):

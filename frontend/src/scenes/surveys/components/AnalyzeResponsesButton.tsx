@@ -81,9 +81,9 @@ function useSurveyAnalysisMaxTool(): ReturnType<typeof useMaxTool> {
 
 export function AnalyzeResponsesButton(): JSX.Element | null {
     const { openMax } = useSurveyAnalysisMaxTool()
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
 
-    if (!openMax) {
+    if (!openMax || !aiChatRenderable) {
         return null
     }
 

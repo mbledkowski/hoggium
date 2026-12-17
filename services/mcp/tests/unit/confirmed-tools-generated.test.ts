@@ -62,7 +62,7 @@ describe('Generated confirmed tools', () => {
             tool: 'workflows-send-email',
             input: confirmedEmail,
             message:
-                /may send it from the PostHog test sender instead, only to members of your organization, and ignore from and reply_to/,
+                /may send it from the Hoggium test sender instead, only to members of your organization, and ignore from and reply_to/,
             request: { method: 'POST', url: '/api/projects/42/messaging/send/email/', body: confirmedEmail },
         },
         {

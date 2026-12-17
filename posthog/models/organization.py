@@ -1,7 +1,5 @@
-import sys
 from collections.abc import Collection
 from datetime import datetime, timedelta
-from functools import cache as functools_cache
 from typing import TYPE_CHECKING, Any, Literal, NotRequired, Optional, Self, TypedDict, Union
 
 from django.conf import settings
@@ -34,8 +32,6 @@ from products.authorization.backend.facade.enums import Action
 
 if TYPE_CHECKING:
     from posthog.models import Team, User
-
-    from ee.billing.quota_limiting import QuotaResource
 
 
 logger = structlog.get_logger(__name__)
@@ -95,24 +91,6 @@ class ProductFeature(TypedDict):
     limit: int | None
     note: str | None
     is_plan_default: bool
-
-
-@functools_cache
-def _enterprise_only_feature_keys() -> frozenset[str]:
-    """Enterprise-plan-only feature keys, computed once per process.
-
-    Sourced from `License.ENTERPRISE_FEATURES - SCALE_FEATURES`. Returns an empty
-    set when the ee package isn't importable.
-    """
-    keys: set[str] = set()
-    try:
-        from ee.models.license import License
-
-        scale_features = {str(f) for f in License.SCALE_FEATURES}
-        keys |= {str(f) for f in License.ENTERPRISE_FEATURES} - scale_features
-    except ImportError:
-        pass
-    return frozenset(keys)
 
 
 class OrganizationManager(models.Manager):
@@ -455,57 +433,14 @@ class Organization(ModelActivityMixin, UUIDTModel):
                 continue
         raise Exception("Could not save organization with a unique slug in 10 tries!")
 
-    @property
-    def _billing_plan_details(self) -> tuple[str | None, str | None]:
-        """
-        Obtains details on the billing plan for the organization.
-        Returns a tuple with (billing_plan_key, billing_realm)
-        """
-        try:
-            from ee.models.license import License
-        except ImportError:
-            License = None  # type: ignore
-        # Demo gets all features
-        if settings.DEMO or "generate_demo_data" in sys.argv[1:2]:
-            return (License.ENTERPRISE_PLAN, "demo")
-        # Otherwise, try to find a valid license on this instance
-        if License is not None:
-            license = License.objects.first_valid()
-            if license:
-                return (license.plan, "ee")
-        return (None, None)
-
     def update_available_product_features(self) -> list[ProductFeature]:
         """Updates field `available_product_features`. Does not `save()`."""
         if is_cloud() or self.usage:
             # Since billing V2 we just use the field which is updated when the billing service is called
             return self.available_product_features or []
 
-        try:
-            from ee.models.license import License
-        except ImportError:
-            self.available_product_features = []
-            return []
-
         self.available_product_features = []
-
-        # Self hosted legacy license so we just sync the license features
-        # Demo gets all features
-        if settings.DEMO or "generate_demo_data" in sys.argv[1:2]:
-            features = License.PLANS.get(License.ENTERPRISE_PLAN, [])
-            self.available_product_features = [
-                {"key": feature, "name": " ".join(feature.split(" ")).capitalize()} for feature in features
-            ]
-        else:
-            # Otherwise, try to find a valid license on this instance
-            license = License.objects.first_valid()
-            if license:
-                features = License.PLANS.get(License.ENTERPRISE_PLAN, [])
-                self.available_product_features = [
-                    {"key": feature, "name": " ".join(feature.split(" ")).capitalize()} for feature in features
-                ]
-
-        return self.available_product_features
+        return []
 
     def get_available_feature(self, feature: Union[AvailableFeature, str]) -> ProductFeature | None:
         return next(
@@ -519,11 +454,7 @@ class Organization(ModelActivityMixin, UUIDTModel):
     def get_plan_tier(self) -> Literal["free", "paid", "enterprise"]:
         """Best-effort plan tier derived from `available_product_features`.
 
-        "enterprise" if any Enterprise-only feature is present (per `License.ENTERPRISE_FEATURES`
-        minus `SCALE_FEATURES`). "paid" if any feature is present, otherwise "free". Paid uses
-        "any feature present" rather than an allow-list because the billing service grants
-        features (alerts, surveys_styling, ...) that postdate `License.SCALE_FEATURES`, and an
-        allow-list silently downgrades those orgs to free.
+        "paid" if any feature is present, otherwise "free".
         """
         available_keys = {
             feature.get("key") for feature in (self.available_product_features or []) if feature and feature.get("key")
@@ -531,155 +462,7 @@ class Organization(ModelActivityMixin, UUIDTModel):
         if not available_keys:
             return "free"
 
-        if available_keys & _enterprise_only_feature_keys():
-            return "enterprise"
         return "paid"
-
-    def limit_product_until_end_of_billing_cycle(self, resource: "QuotaResource") -> None:
-        """
-        Limit a resource for all teams of this organization until the end of the current billing cycle.
-        Updates the organization's usage data with the quota_limited_until timestamp.
-        """
-        from ee.billing.quota_limiting import (
-            QuotaLimitingCaches,
-            QuotaResource,
-            add_limited_team_tokens,
-            dispatch_recordings_remote_config_sync,
-            update_organization_usage_fields,
-        )
-
-        billing_period = self.current_billing_period
-
-        if billing_period:
-            billing_period_end_timestamp = int(billing_period.end.timestamp())
-
-            team_rows = [
-                (team_id, api_token) for team_id, api_token in self.teams.values_list("id", "api_token") if api_token
-            ]
-            team_tokens: dict[str, int] = {api_token: billing_period_end_timestamp for _, api_token in team_rows}
-            add_limited_team_tokens(resource, team_tokens, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
-
-            update_organization_usage_fields(
-                self,
-                resource,
-                {"quota_limited_until": billing_period_end_timestamp, "quota_limiting_suspended_until": None},
-            )
-
-            if resource == QuotaResource.RECORDINGS:
-                dispatch_recordings_remote_config_sync(team_id for team_id, _ in team_rows)
-            self._project_llm_gateway_quota_if_ai(resource)
-        else:
-            raise RuntimeError("Cannot limit without having a billing period")
-
-    def unlimit_product(self, resource: "QuotaResource") -> None:
-        """
-        Remove limiting for a resource for all teams of this organization.
-        Removes teams from the limiting cache and clears quota_limited_until from usage data.
-        """
-        from ee.billing.quota_limiting import (
-            QuotaLimitingCaches,
-            QuotaResource,
-            dispatch_recordings_remote_config_sync,
-            remove_limited_team_tokens,
-            update_organization_usage_fields,
-        )
-
-        team_rows = [
-            (team_id, api_token) for team_id, api_token in self.teams.values_list("id", "api_token") if api_token
-        ]
-        remove_limited_team_tokens(
-            resource, [api_token for _, api_token in team_rows], QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
-        )
-
-        if self.usage and resource.value in self.usage:
-            update_organization_usage_fields(
-                self, resource, {"quota_limited_until": None, "quota_limiting_suspended_until": None}
-            )
-
-        if resource == QuotaResource.RECORDINGS:
-            dispatch_recordings_remote_config_sync(team_id for team_id, _ in team_rows)
-        self._project_llm_gateway_quota_if_ai(resource)
-
-    def _project_llm_gateway_quota_if_ai(self, resource: "QuotaResource") -> None:
-        from ee.billing.quota_limiting import QuotaResource, _project_llm_gateway_quota_for_org
-
-        if resource in (QuotaResource.AI_CREDITS, QuotaResource.POSTHOG_CODE_CREDITS):
-            _project_llm_gateway_quota_for_org(self)
-
-    def get_limited_products(self) -> dict[str, dict[str, Any]]:
-        """
-        Returns information about which products are currently limited for this organization.
-
-        Uses Redis pipelining to efficiently check all team tokens for all resources in a single batch.
-        Returns both Redis state (source of truth) and usage field data (which may be out of sync).
-
-        Returns a dict mapping resource names to their limiting status:
-        {
-            "events": {
-                "is_limited_in_redis": True,
-                "redis_quota_limited_until": 1234567890,
-                "limited_teams": ["team_token_1", "team_token_2"],
-                "usage_quota_limited_until": 1234567890,
-                "usage_quota_limiting_suspended_until": None
-            },
-            "recordings": {
-                "is_limited_in_redis": False,
-                "redis_quota_limited_until": None,
-                "limited_teams": [],
-                "usage_quota_limited_until": None,
-                "usage_quota_limiting_suspended_until": None
-            },
-            ...
-        }
-        """
-        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, get_client
-
-        team_tokens = [t for t in self.teams.values_list("api_token", flat=True) if t]
-
-        result: dict[str, dict[str, Any]] = {}
-        for resource in QuotaResource:
-            usage_quota_limited_until = None
-            usage_quota_limiting_suspended_until = None
-
-            if self.usage and resource.value in self.usage:
-                resource_usage = self.usage[resource.value]
-                usage_quota_limited_until = resource_usage.get("quota_limited_until")
-                usage_quota_limiting_suspended_until = resource_usage.get("quota_limiting_suspended_until")
-
-            result[resource.value] = {
-                "is_limited_in_redis": False,
-                "redis_quota_limited_until": None,
-                "limited_teams": [],
-                "usage_quota_limited_until": usage_quota_limited_until,
-                "usage_quota_limiting_suspended_until": usage_quota_limiting_suspended_until,
-            }
-
-        if not team_tokens:
-            return result
-
-        redis_client = get_client()
-        now = timezone.now().timestamp()
-
-        pipe = redis_client.pipeline()
-        checks: list[tuple[QuotaResource, str]] = []
-
-        for resource in QuotaResource:
-            cache_key = f"{QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY.value}{resource.value}"
-            for token in team_tokens:
-                pipe.zscore(cache_key, token)
-                checks.append((resource, token))
-
-        scores = pipe.execute()
-
-        for (resource, token), score in zip(checks, scores):
-            if score is not None and score >= now:
-                result[resource.value]["is_limited_in_redis"] = True
-                result[resource.value]["limited_teams"].append(token)
-                current_max = result[resource.value]["redis_quota_limited_until"]
-                if current_max is None or score > current_max:
-                    result[resource.value]["redis_quota_limited_until"] = int(score)
-
-        return result
 
     @property
     def current_billing_period(self) -> BillingPeriod | None:
@@ -724,13 +507,13 @@ def organization_about_to_be_created(sender, instance: Organization, raw, using,
 
 @receiver(models.signals.pre_save, sender=Organization)
 def remember_organization_field_changes(sender, instance: Organization, **kwargs):
-    instance._is_active_changed = False
     instance._has_active_subscription_changed = False
+    instance._is_active_changed = False
     if instance._state.adding:
         return
 
-    tracked_fields = {"is_active", "has_active_subscription"}
     update_fields = kwargs.get("update_fields")
+    tracked_fields = {"is_active", "has_active_subscription"}
     if update_fields is not None:
         tracked_fields &= set(update_fields)
         if not tracked_fields:
@@ -745,80 +528,6 @@ def remember_organization_field_changes(sender, instance: Organization, **kwargs
         instance._has_active_subscription_changed = (
             previous["has_active_subscription"] != instance.has_active_subscription
         )
-
-
-@receiver(post_save, sender=Organization)
-def sync_quota_limits_on_active_state_change(sender, instance: Organization, created: bool, **kwargs):
-    if created or not instance._is_active_changed:
-        return
-
-    organization_id = instance.pk
-
-    def _project_gateway_quota():
-        from posthog.tasks.team_llm_gateway_quota import project_org_llm_gateway_quota_task
-
-        try:
-            project_org_llm_gateway_quota_task.delay(str(organization_id))
-        except Exception:
-            # The reconcile re-derives a deactivated org's blobs; never fail the org save.
-            logger.warning("llm_gateway_quota_projection_enqueue_failed", organization_id=str(organization_id))
-
-    def _sync_flags_limit():
-        from ee.billing.quota_limiting import sync_deactivated_org_flags_limit
-
-        sync_deactivated_org_flags_limit(Organization.objects.get(pk=organization_id))
-
-    # First and robust: a failure in another callback cannot skip it, and its own failure skips none.
-    transaction.on_commit(_sync_flags_limit, robust=True)
-    if settings.AI_GATEWAY_REDIS_URL:
-        transaction.on_commit(_project_gateway_quota)
-
-
-@receiver(post_save, sender=Organization)
-def sync_active_state_to_billing_on_change(sender, instance: Organization, created: bool, **kwargs):
-    if created or not instance._is_active_changed or not is_cloud():
-        return
-
-    organization_id = str(instance.pk)
-    transaction.on_commit(lambda: _start_billing_active_sync_workflow(organization_id))
-
-
-BILLING_ACTIVE_SYNC_DISPATCH_TIMEOUT_SECONDS = 5
-
-
-def _start_billing_active_sync_workflow(organization_id: str) -> None:
-    # Imports deferred to keep the Temporal stack off the model import path.
-    import asyncio
-
-    from temporalio.common import WorkflowIDConflictPolicy
-
-    from posthog.temporal.billing_active_sync.sync_organization_active_state import (
-        RESYNC_SIGNAL,
-        SyncOrganizationActiveStateInputs,
-        SyncOrganizationActiveStateWorkflow,
-    )
-    from posthog.temporal.common.client import async_connect
-
-    async def _connect_and_start() -> None:
-        client = await asyncio.wait_for(async_connect(), timeout=BILLING_ACTIVE_SYNC_DISPATCH_TIMEOUT_SECONDS)
-        await asyncio.wait_for(
-            client.start_workflow(
-                SyncOrganizationActiveStateWorkflow.run,
-                SyncOrganizationActiveStateInputs(organization_id=organization_id),
-                id=f"billing-org-active-sync-{organization_id}",
-                task_queue=settings.BILLING_TASK_QUEUE,
-                # A running sync gets the signal and syncs again, so two POSTs for one org never race.
-                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
-                start_signal=RESYNC_SIGNAL,
-            ),
-            timeout=BILLING_ACTIVE_SYNC_DISPATCH_TIMEOUT_SECONDS,
-        )
-
-    try:
-        asyncio.run(_connect_and_start())
-    except Exception:
-        # The nightly reconciliation realigns billing; never fail the org save.
-        logger.warning("billing_active_state_sync_dispatch_failed", organization_id=organization_id, exc_info=True)
 
 
 class OrganizationAITerms(Organization):

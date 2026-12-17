@@ -89,8 +89,8 @@ impl MarkerWatcher {
         Ok(())
     }
 
-    /// Fetch every watched partition's low watermark, one blocking call each, bounded-concurrent
-    /// like `ingestion-control-plane`'s group-lag scan. Each call can block for the full watermark
+    /// Fetch every watched partition's low watermark, one blocking call each, bounded-concurrent.
+    /// Each call can block for the full watermark
     /// timeout, and a seek covers every marker partition, so serializing them against an unresponsive
     /// broker overruns the watch task's liveness deadline.
     async fn low_watermarks(

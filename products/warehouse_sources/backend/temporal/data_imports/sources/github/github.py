@@ -1557,9 +1557,7 @@ def _add_merge_commit_shas(
     A permanent denial does not fail the sync: the rest of the pull request row is good, and failing
     would lose the whole table on every run for a connection that can never answer. Other failures
     abort the walk so its incremental watermark cannot skip rows that still need enrichment."""
-    # Land the column whatever happens. The curated engineering analytics views select
-    # `merge_commit_sha` by name, so a page that resolves nothing must still carry an empty column
-    # rather than drop it from the table and break the read.
+    # Keep the column when no commits resolve so downstream queries can select it.
     for row in rows:
         row.setdefault("merge_commit_sha", None)
 

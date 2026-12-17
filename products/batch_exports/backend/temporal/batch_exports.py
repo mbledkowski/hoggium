@@ -1,6 +1,5 @@
 import uuid
 import typing
-import asyncio
 import datetime as dt
 import dataclasses
 import collections.abc
@@ -16,9 +15,7 @@ from temporalio.common import RetryPolicy
 
 from posthog.kafka_client.routing import async_producer_scope
 from posthog.kafka_client.topics import KAFKA_APP_METRICS2, KAFKA_CDP_INTERNAL_EVENTS
-from posthog.models.team.team import Team
 from posthog.models.utils import UUIDT
-from posthog.settings import EE_AVAILABLE
 from posthog.settings.base_variables import TEST
 from posthog.sync import database_sync_to_async
 from posthog.tasks.email import get_members_to_notify_for_pipeline_error, send_batch_export_run_failure
@@ -498,31 +495,9 @@ class StartBatchExportRunInputs:
     # this can be removed once all backfills are finished
     is_backfill: bool = False
     backfill_id: str | None = None
-    check_billing: bool = dataclasses.field(default_factory=lambda: settings.BATCH_EXPORTS_ENABLE_BILLING_CHECK)
 
 
 BatchExportRunId = str
-
-
-class OverBillingLimitError(Exception):
-    """Exception raised when team is over billing limit.
-
-    Batch export should not run when this is raised.
-    """
-
-    def __init__(self, team_id: int):
-        super().__init__(f"Team {team_id} is over billing limit for batch exports")
-
-
-def is_over_billing_limit_error(e: exceptions.ActivityError) -> bool:
-    """Check if an activity failed because a team is over billing limit.
-
-    Temporal doesn't propagate original exception classes across the activity
-    boundary: workflows see an `ActivityError` whose cause is an `ApplicationError`
-    carrying the original class name in its `type` attribute. So workflows cannot
-    catch `OverBillingLimitError` directly and must use this check instead.
-    """
-    return isinstance(e.cause, exceptions.ApplicationError) and e.cause.type == OverBillingLimitError.__name__
 
 
 @activity.defn
@@ -547,89 +522,14 @@ async def start_batch_export_run(inputs: StartBatchExportRunInputs) -> BatchExpo
         inputs.data_interval_end,
     )
 
-    if inputs.check_billing is True:
-        is_over_limit = await check_is_over_limit(inputs.team_id)
-    else:
-        is_over_limit = False
-
-    if is_over_limit:
-        run = await database_sync_to_async(create_batch_export_run)(
-            batch_export_id=uuid.UUID(inputs.batch_export_id),
-            data_interval_start=inputs.data_interval_start,
-            data_interval_end=inputs.data_interval_end,
-            status=BatchExportRun.Status.FAILED_BILLING,
-            backfill_id=uuid.UUID(inputs.backfill_id) if inputs.backfill_id else None,
-        )
-        # Pre-fetch fields in async context, otherwise they would be lazily
-        # fetched below using blocking calls.
-        await run.arefresh_from_db(
-            from_queryset=BatchExportRun.objects.select_related("batch_export", "batch_export__destination")
-        )
-
-        logger.info("Over billing limit")
-        EXTERNAL_LOGGER.warning("Batch export run failed due to exceeding billing limits. No data has been exported.")
-
-        metric_payloads = make_app_metrics_payloads(
-            BatchExportRun.Status.FAILED_BILLING,
-            inputs.team_id,
-            inputs.batch_export_id,
-            str(run.id),
-            0,
-        )
-        event_payloads = make_internal_events_payload(
-            BatchExportRun.Status.FAILED_BILLING,
-            inputs.team_id,
-            inputs.batch_export_id,
-            str(run.id),
-            run.batch_export.name if run.batch_export is not None else "Batch export on demand",
-            run.data_interval_start,
-            run.data_interval_end,
-            run.batch_export.destination.type if run.batch_export is not None else "On demand",
-            0,
-            "Over billing limit",
-            # TODO: Should we auto-pause on billing limit exceeded?
-            False,
-        )
-        await try_produce(metric_payloads, topic=KAFKA_APP_METRICS2)
-        await try_produce(event_payloads, topic=KAFKA_CDP_INTERNAL_EVENTS)
-
-        raise OverBillingLimitError(inputs.team_id)
-    else:
-        run = await database_sync_to_async(create_batch_export_run)(
-            batch_export_id=uuid.UUID(inputs.batch_export_id),
-            data_interval_start=inputs.data_interval_start,
-            data_interval_end=inputs.data_interval_end,
-            status=BatchExportRun.Status.STARTING,
-            backfill_id=uuid.UUID(inputs.backfill_id) if inputs.backfill_id else None,
-        )
-        return str(run.id)
-
-
-async def check_is_over_limit(team_id: int) -> bool:
-    """Check if team has exceeded billing limits.
-
-    If so, the batch export should not run.
-    """
-    if not EE_AVAILABLE:
-        # The limiter is enterprise-only. Without it no team is over the limit, so there is nothing
-        # to look up and the team's token is not needed.
-        return False
-
-    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, list_limited_team_attributes
-
-    team: Team = await Team.objects.aget(id=team_id)
-
-    # The ROWS_EXPORTED resource stores a team attribute for each team that has
-    # exceeded their quota and thus is limited. The term "attribute" refers to
-    # a team identifier, which in our case is the team's API token.
-    limited_team_tokens_rows_exported = await asyncio.to_thread(
-        list_limited_team_attributes, QuotaResource.ROWS_EXPORTED, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
+    run = await database_sync_to_async(create_batch_export_run)(
+        batch_export_id=uuid.UUID(inputs.batch_export_id),
+        data_interval_start=inputs.data_interval_start,
+        data_interval_end=inputs.data_interval_end,
+        status=BatchExportRun.Status.STARTING,
+        backfill_id=uuid.UUID(inputs.backfill_id) if inputs.backfill_id else None,
     )
-
-    if team.api_token in limited_team_tokens_rows_exported:
-        return True
-
-    return False
+    return str(run.id)
 
 
 @dataclasses.dataclass(frozen=False)

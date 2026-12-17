@@ -34,13 +34,9 @@ columnConfigurationDetail projects/{}/column_configurations/{}
 columnConfigurations projects/{}/column_configurations
 comment projects/{}/comments/{}
 comments projects/{}/comments
-conversation projects/{}/conversations/{}
-conversations projects/{}/conversations
 conversationsTicket projects/{}/conversations/tickets/{}
 conversationsTickets projects/{}/conversations/tickets
 copyOrganizationFeatureFlags organizations/{}/feature_flags/copy_flags
-coreMemory projects/{}/core_memory
-coreMemoryDetail projects/{}/core_memory/{}
 customerJourneys projects/{}/customer_journeys
 customerJourneysDetail projects/{}/customer_journeys/{}
 customerProfileConfigs projects/{}/customer_profile_configs
@@ -127,7 +123,6 @@ fileSystemShortcutDetail projects/{}/file_system_shortcut/{}
 fileSystemShortcutReorder projects/{}/file_system_shortcut/reorder
 fileSystemUndoDelete projects/{}/file_system/undo_delete
 fileSystemUnfiled projects/{}/file_system/unfiled
-fixHogQLErrors projects/{}/fix_hogql
 group projects/{}/groups
 groupActivity projects/{}/groups/activity
 groups projects/{}/groups

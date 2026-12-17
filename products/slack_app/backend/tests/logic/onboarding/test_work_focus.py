@@ -19,6 +19,7 @@ from products.slack_app.backend.logic.daily_focus import (
     daily_focus_footer_block,
     resolve_daily_focus,
 )
+from products.slack_app.backend.logic.onboarding.checks import out_of_ai_credits
 from products.slack_app.backend.logic.onboarding.work_focus import (
     WorkFocus,
     WorkFocusSuggestion,
@@ -110,7 +111,7 @@ def test_the_first_work_focus_starts_the_agent_once_and_only_when_it_can_run(
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("reason", ["no_project_access", "no_ai_consent", "out_of_ai_credits"])
+@pytest.mark.parametrize("reason", ["no_project_access", "no_ai_consent"])
 def test_runs_that_cannot_finish_yet_store_nothing_so_they_run_later(
     reason: str, org_team_user, link_user, agent: dict[str, MagicMock]
 ) -> None:
@@ -122,11 +123,14 @@ def test_runs_that_cannot_finish_yet_store_nothing_so_they_run_later(
     if reason == "no_ai_consent":
         Organization.objects.filter(id=org.id).update(is_ai_data_processing_approved=False)
 
-    with patch("ee.billing.quota_limiting.is_team_over_ai_credit_budget", return_value=reason == "out_of_ai_credits"):
-        assert find_and_send_work_focus(integration, SLACK_USER_ID) == reason
+    assert find_and_send_work_focus(integration, SLACK_USER_ID) == reason
 
     agent["onboarding"].assert_not_called()
     assert resolve_onboarding(SLACK_TEAM_ID, SLACK_USER_ID) is None
+
+
+def test_out_of_ai_credits_is_unmetered_without_enterprise_billing() -> None:
+    assert out_of_ai_credits(1) is False
 
 
 @pytest.mark.django_db
@@ -180,9 +184,7 @@ def _turn_on_daily(integration: WorkspaceIntegration) -> None:
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(
-    "reason", ["turned_off", "superseded", "agent_unavailable", "no_project_access", "out_of_ai_credits"]
-)
+@pytest.mark.parametrize("reason", ["turned_off", "superseded", "agent_unavailable", "no_project_access"])
 def test_a_daily_run_starts_no_agent_when_it_cannot_or_need_not_run(
     reason: str, org_team_user, link_user, agent: dict[str, MagicMock]
 ) -> None:
@@ -201,8 +203,7 @@ def test_a_daily_run_starts_no_agent_when_it_cannot_or_need_not_run(
     if reason == "no_project_access":
         OrganizationMembership.objects.filter(user=user).delete()
 
-    with patch("ee.billing.quota_limiting.is_team_over_ai_credit_budget", return_value=reason == "out_of_ai_credits"):
-        outcome = find_and_send_daily_focus(integration, SLACK_USER_ID, since=SINCE, run_at=RUN_AT)
+    outcome = find_and_send_daily_focus(integration, SLACK_USER_ID, since=SINCE, run_at=RUN_AT)
 
     assert outcome == reason
     # None of these starts a sandbox, so a run that cannot send spends no AI credits.

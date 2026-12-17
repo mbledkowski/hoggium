@@ -29,10 +29,6 @@ if [ -x .github/scripts/check-product-scaffold.sh ]; then
     .github/scripts/check-product-scaffold.sh || true
 fi
 
-if [ -x .github/scripts/check-claude-hooks.sh ]; then
-    .github/scripts/check-claude-hooks.sh || true
-fi
-
 if [ -x .github/scripts/check-quill-agents-md.sh ]; then
     .github/scripts/check-quill-agents-md.sh || true
 fi

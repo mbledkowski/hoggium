@@ -5704,7 +5704,6 @@
         "AssistantTool": {
             "enum": [
                 "search_session_recordings",
-                "create_ai_trace_parser",
                 "fix_hogql_query",
                 "create_hog_transformation_function",
                 "create_hog_function_filters",
@@ -5748,7 +5747,6 @@
                 "finalize_plan",
                 "call_mcp_server",
                 "search_llm_traces",
-                "run_hog_eval_test",
                 "list_llm_skills",
                 "get_llm_skill",
                 "get_llm_skill_file",
@@ -33329,33 +33327,8 @@
             "enum": ["asc", "desc"],
             "type": "string"
         },
-        "HedgehogActorAccessoryOption": {
-            "enum": [
-                "beret",
-                "cap",
-                "chef",
-                "cowboy",
-                "eyepatch",
-                "flag",
-                "glasses",
-                "graduation",
-                "parrot",
-                "party",
-                "pineapple",
-                "sunglasses",
-                "tophat",
-                "xmas-hat",
-                "xmas-antlers",
-                "xmas-scarf"
-            ],
-            "type": "string"
-        },
-        "HedgehogActorColorOption": {
-            "enum": ["green", "red", "blue", "purple", "dark", "light", "greyscale", "sepia", "invert", "rainbow"],
-            "type": "string"
-        },
-        "HedgehogActorSkinOption": {
-            "enum": ["default", "spiderhog", "robohog", "hogzilla", "ghost", "pig"],
+        "HedgehogColorOptions": {
+            "enum": ["green", "red", "blue", "purple", "dark", "light", "sepia", "invert", "invert-hue", "greyscale"],
             "type": "string"
         },
         "HogCompileResponse": {
@@ -45359,14 +45332,14 @@
             "properties": {
                 "accessories": {
                     "items": {
-                        "$ref": "#/definitions/HedgehogActorAccessoryOption"
+                        "type": "string"
                     },
                     "type": "array"
                 },
                 "color": {
                     "anyOf": [
                         {
-                            "$ref": "#/definitions/HedgehogActorColorOption"
+                            "$ref": "#/definitions/HedgehogColorOptions"
                         },
                         {
                             "type": "null"
@@ -45374,20 +45347,13 @@
                     ]
                 },
                 "skin": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/definitions/HedgehogActorSkinOption"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ]
+                    "type": "string"
                 },
                 "use_as_profile": {
                     "type": "boolean"
                 }
             },
-            "required": ["use_as_profile"],
+            "required": ["use_as_profile", "color", "accessories"],
             "type": "object"
         },
         "ModeContext": {

@@ -6,9 +6,9 @@ import { LemonButton, LemonCollapse, LemonTag, Link } from '@posthog/lemon-ui'
 
 import { LemonMenu, LemonMenuItem } from 'lib/lemon-ui/LemonMenu'
 import { CodeEditorResizeable } from 'lib/monaco/CodeEditorResizable'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
 

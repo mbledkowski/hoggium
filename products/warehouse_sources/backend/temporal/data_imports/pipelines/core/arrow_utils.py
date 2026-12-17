@@ -22,8 +22,6 @@ from psycopg.types.multirange import Multirange
 from psycopg.types.range import Range
 from structlog.types import FilteringBoundLogger
 
-from posthog.temporal.common.errors import NonReportableError
-
 from products.warehouse_sources.backend.temporal.data_imports.naming_convention import (
     NamingConvention,
     fold_column_name,
@@ -59,12 +57,6 @@ INT64_MAX = 2**63 - 1
 
 type SupportedDltDataType = Literal["text", "bigint", "bool", "timestamp", "json", "double", "date", "time", "decimal"]
 type DecimalInput = decimal.Decimal | float | str | tuple[int, Sequence[int], int]
-
-
-class BillingLimitsWillBeReachedException(NonReportableError):
-    """The sync was intentionally halted because the account will cross its Sources billing
-    limit. Expected control flow, not a defect: the workflow marks the job BILLING_LIMIT_TOO_LOW,
-    and subclassing NonReportableError keeps it out of error tracking."""
 
 
 # Matched as a substring by the shared non-retryable classification (`Any_Source_Errors`) and by the

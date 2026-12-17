@@ -465,8 +465,8 @@ def _coerce_incremental_cursor(value: Any) -> Optional[int]:
 
 
 def _stripe_base_addresses() -> BaseAddresses:
-    # Redirect Stripe API calls to a local mock (e.g. STRIPE_API_BASE=http://localhost:12111)
-    # when running the stripe-mock dev service. No-op in production where the var is unset.
+    # Redirect Stripe API calls to a local mock (e.g. STRIPE_API_BASE=http://localhost:12111).
+    # No-op in production where the var is unset.
     base = os.environ.get("STRIPE_API_BASE")
     return BaseAddresses(api=base) if base else BaseAddresses()
 

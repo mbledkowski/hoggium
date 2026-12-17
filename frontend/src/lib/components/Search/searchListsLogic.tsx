@@ -4,7 +4,7 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
-import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
+import { isDevelopmentBuild, PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { organizationIntegrationsLogic } from 'scenes/settings/organization/organizationIntegrationsLogic'
 import { teamLogic } from 'scenes/teamLogic'
@@ -68,7 +68,11 @@ const summarizeCommandKSettingsSections = (
     proprietaryFeaturesAvailable: boolean
 ): CommandKSettingsSection[] =>
     visibleSettingsSections(sections, gates)
-        .filter((section) => !section.hideFromNavigation)
+        .filter(
+            (section) =>
+                !section.hideFromNavigation &&
+                (!section.proprietaryOnly || proprietaryFeaturesAvailable || isDevelopmentBuild())
+        )
         .map((section) => ({
             id: section.id,
             level: section.level === 'environment' ? 'project' : section.level,

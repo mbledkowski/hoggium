@@ -13,7 +13,7 @@ co-tenants' at that moment. A worker cannot attribute shared-process memory per 
 its own buffer exactly (the same accounting dynamic chunking already uses), which is the per-activity
 signal at-rest partition sizes cannot provide.
 
-The write path mirrors `row_tracking.py`: per-run keys with a TTL on the warehouse Redis, plus a
+The write path uses per-run keys with a TTL on the warehouse Redis, plus a
 per-host set so co-tenants are discoverable. Everything here is best-effort — a reporting failure
 must never affect a sync.
 """

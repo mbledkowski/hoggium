@@ -137,7 +137,6 @@ What the analytics endpoint has that legacy analytics capture does not. The [v1 
 - `details` values are public: SDKs and docs name them. Add a new one as a constant in `analytics/constants.rs`.
 - SDKs on old versions keep sending for years, so contract changes stay backward compatible: a new header or field is optional, and a new result or `details` value only adds to the old ones.
   Update the README, the sdk-specs `capture` spec and the public capture v1 API docs in the same change.
-- Watch the change with [`monitoring-capture-service`](../monitoring-capture-service/SKILL.md).
 
 ## Check whether an SDK uses capture v1
 

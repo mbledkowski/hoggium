@@ -143,7 +143,7 @@ minute until the workers are ready, then stops on its own.
 The deployment identity is `temporal-worker-alerts-platform-shared-orchestration`.
 It uses the shared `posthog-cloud` image built by `container-images-cd.yml`, not a separate image build or repository.
 Worker deployment configuration lives outside this repository. Deploying this code must be coordinated with starting the orchestration worker.
-The three deployments in `PostHog/charts` must pass the matching `alerts-platform-*` queue names.
+The three worker processes must pass the matching `alerts-platform-*` queue names.
 The worker command rejects an unregistered queue with `ValueError` at startup.
 An old image with a new queue, or a new image with an old queue, cannot start.
 Treat each worker's image and queue configuration as one deployment change; merging two PRs close together does not make their deployments atomic.

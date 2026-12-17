@@ -37,7 +37,7 @@ Check with the AI gateway team before adding deployment variables or secrets, so
 ## Sandbox callers
 
 The sandbox reaches the gateway at `SANDBOX_AI_GATEWAY_URL`, and only for products listed in `SANDBOX_AI_GATEWAY_PRODUCTS`.
-[`docs/internal/sandboxes-setup-guide.md`](../../../docs/internal/sandboxes-setup-guide.md) describes those settings and the token caps.
+`posthog/settings/` holds those settings and the token caps.
 
 A sandbox run reaches the gateway only when the tasks worker mints it a token.
 A new task profile with `billing_product="background_agents"` must add its origin to `BACKGROUND_AGENTS_ORIGINS` in `products/tasks/backend/temporal/process_task/ai_gateway_token.py` and to `Task.SERVER_ONLY_ORIGIN_PRODUCTS`.
@@ -58,4 +58,4 @@ Invoke `/writing-tests` before changing tests. Cover the contract at the lowest 
 ## Verify
 
 Run the narrow caller tests and the formatter or type checker for touched code.
-Exercise a real request against a local gateway (`hogli start` with the `ai_gateway` capability, or `bin/setup-gateway-e2e`) when credentials are available, and confirm the generation's attribution.
+Exercise a real request against a local gateway (`hogli start` with the `ai_gateway` capability) when credentials are available, and confirm the generation's attribution.

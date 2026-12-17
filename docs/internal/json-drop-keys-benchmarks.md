@@ -8,9 +8,9 @@ go -C clickhouse-udfs/util test ./cmd/json_drop_keys_udf \
   -run '^$' -bench '^BenchmarkProcess' -benchmem -benchtime=1s -count=7 -cpu=1
 ```
 
-When using the Codex development environment, prefix the command with `.codex/with-mise`.
+When using the isolated agent development environment, prefix the command with `.agents/with-mise`.
 To select an installed compiler explicitly, pass its executable path instead of `go`.
-For example, `.codex/with-mise /usr/local/go/bin/go version` verifies the system compiler.
+For example, `.agents/with-mise /usr/local/go/bin/go version` verifies the system compiler.
 Use the same compiler and CPU setting for both revisions.
 
 ## Workloads
@@ -47,10 +47,10 @@ BENCH_FILE=/tmp/generated-events.jsonl go -C clickhouse-udfs/util test \
   -benchmem -benchtime=1s -count=7 -cpu=1
 ```
 
-For Codex, put the environment assignment after the wrapper:
+When using the wrapper, put the environment assignment after it:
 
 ```sh
-.codex/with-mise env BENCH_FILE=/tmp/generated-events.jsonl /usr/local/go/bin/go \
+.agents/with-mise env BENCH_FILE=/tmp/generated-events.jsonl /usr/local/go/bin/go \
   -C clickhouse-udfs/util test ./cmd/json_drop_keys_udf -run '^$' \
   -bench '^BenchmarkProcessFixture/nested$' -benchmem -benchtime=1s -count=7 -cpu=1
 ```

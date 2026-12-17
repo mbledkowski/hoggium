@@ -32,7 +32,6 @@ from posthog.tasks.alerts.utils import (
     RenderedInsightChart,
     next_check_time,
 )
-from posthog.temporal.ai.anomaly_investigation.workflow import _investigated_alert as load_investigated_alert
 from posthog.temporal.alerts.admission import admit_evaluation_slots, inflight_alert_ids, release_evaluation_slot
 from posthog.temporal.alerts.retry_policy import ALERT_EVALUATE_RETRY_POLICY
 
@@ -1563,10 +1562,7 @@ class TestPlatformInsightEvaluation(APIBaseTest):
         investigation = InsightAlertInvestigation.objects.for_team(self.team.id).get(id=start.investigation_id)
         assert (investigation.alert_configuration_id, investigation.configuration_id) == (None, configuration.id)
         # The agent names the alert by its public id, and a metrics run by the id its investigation keeps.
-        for investigated in (
-            load_investigated_alert(self.team.id, public_id),
-            investigated_alert(self.team.id, configuration.id),
-        ):
+        for investigated in (investigated_alert(self.team.id, configuration.id),):
             assert investigated is not None
             assert (investigated.id, investigated.insight_id, investigated.investigation_gates_notifications) == (
                 public_id,

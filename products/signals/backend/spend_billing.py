@@ -18,7 +18,7 @@ logger = structlog.get_logger(__name__)
 
 
 def system_source_exempt(source_product: str | None) -> bool:
-    return source_product in {SignalSourceProduct.HEALTH_CHECKS, SignalSourceProduct.ENGINEERING_ANALYTICS}
+    return source_product in {SignalSourceProduct.HEALTH_CHECKS}
 
 
 def scout_skill_spend_exempt(team_id: int, skill_name: str, skill_version: int | None) -> bool:

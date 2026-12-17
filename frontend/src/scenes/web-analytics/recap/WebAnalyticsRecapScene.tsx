@@ -11,10 +11,10 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { IconLink, IconSlack } from 'lib/lemon-ui/icons'
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { SceneExport } from 'scenes/sceneTypes'
 
 import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { openAiPrompt } from '~/layout/ai/openAiPrompt'
 
 import type {
     GoalApi,
@@ -166,7 +166,7 @@ function RecapPlaceholder({
 
 export function WebAnalyticsRecapScene(): JSX.Element {
     const { featureFlags } = useValues(featureFlagLogic)
-    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { aiChatBackendAvailable, aiChatRenderable } = useValues(aiShellLogic)
     const { recap: loadedRecap, recapLoading, recapLoadFailed } = useValues(webAnalyticsRecapLogic)
     const recap = loadedRecap as WebAnalyticsRecapResponseApi | null
     const {
@@ -472,29 +472,33 @@ export function WebAnalyticsRecapScene(): JSX.Element {
                 )}
 
                 {/* 9. Max's take */}
-                <Section className="text-center">
-                    <Reveal>
-                        <div className="rounded-3xl bg-surface-primary shadow-xl p-10 min-h-[56vh] flex flex-col items-center justify-center">
-                            <IconSparkles className="text-4xl text-accent mx-auto" />
-                            <h3 className="font-title text-2xl font-bold mt-3">Curious what's behind the numbers?</h3>
-                            <p className="text-secondary mt-2">
-                                Hoggium AI can explain what changed this week and what to look at next.
-                            </p>
-                            <LemonButton
-                                type="primary"
-                                className="mt-5 mx-auto"
-                                icon={<IconSparkles />}
-                                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
-                                onClick={() => {
-                                    recordCtaClicked('ask_posthog_ai')
-                                    void openAiPrompt(buildRecapMaxPrompt(recap))
-                                }}
-                            >
-                                Ask Hoggium AI about your week
-                            </LemonButton>
-                        </div>
-                    </Reveal>
-                </Section>
+                {aiChatRenderable && (
+                    <Section className="text-center">
+                        <Reveal>
+                            <div className="rounded-3xl bg-surface-primary shadow-xl p-10 min-h-[56vh] flex flex-col items-center justify-center">
+                                <IconSparkles className="text-4xl text-accent mx-auto" />
+                                <h3 className="font-title text-2xl font-bold mt-3">
+                                    Curious what's behind the numbers?
+                                </h3>
+                                <p className="text-secondary mt-2">
+                                    Hoggium AI can explain what changed this week and what to look at next.
+                                </p>
+                                <LemonButton
+                                    type="primary"
+                                    className="mt-5 mx-auto"
+                                    icon={<IconSparkles />}
+                                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                                    onClick={() => {
+                                        recordCtaClicked('ask_posthog_ai')
+                                        void openAiPrompt(buildRecapMaxPrompt(recap))
+                                    }}
+                                >
+                                    Ask Hoggium AI about your week
+                                </LemonButton>
+                            </div>
+                        </Reveal>
+                    </Section>
+                )}
 
                 {/* 10. Outro & share */}
                 <Section className="text-center">

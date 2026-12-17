@@ -81,15 +81,6 @@ export const EventDefinitionsPartialUpdateBody = /* @__PURE__ */ zod
     })
     .describe('Serializer mixin that handles tags for objects.')
 
-/**
- * Hide or unhide multiple event definitions in one request.
- *
- * Mirrors ``bulk_update_verified``: ``hidden`` lives in the definition's metadata, so this
- * requires an enterprise license, scopes by project, skips events already in the target state,
- * and logs a "changed" activity per event.
- * Mirrors the single-object semantics: hiding unverifies the event (an event cannot be both
- * hidden and verified); unhiding cancels a scheduled delete.
- */
 export const eventDefinitionsBulkUpdateHiddenCreateBodyIdsMax = 500
 
 export const EventDefinitionsBulkUpdateHiddenCreateBody = /* @__PURE__ */ zod.object({
@@ -139,20 +130,6 @@ export const EventDefinitionsBulkUpdateTagsCreateBody = /* @__PURE__ */ zod
     })
     .describe('Variant of ``BulkUpdateTagsRequestSerializer`` for resources keyed by UUID (e.g. event definitions).')
 
-/**
- * Mark multiple event definitions as verified or unverified in one request.
- *
- * In the same vein as ``bulk_update_tags``, but ``verified`` lives in the definition's metadata
- * rather than on the base row, so this action:
- * - requires an enterprise license;
- * - scopes by project (``team__project_id``) and relies on project membership — the same
- *   boundary the single-object update path uses — rather than object-level RBAC;
- * - mirrors the single-object semantics: verifying stamps ``verified_by``/``verified_at`` and
- *   unhides the event (an event cannot be both hidden and verified); unverifying clears them;
- * - logs a "changed" activity per event so the History tab matches the single-object path.
- *
- * Events already in the target state are skipped (not re-written, not logged).
- */
 export const eventDefinitionsBulkUpdateVerifiedCreateBodyIdsMax = 500
 
 export const EventDefinitionsBulkUpdateVerifiedCreateBody = /* @__PURE__ */ zod.object({

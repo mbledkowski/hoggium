@@ -21,7 +21,23 @@ from posthog.hogql.transforms.bot_classification_out_of_prewhere import keep_bot
 from posthog.hogql.transforms.property_types import PropertySwapper
 from posthog.hogql.visitor import TraversingVisitor
 
-from ee.clickhouse.materialized_columns.columns import MaterializedColumn, MaterializedColumnDetails
+from posthog.dataclasses import frozen
+
+
+@frozen
+class _MatCol:
+    name: str
+    is_nullable: bool = False
+    has_minmax_index: bool = False
+    has_bloom_filter_index: bool = False
+    has_ngram_lower_index: bool = False
+    has_bloom_filter_lower_index: bool = False
+    column_type: str = "String"
+
+    @property
+    def type(self) -> str:
+        return self.column_type
+
 
 MARKERS = {"plain", "plain2", "backed", "whole", "other"}
 BOT = "NOT isLikelyBot(properties.$raw_user_agent, properties.$ip)"
@@ -62,9 +78,8 @@ class TestBotClassificationOutOfPrewhere(SimpleTestCase):
         team_id: int | None = 1,
         retention_months: int | None = None,
     ) -> ast.SelectQuery:
-        column = MaterializedColumn(
+        column = _MatCol(
             name="mat_backed",
-            details=MaterializedColumnDetails(table_column="properties", property_name="backed", is_disabled=False),
             is_nullable=False,
         )
         metadata = PropertyMetadata(materialized_columns=lambda: {"events": {("backed", "properties"): column}})
